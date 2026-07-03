@@ -9,6 +9,138 @@
 
 <link rel="stylesheet" href="style.css?v=5">
 
+<style>
+  /* TEST POPUP ONLY - index5.html sandbox */
+  .bt-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  .bt-popup-overlay.is-hidden {
+    display: none;
+  }
+
+  .bt-popup-card {
+    width: min(92vw, 520px);
+    position: relative;
+    overflow: hidden;
+    padding: 26px 22px 24px;
+    border: 1px solid rgba(0, 255, 255, 0.35);
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at top left, rgba(0, 255, 255, 0.18), transparent 34%),
+      radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.10), transparent 32%),
+      #080808;
+    box-shadow: 0 0 35px rgba(0, 255, 255, 0.22);
+    color: #f5f5f5;
+    text-align: center;
+  }
+
+  .bt-popup-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    border: 1px solid rgba(0, 255, 255, 0.35);
+    border-radius: 999px;
+    color: #8ff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bt-popup-card h2 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: clamp(28px, 7vw, 42px);
+    line-height: 1.02;
+    text-shadow: 0 0 16px rgba(0, 255, 255, 0.28);
+  }
+
+  .bt-popup-card p {
+    max-width: 440px;
+    margin: 0 auto 18px;
+    color: #d7d7d7;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .bt-popup-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .bt-popup-actions a,
+  .bt-popup-actions button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .bt-popup-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: teal;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .bt-popup-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .bt-popup-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .bt-popup-note {
+    margin-top: 14px;
+    color: #999;
+    font-size: 13px;
+  }
+
+  @media (min-width: 560px) {
+    .bt-popup-actions {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .bt-popup-actions .bt-popup-primary {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-60112G8RH3"></script>
 <script>
@@ -21,6 +153,30 @@
 </head>
 
 <body>
+
+<!-- TEST HOMEPAGE POPUP - move to index.html after approved -->
+<div class="bt-popup-overlay" id="btHomepagePopup" role="dialog" aria-modal="true" aria-labelledby="btPopupTitle">
+  <div class="bt-popup-card">
+    <button class="bt-popup-close" type="button" id="btPopupClose" aria-label="Close popup">&times;</button>
+
+    <div class="bt-popup-kicker">Free Independent Music Platform</div>
+
+    <h2 id="btPopupTitle">Get your band seen.</h2>
+
+    <p>
+      BANDtroductions helps bands, musicians, venues, radio shows, sponsors, and fans connect in one place.
+      Create a free profile, discover local talent, and help independent music get heard.
+    </p>
+
+    <div class="bt-popup-actions">
+      <a class="bt-popup-primary" href="create-profile.html">Create Your Free Profile</a>
+      <a class="bt-popup-secondary" href="bands.html">Browse Bands</a>
+      <a class="bt-popup-secondary" href="radio.html">Visit Radio</a>
+    </div>
+
+    <div class="bt-popup-note">Built in Maine. Reaching far beyond. 🤘</div>
+  </div>
+</div>
 
 <!-- GLOBAL HEADER (includes nav + scroller) -->
 <div id="global-header"></div>
@@ -170,6 +326,31 @@ Built for the local music scene
 <div id="global-footer"></div>
 
 <script src="/bandtroductions/global.js?v=1"></script>
+
+<script>
+  // TEST MODE: popup shows every page load on index5.html.
+  // When moving to the live index.html, we can switch this to localStorage so visitors don't see it every time.
+  const btPopup = document.getElementById('btHomepagePopup');
+  const btPopupClose = document.getElementById('btPopupClose');
+
+  function closeBtPopup() {
+    btPopup.classList.add('is-hidden');
+  }
+
+  btPopupClose.addEventListener('click', closeBtPopup);
+
+  btPopup.addEventListener('click', function(event) {
+    if (event.target === btPopup) {
+      closeBtPopup();
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      closeBtPopup();
+    }
+  });
+</script>
 
 </body>
 </html>
