@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="style.css?v=5">
 
 <style>
-  /* TEST POPUP ONLY - index5.html sandbox */
-  .bt-popup-overlay {
+  /* TEST FEATURED BAND POPUP ONLY - index5.html sandbox */
+  .featured-popup {
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -23,99 +23,33 @@
     backdrop-filter: blur(6px);
   }
 
-  .bt-popup-overlay.is-hidden {
+  .featured-popup.is-hidden {
     display: none;
   }
 
-  .bt-popup-card {
+  .featured-popup-card {
     width: min(92vw, 520px);
     position: relative;
     overflow: hidden;
-    padding: 26px 22px 24px;
-    border: 1px solid rgba(0, 255, 255, 0.35);
+    padding: 28px 22px 24px;
+    border: 1px solid rgba(0, 255, 255, 0.38);
     border-radius: 22px;
     background:
       radial-gradient(circle at top left, rgba(0, 255, 255, 0.18), transparent 34%),
       radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.10), transparent 32%),
       #080808;
-    box-shadow: 0 0 35px rgba(0, 255, 255, 0.22);
+    box-shadow: 0 0 35px rgba(0, 255, 255, 0.24);
     color: #f5f5f5;
     text-align: center;
   }
 
-  .bt-popup-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 12px;
-    padding: 6px 12px;
-    border: 1px solid rgba(0, 255, 255, 0.35);
-    border-radius: 999px;
-    color: #8ff;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .bt-popup-card h2 {
-    margin: 0 0 10px;
-    color: #fff;
-    font-size: clamp(28px, 7vw, 42px);
-    line-height: 1.02;
-    text-shadow: 0 0 16px rgba(0, 255, 255, 0.28);
-  }
-
-  .bt-popup-card p {
-    max-width: 440px;
-    margin: 0 auto 18px;
-    color: #d7d7d7;
-    font-size: 16px;
-    line-height: 1.55;
-  }
-
-  .bt-popup-actions {
-    display: grid;
-    gap: 10px;
-    margin-top: 18px;
-  }
-
-  .bt-popup-actions a,
-  .bt-popup-actions button {
-    width: 100%;
-    min-height: 46px;
-    border-radius: 999px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .bt-popup-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    background: teal;
-    color: #fff;
-    text-decoration: none;
-  }
-
-  .bt-popup-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(0, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff;
-    text-decoration: none;
-  }
-
-  .bt-popup-close {
+  .featured-popup-close {
     position: absolute;
     top: 10px;
     right: 10px;
     width: 38px;
     height: 38px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
@@ -124,18 +58,86 @@
     cursor: pointer;
   }
 
-  .bt-popup-note {
+  .featured-popup-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 12px;
+    padding: 6px 12px;
+    border: 1px solid rgba(0, 255, 255, 0.38);
+    border-radius: 999px;
+    color: #8ff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .featured-popup-card h2 {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: clamp(30px, 8vw, 44px);
+    line-height: 1.02;
+    text-shadow: 0 0 16px rgba(0, 255, 255, 0.28);
+  }
+
+  .featured-popup-release-title {
+    margin: 0 auto 16px;
+    color: #8ff;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .featured-popup-card p {
+    max-width: 440px;
+    margin: 0 auto 18px;
+    color: #d7d7d7;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .featured-popup-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .featured-popup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 999px;
+    font-weight: 900;
+    text-decoration: none;
+  }
+
+  .featured-popup-btn.primary {
+    border: 0;
+    background: teal;
+    color: #fff;
+  }
+
+  .featured-popup-btn.secondary {
+    border: 1px solid rgba(0, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+  }
+
+  .featured-popup-note {
     margin-top: 14px;
     color: #999;
     font-size: 13px;
   }
 
   @media (min-width: 560px) {
-    .bt-popup-actions {
+    .featured-popup-actions {
       grid-template-columns: 1fr 1fr;
     }
 
-    .bt-popup-actions .bt-popup-primary {
+    .featured-popup-actions .primary {
       grid-column: 1 / -1;
     }
   }
@@ -154,27 +156,22 @@
 
 <body>
 
-<!-- TEST HOMEPAGE POPUP - move to index.html after approved -->
-<div class="bt-popup-overlay" id="btHomepagePopup" role="dialog" aria-modal="true" aria-labelledby="btPopupTitle">
-  <div class="bt-popup-card">
-    <button class="bt-popup-close" type="button" id="btPopupClose" aria-label="Close popup">&times;</button>
+<!-- FEATURED BAND POPUP TEST - I, THE CONQUEROR -->
+<div id="featured-popup" class="featured-popup is-hidden" role="dialog" aria-modal="true" aria-labelledby="featured-popup-title">
+  <div class="featured-popup-card">
+    <button class="featured-popup-close" type="button" onclick="closeFeaturedPopup()" aria-label="Close popup">&times;</button>
 
-    <div class="bt-popup-kicker">Free Independent Music Platform</div>
+    <p class="featured-popup-label" id="featured-popup-label">🚨 Featured Band Alert</p>
 
-    <h2 id="btPopupTitle">Get your band seen.</h2>
+    <h2 id="featured-popup-title">I, the Conqueror</h2>
 
-    <p>
-      BANDtroductions helps bands, musicians, venues, radio shows, sponsors, and fans connect in one place.
-      Create a free profile, discover local talent, and help independent music get heard.
-    </p>
+    <div class="featured-popup-release-title" id="featured-popup-release-title"></div>
 
-    <div class="bt-popup-actions">
-      <a class="bt-popup-primary" href="create-profile.html">Create Your Free Profile</a>
-      <a class="bt-popup-secondary" href="bands.html">Browse Bands</a>
-      <a class="bt-popup-secondary" href="radio.html">Visit Radio</a>
-    </div>
+    <p id="featured-popup-message"></p>
 
-    <div class="bt-popup-note">Built in Maine. Reaching far beyond. 🤘</div>
+    <div class="featured-popup-actions" id="featured-popup-actions"></div>
+
+    <div class="featured-popup-note" id="featured-popup-note"></div>
   </div>
 </div>
 
@@ -328,28 +325,98 @@ Built for the local music scene
 <script src="/bandtroductions/global.js?v=1"></script>
 
 <script>
-  // TEST MODE: popup shows every page load on index5.html.
-  // When moving to the live index.html, we can switch this to localStorage so visitors don't see it every time.
-  const btPopup = document.getElementById('btHomepagePopup');
-  const btPopupClose = document.getElementById('btPopupClose');
+  // INDEX5 TEST MODE:
+  // Use "coming" or "out" to preview the two versions now.
+  // Change to null before moving this to the real index.html so the date schedule controls it.
+  const FEATURED_POPUP_TEST_MODE = "coming";
 
-  function closeBtPopup() {
-    btPopup.classList.add('is-hidden');
+  const featuredPopup = document.getElementById('featured-popup');
+  const popupLabel = document.getElementById('featured-popup-label');
+  const popupReleaseTitle = document.getElementById('featured-popup-release-title');
+  const popupMessage = document.getElementById('featured-popup-message');
+  const popupActions = document.getElementById('featured-popup-actions');
+  const popupNote = document.getElementById('featured-popup-note');
+
+  const bandPageUrl = 'i-the-conqueror.html';
+  const comingSoonStart = '2026-07-09';
+  const comingSoonEnd = '2026-07-16';
+  const outNowStart = '2026-07-17';
+  const outNowEnd = '2026-08-15';
+
+  function getLocalDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
-  btPopupClose.addEventListener('click', closeBtPopup);
+  function getPopupStatus() {
+    if (FEATURED_POPUP_TEST_MODE === 'coming') return 'coming';
+    if (FEATURED_POPUP_TEST_MODE === 'out') return 'out';
 
-  btPopup.addEventListener('click', function(event) {
-    if (event.target === btPopup) {
-      closeBtPopup();
+    const today = getLocalDateString(new Date());
+
+    if (today >= comingSoonStart && today <= comingSoonEnd) {
+      return 'coming';
+    }
+
+    if (today >= outNowStart && today <= outNowEnd) {
+      return 'out';
+    }
+
+    return null;
+  }
+
+  function buildFeaturedPopup() {
+    const status = getPopupStatus();
+
+    if (!status) {
+      featuredPopup.classList.add('is-hidden');
+      return;
+    }
+
+    if (status === 'coming') {
+      popupLabel.textContent = '🚨 Featured Release Coming Soon';
+      popupReleaseTitle.textContent = 'New music from I, the Conqueror drops July 17.';
+      popupMessage.innerHTML = 'I, the Conqueror is featured on BANDtroductions with a new song coming soon. Check out their profile now and get ready for the release.';
+      popupActions.innerHTML = `
+        <a href="${bandPageUrl}" class="featured-popup-btn primary">🎸 View Band Page</a>
+        <a href="${bandPageUrl}" class="featured-popup-btn secondary">🔥 Follow the Release</a>
+      `;
+      popupNote.textContent = 'Coming soon: July 17, 2026. 🤘';
+    }
+
+    if (status === 'out') {
+      popupLabel.textContent = '🚨 Featured Release Out Now';
+      popupReleaseTitle.textContent = 'I, the Conqueror has new music out now.';
+      popupMessage.innerHTML = 'The new song from <strong>I, the Conqueror</strong> is out now. Visit their BANDtroductions profile to check it out and support independent music.';
+      popupActions.innerHTML = `
+        <a href="${bandPageUrl}" class="featured-popup-btn primary">🎧 Listen Now</a>
+        <a href="${bandPageUrl}" class="featured-popup-btn secondary">🎸 View Band</a>
+      `;
+      popupNote.textContent = 'Out now on BANDtroductions. 🤘';
+    }
+
+    featuredPopup.classList.remove('is-hidden');
+  }
+
+  function closeFeaturedPopup() {
+    featuredPopup.classList.add('is-hidden');
+  }
+
+  featuredPopup.addEventListener('click', function(event) {
+    if (event.target === featuredPopup) {
+      closeFeaturedPopup();
     }
   });
 
   document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape') {
-      closeBtPopup();
+      closeFeaturedPopup();
     }
   });
+
+  buildFeaturedPopup();
 </script>
 
 </body>
