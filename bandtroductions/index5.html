@@ -18,8 +18,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 18px;
-    background: rgba(0, 0, 0, 0.78);
+    padding: 14px;
+    background: rgba(0, 0, 0, 0.82);
     backdrop-filter: blur(6px);
   }
 
@@ -28,15 +28,16 @@
   }
 
   .featured-popup-card {
-    width: min(92vw, 520px);
+    width: min(94vw, 520px);
+    max-height: 92vh;
     position: relative;
-    overflow: hidden;
-    padding: 28px 22px 24px;
+    overflow-y: auto;
+    padding: 16px 16px 18px;
     border: 1px solid rgba(0, 255, 255, 0.38);
     border-radius: 22px;
     background:
-      radial-gradient(circle at top left, rgba(0, 255, 255, 0.18), transparent 34%),
-      radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.10), transparent 32%),
+      radial-gradient(circle at top left, rgba(0, 255, 255, 0.16), transparent 34%),
+      radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.08), transparent 32%),
       #080808;
     box-shadow: 0 0 35px rgba(0, 255, 255, 0.24);
     color: #f5f5f5;
@@ -47,11 +48,12 @@
     position: absolute;
     top: 10px;
     right: 10px;
+    z-index: 2;
     width: 38px;
     height: 38px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.26);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.72);
     color: #fff;
     font-size: 24px;
     line-height: 1;
@@ -62,45 +64,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin: 0 0 12px;
+    margin: 0 42px 12px;
     padding: 6px 12px;
     border: 1px solid rgba(0, 255, 255, 0.38);
     border-radius: 999px;
     color: #8ff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .featured-popup-card h2 {
-    margin: 0 0 8px;
-    color: #fff;
-    font-size: clamp(30px, 8vw, 44px);
-    line-height: 1.02;
-    text-shadow: 0 0 16px rgba(0, 255, 255, 0.28);
-  }
-
-  .featured-popup-release-title {
-    margin: 0 auto 16px;
-    color: #8ff;
-    font-size: 19px;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-
-  .featured-popup-card p {
-    max-width: 440px;
-    margin: 0 auto 18px;
-    color: #d7d7d7;
-    font-size: 16px;
-    line-height: 1.55;
+  .featured-popup-image {
+    display: block;
+    width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
   }
 
   .featured-popup-actions {
     display: grid;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 12px;
   }
 
   .featured-popup-btn {
@@ -120,26 +108,10 @@
     color: #fff;
   }
 
-  .featured-popup-btn.secondary {
-    border: 1px solid rgba(0, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff;
-  }
-
   .featured-popup-note {
-    margin-top: 14px;
+    margin-top: 12px;
     color: #999;
     font-size: 13px;
-  }
-
-  @media (min-width: 560px) {
-    .featured-popup-actions {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .featured-popup-actions .primary {
-      grid-column: 1 / -1;
-    }
   }
 </style>
 
@@ -157,17 +129,18 @@
 <body>
 
 <!-- FEATURED BAND POPUP TEST - I, THE CONQUEROR -->
-<div id="featured-popup" class="featured-popup is-hidden" role="dialog" aria-modal="true" aria-labelledby="featured-popup-title">
+<div id="featured-popup" class="featured-popup is-hidden" role="dialog" aria-modal="true" aria-label="I, the Conqueror featured release popup">
   <div class="featured-popup-card">
     <button class="featured-popup-close" type="button" onclick="closeFeaturedPopup()" aria-label="Close popup">&times;</button>
 
-    <p class="featured-popup-label" id="featured-popup-label">🚨 Featured Band Alert</p>
+    <p class="featured-popup-label" id="featured-popup-label">🚨 Featured Release Coming Soon</p>
 
-    <h2 id="featured-popup-title">I, the Conqueror</h2>
-
-    <div class="featured-popup-release-title" id="featured-popup-release-title"></div>
-
-    <p id="featured-popup-message"></p>
+    <img
+      id="featured-popup-image"
+      class="featured-popup-image"
+      src="i-the-conqueror-doppelganger-coming-soon.jpeg"
+      alt="I, the Conqueror - Doppelganger new single out July 17"
+    >
 
     <div class="featured-popup-actions" id="featured-popup-actions"></div>
 
@@ -250,7 +223,6 @@ Built for the local music scene
 
 </section>
 
-
 <section class="local-scene">
 
 <h2>Explore the Local Scene</h2>
@@ -278,7 +250,6 @@ Built for the local music scene
 </div>
 
 </section>
-
 
 <section class="how-it-works">
 
@@ -310,7 +281,6 @@ Built for the local music scene
 
 </section>
 
-
 <section class="cta">
 
 <h2>Ready to introduce yourself?</h2>
@@ -326,14 +296,12 @@ Built for the local music scene
 
 <script>
   // INDEX5 TEST MODE:
-  // Use "coming" or "out" to preview the two versions now.
+  // Use "coming" or "out" to preview now.
   // Change to null before moving this to the real index.html so the date schedule controls it.
   const FEATURED_POPUP_TEST_MODE = "coming";
 
   const featuredPopup = document.getElementById('featured-popup');
   const popupLabel = document.getElementById('featured-popup-label');
-  const popupReleaseTitle = document.getElementById('featured-popup-release-title');
-  const popupMessage = document.getElementById('featured-popup-message');
   const popupActions = document.getElementById('featured-popup-actions');
   const popupNote = document.getElementById('featured-popup-note');
 
@@ -377,24 +345,18 @@ Built for the local music scene
 
     if (status === 'coming') {
       popupLabel.textContent = '🚨 Featured Release Coming Soon';
-      popupReleaseTitle.textContent = 'New music from I, the Conqueror drops July 17.';
-      popupMessage.innerHTML = 'I, the Conqueror is featured on BANDtroductions with a new song coming soon. Check out their profile now and get ready for the release.';
       popupActions.innerHTML = `
-        <a href="${bandPageUrl}" class="featured-popup-btn primary">🎸 View Band Page</a>
-        <a href="${bandPageUrl}" class="featured-popup-btn secondary">🔥 Follow the Release</a>
+        <a href="${bandPageUrl}" class="featured-popup-btn primary">🎸 View I, the Conqueror</a>
       `;
-      popupNote.textContent = 'Coming soon: July 17, 2026. 🤘';
+      popupNote.textContent = 'Doppelganger drops July 17, 2026. 🤘';
     }
 
     if (status === 'out') {
       popupLabel.textContent = '🚨 Featured Release Out Now';
-      popupReleaseTitle.textContent = 'I, the Conqueror has new music out now.';
-      popupMessage.innerHTML = 'The new song from <strong>I, the Conqueror</strong> is out now. Visit their BANDtroductions profile to check it out and support independent music.';
       popupActions.innerHTML = `
         <a href="${bandPageUrl}" class="featured-popup-btn primary">🎧 Listen Now</a>
-        <a href="${bandPageUrl}" class="featured-popup-btn secondary">🎸 View Band</a>
       `;
-      popupNote.textContent = 'Out now on BANDtroductions. 🤘';
+      popupNote.textContent = 'Doppelganger is out now. 🤘';
     }
 
     featuredPopup.classList.remove('is-hidden');
