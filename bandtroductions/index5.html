@@ -133,7 +133,7 @@
   <div class="featured-popup-card">
     <button class="featured-popup-close" type="button" onclick="closeFeaturedPopup()" aria-label="Close popup">&times;</button>
 
-    <p class="featured-popup-label" id="featured-popup-label">🚨 Featured Release Coming Soon</p>
+    <p class="featured-popup-label" id="featured-popup-label">🔥 New Single Coming Soon</p>
 
     <img
       id="featured-popup-image"
@@ -296,16 +296,24 @@ Built for the local music scene
 
 <script>
   // INDEX5 TEST MODE:
-  // Use "coming" or "out" to preview now.
-  // Change to null before moving this to the real index.html so the date schedule controls it.
-  const FEATURED_POPUP_TEST_MODE = "coming";
+  // Add ?popupTest=coming to preview Coming Soon.
+  // Add ?popupTest=out to preview Out Now.
+  // Add ?popupTest=date&popupDate=2026-07-17 to test the real date switch.
+  // On the live index.html, set DEFAULT_POPUP_TEST_MODE to "date".
+  const popupParams = new URLSearchParams(window.location.search);
+  const DEFAULT_POPUP_TEST_MODE = "coming";
+  const FEATURED_POPUP_TEST_MODE = popupParams.get('popupTest') || DEFAULT_POPUP_TEST_MODE;
+  const FEATURED_POPUP_TEST_DATE = popupParams.get('popupDate');
 
   const featuredPopup = document.getElementById('featured-popup');
   const popupLabel = document.getElementById('featured-popup-label');
+  const popupImage = document.getElementById('featured-popup-image');
   const popupActions = document.getElementById('featured-popup-actions');
   const popupNote = document.getElementById('featured-popup-note');
 
   const bandPageUrl = 'i-the-conqueror.html';
+  const comingSoonImage = 'f0593ab9bc6625b5d9674595f8c1d55c.jpeg';
+  const outNowImage = 'i-the-conqueror-doppelganger-out-now.jpeg';
   const comingSoonStart = '2026-07-09';
   const comingSoonEnd = '2026-07-16';
   const outNowStart = '2026-07-17';
@@ -319,10 +327,11 @@ Built for the local music scene
   }
 
   function getPopupStatus() {
+    if (FEATURED_POPUP_TEST_MODE === 'off') return null;
     if (FEATURED_POPUP_TEST_MODE === 'coming') return 'coming';
     if (FEATURED_POPUP_TEST_MODE === 'out') return 'out';
 
-    const today = getLocalDateString(new Date());
+    const today = FEATURED_POPUP_TEST_DATE || getLocalDateString(new Date());
 
     if (today >= comingSoonStart && today <= comingSoonEnd) {
       return 'coming';
@@ -344,19 +353,23 @@ Built for the local music scene
     }
 
     if (status === 'coming') {
-      popupLabel.textContent = '🚨 Featured Release Coming Soon';
+      popupLabel.textContent = '🔥 New Single Coming Soon';
+      popupImage.src = comingSoonImage;
+      popupImage.alt = 'I, the Conqueror - Doppelganger new single out July 17';
       popupActions.innerHTML = `
         <a href="${bandPageUrl}" class="featured-popup-btn primary">🎸 View I, the Conqueror</a>
       `;
-      popupNote.textContent = 'Doppelganger drops July 17, 2026. 🤘';
+      popupNote.textContent = 'Featured on BANDtroductions 🤘';
     }
 
     if (status === 'out') {
-      popupLabel.textContent = '🚨 Featured Release Out Now';
+      popupLabel.textContent = '🔥 New Single Out Now';
+      popupImage.src = outNowImage;
+      popupImage.alt = 'I, the Conqueror - Doppelganger out now';
       popupActions.innerHTML = `
         <a href="${bandPageUrl}" class="featured-popup-btn primary">🎧 Listen Now</a>
       `;
-      popupNote.textContent = 'Doppelganger is out now. 🤘';
+      popupNote.textContent = 'Featured on BANDtroductions 🤘';
     }
 
     featuredPopup.classList.remove('is-hidden');
