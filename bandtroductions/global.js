@@ -49,14 +49,30 @@ function shareCurrentPage() {
   );
 }
 
-/* Temporary popup kill switch — remove when the release is ready. */
+/*
+ * FEATURED POPUP TEMPORARILY DISABLED.
+ * Keep the popup HTML/CSS in index.html for future reuse.
+ * Remove or comment out this block when the next featured promotion is ready.
+ */
 document.addEventListener('DOMContentLoaded', function () {
   const featuredPopup = document.getElementById('featured-popup');
 
-  if (featuredPopup) {
-    featuredPopup.classList.add('is-hidden');
-    featuredPopup.style.display = 'none';
+  if (!featuredPopup) {
+    return;
   }
+
+  function keepFeaturedPopupHidden() {
+    featuredPopup.classList.add('is-hidden');
+    featuredPopup.style.setProperty('display', 'none', 'important');
+  }
+
+  keepFeaturedPopupHidden();
+
+  const observer = new MutationObserver(keepFeaturedPopupHidden);
+  observer.observe(featuredPopup, {
+    attributes: true,
+    attributeFilter: ['class', 'style']
+  });
 });
 
 /*
