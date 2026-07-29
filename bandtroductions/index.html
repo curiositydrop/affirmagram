@@ -212,7 +212,7 @@
 </section>
 
 <div id="global-footer"></div>
-<script src="global.js?v=2"></script>
+<script src="global.js?v=3"></script>
 
 <!-- FEATURED BAND POPUP -->
 <div id="featured-popup" class="featured-popup">
@@ -322,20 +322,26 @@
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  const popupSeen = localStorage.getItem('bt_featured_popup_seen');
+/*
+ * FEATURED POPUP TEMPORARILY DISABLED.
+ * The complete popup HTML and CSS remain above for future reuse.
+ * Uncomment this block when the next featured promotion is ready.
+ *
+ document.addEventListener('DOMContentLoaded', function () {
+   const popupSeen = localStorage.getItem('bt_featured_popup_seen');
 
-  if (!popupSeen) {
-    setTimeout(function () {
-      document.getElementById('featured-popup').style.display = 'flex';
-    }, 900);
-  }
-});
+   if (!popupSeen) {
+     setTimeout(function () {
+       document.getElementById('featured-popup').style.display = 'flex';
+     }, 900);
+   }
+ });
 
-function closeFeaturedPopup() {
-  localStorage.setItem('bt_featured_popup_seen', 'true');
-  document.getElementById('featured-popup').style.display = 'none';
-}
+ function closeFeaturedPopup() {
+   localStorage.setItem('bt_featured_popup_seen', 'true');
+   document.getElementById('featured-popup').style.display = 'none';
+ }
+ */
 </script>
   
 </body>
