@@ -58,3 +58,82 @@ document.addEventListener('DOMContentLoaded', function () {
     featuredPopup.style.display = 'none';
   }
 });
+
+/*
+ * Musician directory filter compatibility fix.
+ * Older profile cards use mixed separators and labels such as:
+ * "drums/percussion", "multi-instrumentalist", "keyboards", and "voice".
+ * This normalizes both dropdown selections and card data before matching.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+  const genreFilter = document.getElementById('genreFilter');
+  const instrumentFilter = document.getElementById('instrumentFilter');
+  const musicianCards = document.querySelectorAll('.musician-directory .profile-card');
+
+  if (!genreFilter || !instrumentFilter || !musicianCards.length) {
+    return;
+  }
+
+  function normalizeToken(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/&/g, 'and')
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function expandInstrumentAliases(tokens) {
+    const expanded = new Set(tokens);
+
+    tokens.forEach(token => {
+      if (token === 'drumspercussion') {
+        expanded.add('drums');
+        expanded.add('percussion');
+      }
+
+      if (token === 'multiinstrumentalist') {
+        expanded.add('multiinstrumentalist');
+      }
+
+      if (['keys', 'keyboard', 'keyboards', 'piano', 'organ'].includes(token)) {
+        expanded.add('keys');
+      }
+
+      if (token === 'voice') {
+        expanded.add('vocals');
+      }
+
+      if (token === 'rhythmguitar') {
+        expanded.add('guitar');
+      }
+    });
+
+    return expanded;
+  }
+
+  function getTokens(value) {
+    const raw = String(value || '')
+      .split(/[,/|]+/)
+      .map(normalizeToken)
+      .filter(Boolean);
+
+    return new Set(raw);
+  }
+
+  function applyDirectoryFilters() {
+    const selectedGenre = normalizeToken(genreFilter.value);
+    const selectedInstrument = normalizeToken(instrumentFilter.value);
+
+    musicianCards.forEach(card => {
+      const genreTokens = getTokens(card.dataset.genre);
+      const instrumentTokens = expandInstrumentAliases(getTokens(card.dataset.instrument));
+
+      const genreMatch = selectedGenre === 'all' || genreTokens.has(selectedGenre);
+      const instrumentMatch = selectedInstrument === 'all' || instrumentTokens.has(selectedInstrument);
+
+      card.style.display = genreMatch && instrumentMatch ? '' : 'none';
+    });
+  }
+
+  genreFilter.addEventListener('change', applyDirectoryFilters);
+  instrumentFilter.addEventListener('change', applyDirectoryFilters);
+});
