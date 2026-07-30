@@ -49,13 +49,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyApLiiJsKTw1Fp8J3aQatMqiSZoP_6EycE",
-  authDomain: "bandfanwall.firebaseapp.com",
-  databaseURL: "https://bandfanwall-default-rtdb.firebaseio.com",
-  projectId: "bandfanwall",
-  storageBucket: "bandfanwall.firebasestorage.app",
-  messagingSenderId: "619241154826",
-  appId: "1:619241154826:web:25ddc58eef094e3c0732f3"
+  apiKey: "AIzaSyBYvp4LDFplzcTqlPK_OI8NovAHc1tS7NU",
+  authDomain: "bandtroductions-dev.firebaseapp.com",
+  projectId: "bandtroductions-dev",
+  storageBucket: "bandtroductions-dev.firebasestorage.app",
+  messagingSenderId: "793568967411",
+  appId: "1:793568967411:web:713ba123948c11dfdfd586"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -114,7 +113,7 @@ async function resetPassword() {
 
   try {
     await sendPasswordResetEmail(auth, email);
-    message.textContent = "Password reset email requested. Check your inbox and spam folder. It may take a few minutes to arrive.";
+    message.textContent = "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.";
   } catch (error) {
     console.error("Password reset failed:", error);
 
