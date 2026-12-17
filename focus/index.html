@@ -80,6 +80,7 @@
       justify-content: space-between;
       gap: 10px;
     }
+    .tile.wide { grid-column: 1 / -1; min-height: 88px; }
     .tile strong { font-size: 18px; letter-spacing: -0.03em; line-height: 1.2; }
     .tile-stat { color: var(--paper); font-size: 14px; font-weight: 700; }
     .tabbar {
@@ -89,11 +90,11 @@
       bottom: 0;
       z-index: 6;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 2px;
       background: #101319;
       border-top: 1px solid var(--line);
-      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+      padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
     }
     .tabbar button {
       min-height: 48px;
@@ -101,8 +102,9 @@
       border-radius: 12px;
       background: transparent;
       color: var(--faint);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
+      padding: 0 1px;
     }
     .tabbar button[aria-current="page"] { color: var(--text); background: #1c212b; }
     .timer-pill {
@@ -547,6 +549,154 @@
     }
     .backup-body .btn, .backup-body .file-btn { width: 100%; font-weight: 700; }
 
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #222833;
+      color: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .break-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #12161c;
+      font-weight: 700;
+      text-align: left;
+    }
+    .break-panel { margin-top: 8px; }
+    .tmpl { display: flex; flex-direction: column; gap: 6px; }
+    .tmpl button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-weight: 700;
+      text-align: left;
+    }
+    .steps { list-style: none; margin: 8px 0 0; padding: 0; }
+    .step-row { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+    .step-label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      margin: 0;
+    }
+    .step-label span { overflow-wrap: anywhere; }
+    .step-label span.is-done {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      color: var(--muted);
+    }
+    .step-row .step-text {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--field);
+      color: var(--text);
+    }
+    .step-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      flex: 0 0 22px;
+      accent-color: #3ecf8e;
+      -webkit-appearance: checkbox;
+      appearance: auto;
+    }
+    .step-mini {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .step-mini.icon {
+      width: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--danger);
+    }
+    .step-mini.icon svg { display: block; }
+    .step-mini.confirm {
+      min-width: 76px;
+      padding: 0 8px;
+      background: rgba(240, 128, 122, 0.28);
+      color: #ffe1de;
+      border-color: transparent;
+    }
+    .step-add { display: flex; gap: 8px; margin-top: 8px; }
+    .step-add input { flex: 1; min-width: 0; }
+    .break-block { margin-top: 10px; }
+    .break-item {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--field);
+      text-align: left;
+      font-weight: 700;
+    }
+    .chain-steps { display: flex; gap: 6px; margin: 12px 0 8px; }
+    .chain-steps span {
+      flex: 1;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px;
+    }
+    .chain-steps span[aria-current="step"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .chain-steps span.is-done { color: var(--green); border-color: rgba(62, 207, 142, 0.45); }
+    .chain-clock {
+      margin: 0;
+      text-align: center;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .line-block { margin-top: 12px; }
+    .line-block h3 { margin: 0 0 6px; font-size: 15px; }
+    .line-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .line-row input { flex: 1; min-width: 0; }
+    .push-card p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .push-status { margin: 8px 0 0; color: var(--paper); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
     .foot { margin: 18px 0 0; text-align: center; color: var(--faint); font-size: 13px; }
     .noscript { margin: 16px; color: var(--text); }
 
@@ -661,6 +811,7 @@
         <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
       </label>
       <div class="tiles">
+        <button type="button" class="tile wide" data-go="reset"><strong>Reset &amp; Shutdown</strong><span class="tile-stat" id="tileReset">Breaks &amp; end of day</span></button>
         <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
         <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
         <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
@@ -776,7 +927,14 @@
         </div>
         <button type="button" class="btn primary wide" id="saveReminder">Save reminder</button>
         <button type="button" class="btn wide" id="testNudge">Test Nudge</button>
+        <button type="button" class="btn wide" id="editLinesLink">Edit reminder messages</button>
       </div>
+      <section class="card push-card" aria-labelledby="pushRemindTitle">
+        <h2 id="pushRemindTitle">Enable Lock-Screen Alerts</h2>
+        <p>On iPhone, add F*ck ADHD to your Home Screen and open it from that icon before turning this on. A browser tab cannot allow lock-screen alerts.</p>
+        <button type="button" class="btn primary wide" data-push-toggle aria-pressed="false">Enable Lock-Screen Alerts</button>
+        <p class="push-status" data-push-status>In-app reminders work offline.</p>
+      </section>
       <h2 class="block-title">Upcoming</h2>
       <ul class="park-list" id="remindList"></ul>
     </section>
@@ -824,6 +982,19 @@
           <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
         </div>
       </section>
+      <section class="card tone-card" id="messageEditor" aria-labelledby="linesTitle">
+        <h2 id="linesTitle">Edit Reminder Messages</h2>
+        <p class="hint">Use {time} and {task}. Roast Me rotates so it stays fresh. Test Nudge previews the line you just edited.</p>
+        <div id="messageLines"></div>
+        <button type="button" class="btn wide" id="resetLines">Reset to defaults</button>
+        <button type="button" class="btn primary wide" id="testLines">Test Nudge</button>
+      </section>
+      <section class="card push-card" aria-labelledby="pushSettingsTitle">
+        <h2 id="pushSettingsTitle">Enable Lock-Screen Alerts</h2>
+        <p>On iPhone, open this app from the Home Screen icon first. If lock-screen alerts are not configured on the site yet, in-app reminders still work offline.</p>
+        <button type="button" class="btn primary wide" data-push-toggle aria-pressed="false">Enable Lock-Screen Alerts</button>
+        <p class="push-status" data-push-status>In-app reminders work offline.</p>
+      </section>
     <details class="card backup" id="backup">
       <summary>Backup / Restore</summary>
       <div class="backup-body">
@@ -838,6 +1009,39 @@
       </div>
     </details>
     </section>
+
+    <section class="view" data-view="reset" hidden>
+      <h2 class="view-title">Reset &amp; Shutdown</h2>
+      <div class="tabs" id="resetTabs" role="tablist" aria-label="Reset and shutdown">
+        <button type="button" id="tabDopamine" role="tab" aria-selected="true">Dopamine Menu</button>
+        <button type="button" id="tabShutdown" role="tab" aria-selected="false">Shutdown Chain</button>
+      </div>
+      <div id="dopaminePane" role="tabpanel">
+        <p class="hint-line">Healthy 5-minute resets. Tap 5m and the visual timer starts, so a break does not turn into a scroll hole.</p>
+        <div id="breakList"></div>
+        <div class="step-add">
+          <input id="newBreak" maxlength="80" placeholder="Add a 5-minute break" aria-label="New break" autocomplete="off">
+          <button type="button" class="btn" id="addBreak">Add</button>
+        </div>
+      </div>
+      <div id="shutdownPane" role="tabpanel" hidden>
+        <p class="hint-line">Three short timers. Each step saves into the app before the next one starts.</p>
+        <div class="chain-steps" id="chainMeter" aria-label="Shutdown steps"></div>
+        <div class="card" id="chainCard">
+          <p class="chain-clock" id="chainClock">5:00</p>
+          <p class="hint-line" id="chainHint"></p>
+          <label class="field" id="chainField"><span id="chainLabel">Brain Dump</span>
+            <textarea id="chainInput" rows="3" maxlength="500" placeholder="What's still buzzing?" autocomplete="off"></textarea>
+          </label>
+          <p class="field-label" id="chainLaneLabel">Today's Focus category</p>
+          <div class="chips wrap" id="chainLanes" role="group" aria-label="Category for tomorrow's number one"></div>
+          <button type="button" class="btn wide" id="chainStart">Start 5m</button>
+          <button type="button" class="btn primary wide" id="chainNext">Save &amp; next</button>
+          <p class="hint" id="chainDone" hidden>Shutdown complete. The note is on the home screen, the task is in Today's Focus, and the dump is in the Notes Log.</p>
+          <button type="button" class="btn wide" id="chainAgain" hidden>Run again</button>
+        </div>
+      </div>
+    </section>
   </div>
   <button type="button" id="timerPill" class="timer-pill" hidden>Timer</button>
   <nav class="tabbar" aria-label="Screens">
@@ -846,6 +1050,7 @@
     <button type="button" data-go="timer">Timer</button>
     <button type="button" data-go="notes">Notes</button>
     <button type="button" data-go="remind">Remind</button>
+    <button type="button" data-go="reset">Reset</button>
   </nav>
 
   <div id="toast" class="toast" hidden role="status">
@@ -873,7 +1078,42 @@
       { id: "life", name: "Home / Life", color: "#9ec9ef" }
     ];
     var PALETTE = ["#3ecf8e", "#c9a0ff", "#e0a045", "#9ec9ef", "#f0a8a4", "#8fd0c6"];
-    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings"];
+    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings", "reset"];
+    var TONES = ["nice", "direct", "roast"];
+    var DEFAULT_LINES = {
+      nice: [
+        "Friendly nudge — it's {time}, ready to check off {task}?",
+        "Hey, it's {time}. {task} can have two minutes.",
+        "{time} check-in: {task} is still yours when you're ready."
+      ],
+      direct: [
+        "{time} reminder: {task} is still open.",
+        "It's {time}. {task} is not done.",
+        "{time}. Finish {task} or move it on purpose."
+      ],
+      roast: [
+        "Hey dipshit, it's {time} — did you finish {task} yet?",
+        "{time}. {task} is still sitting there, genius.",
+        "Wow, {time} already and {task} is untouched. Incredible."
+      ]
+    };
+    var DEFAULT_BREAKS = [
+      "Step outside / smoke break",
+      "Drink a glass of water",
+      "Stretch back & shoulders",
+      "Play 1 loud song",
+      "Walk around 5 mins"
+    ];
+    var STEP_TEMPLATES = [
+      { id: "start", label: "Just Start (3 steps)", steps: ["Open the thing", "Do 2 ugly minutes", "Save or send"] },
+      { id: "call", label: "Call / Follow-up", steps: ["Find number/email", "Send 1-line message", "Log result"] },
+      { id: "errand", label: "Tiny errand", steps: ["Stand up", "Do the one thing", "Mark it done"] }
+    ];
+    var CHAIN = [
+      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "What's still in your head?", max: 500 },
+      { minutes: 3, title: "Pick Tomorrow's #1", hint: "One task. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
+      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off", max: 200 }
+    ];
 
     var state;
     var ticker = 0;
@@ -920,6 +1160,15 @@
     var noteLane = "all";
     var bannerTaskId = null;
     var bannerTest = false;
+    var nudgeSpin = 0;
+    var lastEditedLine = null;
+    var editingStepId = null;
+    var editingDraft = "";
+    var editingCaret = null;
+    var editingSelect = false;
+    var armedDelete = {};
+    var pushInfo = { configured: false, publicKey: "", endpoint: "", status: "In-app reminders work offline." };
+    var pushSynced = {};
     var moneyInput = document.getElementById("moneyInput");
     var moneyTotal = document.getElementById("moneyTotal");
     var weekSince = document.getElementById("weekSince");
@@ -993,12 +1242,15 @@
 
     function defaultState() {
       return {
-        version: 2,
+        version: 3,
         breadcrumb: "",
         muted: false,
         tone: "roast",
         view: "home",
         captureView: "tasks",
+        resetTab: "dopamine",
+        pushEnabled: false,
+        pushIds: [],
         lanes: DEFAULT_LANES.map(function (lane) { return { id: lane.id, name: lane.name, color: lane.color }; }),
         day: todayKey(),
         earnedDays: [],
@@ -1010,12 +1262,14 @@
           endsAt: null,
           taskId: null,
           queueTaskId: null,
-          chimed: false
+          chimed: false,
+          mode: "focus",
+          label: ""
         },
         slots: [
-          { id: "newleaf", title: "", firstStep: "", energy: "green", done: false },
-          { id: "bandtro", title: "", firstStep: "", energy: "green", done: false },
-          { id: "life", title: "", firstStep: "", energy: "green", done: false }
+          { id: "newleaf", title: "", firstStep: "", energy: "green", done: false, steps: [], stepsOpen: false },
+          { id: "bandtro", title: "", firstStep: "", energy: "green", done: false, steps: [], stepsOpen: false },
+          { id: "life", title: "", firstStep: "", energy: "green", done: false, steps: [], stepsOpen: false }
         ],
         tasks: [],
         notes: [],
@@ -1029,7 +1283,14 @@
             { id: "quotes", name: "Quotes Sent", value: 0 },
             { id: "jobs", name: "Jobs Booked", value: 0 }
           ]
-        }
+        },
+        breaks: DEFAULT_BREAKS.map(function (text, index) { return { id: "break" + index, text: text }; }),
+        lines: {
+          nice: DEFAULT_LINES.nice.slice(),
+          direct: DEFAULT_LINES.direct.slice(),
+          roast: DEFAULT_LINES.roast.slice()
+        },
+        shutdown: { step: 0, drafts: ["", "", ""], noteId: null, laneId: null, done: false }
       };
     }
 
@@ -1082,7 +1343,9 @@
           title: clip(incoming.title, 120).trim(),
           firstStep: clip(incoming.firstStep, 140).trim(),
           energy: energy,
-          done: !!incoming.done
+          done: !!incoming.done,
+          steps: cleanSteps(incoming.steps),
+          stepsOpen: !!incoming.stepsOpen
         };
       });
 
@@ -1091,8 +1354,15 @@
       base.notes = captured.notes;
       base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
       base.captureView = raw.captureView === "notes" ? "notes" : "tasks";
+      base.resetTab = raw.resetTab === "shutdown" ? "shutdown" : "dopamine";
+      base.pushEnabled = !!raw.pushEnabled;
+      base.pushIds = cleanIdList(raw.pushIds);
+      base.lines = normalizeLines(raw.lines);
+      base.breaks = normalizeBreaks(raw.breaks);
+      base.shutdown = normalizeShutdown(raw.shutdown, base.lanes);
 
       var t = raw.timer || {};
+      var mode = t.mode === "break" || t.mode === "shutdown" ? t.mode : "focus";
       var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
       var taskId = null;
       for (var li = 0; li < base.lanes.length; li++) if (base.lanes[li].id === t.taskId) taskId = t.taskId;
@@ -1101,8 +1371,12 @@
       for (var q = 0; q < base.tasks.length; q++) if (base.tasks[q].id === queueTaskId) knownTask = true;
       if (!knownTask) queueTaskId = null;
       var endsAt = isFinite(Number(t.endsAt)) ? Number(t.endsAt) : null;
-      var remainingSec = Number(t.remainingSec);
       var durationSec = presetMin * 60;
+      if (mode !== "focus") {
+        var customDuration = Number(t.durationSec);
+        if (isFinite(customDuration) && customDuration >= 30 && customDuration <= 90 * 60) durationSec = customDuration;
+      }
+      var remainingSec = Number(t.remainingSec);
       if (!isFinite(remainingSec) || remainingSec < 0) remainingSec = durationSec;
       if (remainingSec > durationSec) remainingSec = durationSec;
       base.timer = {
@@ -1111,9 +1385,11 @@
         remainingSec: remainingSec,
         running: !!t.running && !!endsAt,
         endsAt: endsAt,
-        taskId: taskId,
-        queueTaskId: queueTaskId,
-        chimed: !!t.chimed
+        taskId: mode === "focus" ? taskId : null,
+        queueTaskId: mode === "focus" ? queueTaskId : null,
+        chimed: !!t.chimed,
+        mode: mode,
+        label: clip(t.label, 80).trim()
       };
 
       var board = raw.board || {};
@@ -1162,7 +1438,7 @@
 
     function serialize() {
       return JSON.stringify(Object.assign({}, state, {
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString()
       }), null, 2);
     }
@@ -1204,6 +1480,88 @@
     function cleanTime(value) {
       var n = Number(value);
       return isFinite(n) && n > 0 ? n : null;
+    }
+
+    function cleanSteps(raw) {
+      var steps = [];
+      if (!Array.isArray(raw)) return steps;
+      for (var i = 0; i < raw.length && steps.length < 12; i++) {
+        var step = raw[i];
+        if (!step || typeof step !== "object") continue;
+        var text = clip(step.text, 80).trim();
+        if (!text) continue;
+        steps.push({ id: clip(step.id, 40).trim() || uid(), text: text, done: !!step.done });
+      }
+      return steps;
+    }
+
+    function copySteps(raw) {
+      return cleanSteps(raw).map(function (step) {
+        return { id: uid(), text: step.text, done: step.done };
+      });
+    }
+
+    function cleanIdList(raw) {
+      var out = [];
+      if (!Array.isArray(raw)) return out;
+      for (var i = 0; i < raw.length && out.length < 300; i++) {
+        var id = clip(raw[i], 40).trim();
+        if (id && out.indexOf(id) === -1) out.push(id);
+      }
+      return out;
+    }
+
+    function normalizeLines(raw) {
+      var lines = { nice: [], direct: [], roast: [] };
+      var source = raw && typeof raw === "object" ? raw : null;
+      for (var t = 0; t < TONES.length; t++) {
+        var tone = TONES[t];
+        var list = source && Array.isArray(source[tone]) ? source[tone] : null;
+        if (!list) {
+          lines[tone] = DEFAULT_LINES[tone].slice();
+          continue;
+        }
+        for (var i = 0; i < list.length && lines[tone].length < 12; i++) {
+          var text = clip(list[i], 180).trim();
+          if (text) lines[tone].push(text);
+        }
+        if (!lines[tone].length) lines[tone] = DEFAULT_LINES[tone].slice();
+      }
+      return lines;
+    }
+
+    function normalizeBreaks(raw) {
+      if (!Array.isArray(raw)) {
+        return DEFAULT_BREAKS.map(function (text, index) { return { id: "break" + index, text: text }; });
+      }
+      var breaks = [];
+      for (var i = 0; i < raw.length && breaks.length < 24; i++) {
+        var item = raw[i];
+        if (!item || typeof item !== "object") continue;
+        var text = clip(item.text, 80).trim();
+        if (!text) continue;
+        breaks.push({ id: clip(item.id, 40).trim() || uid(), text: text });
+      }
+      return breaks;
+    }
+
+    function normalizeShutdown(raw, lanes) {
+      var base = { step: 0, drafts: ["", "", ""], noteId: null, laneId: lanes[0] ? lanes[0].id : null, done: false };
+      if (!raw || typeof raw !== "object") return base;
+      var step = Number(raw.step);
+      base.step = step === 1 || step === 2 ? step : 0;
+      base.done = !!raw.done || step >= 3;
+      if (base.done) base.step = 3;
+      var drafts = Array.isArray(raw.drafts) ? raw.drafts : [];
+      base.drafts = [0, 1, 2].map(function (i) {
+        return clip(drafts[i], CHAIN[i].max);
+      });
+      base.noteId = clip(raw.noteId, 40).trim() || null;
+      var laneId = clip(raw.laneId, 40).trim();
+      var known = false;
+      for (var i = 0; i < lanes.length; i++) if (lanes[i].id === laneId) known = true;
+      base.laneId = known ? laneId : base.laneId;
+      return base;
     }
 
     function normalizeCapture(raw, lanes) {
@@ -1249,7 +1607,9 @@
             status: task.status === "done" ? "done" : "open",
             doneAt: cleanTime(task.doneAt),
             noteId: clip(task.noteId, 40).trim() || null,
-            fromParkingId: fromId
+            fromParkingId: fromId,
+            steps: cleanSteps(task.steps),
+            stepsOpen: !!task.stepsOpen
           });
           if (fromId) seenParking[fromId] = true;
         }
@@ -1292,7 +1652,9 @@
           doneAt: null,
           noteId: noteId,
           fromParkingId: legacyId || null,
-          tone: null
+          tone: null,
+          steps: [],
+          stepsOpen: false
         });
       }
       return { tasks: tasks, notes: notes };
@@ -1409,7 +1771,14 @@
       var lane = laneById(t.taskId);
       var slot = null;
       for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
-      if (queued) {
+      if (t.mode === "break" || t.mode === "shutdown") {
+        timerKicker.textContent = t.mode === "break" ? "5-minute reset" : "Shutdown";
+        timerKicker.style.color = "#f0d7b0";
+        timerTitle.textContent = t.label || (t.mode === "break" ? "Break" : "Shutdown");
+        timerTitle.classList.remove("is-empty");
+        timerStep.hidden = true;
+        timerStep.textContent = "";
+      } else if (queued) {
         var qLane = laneById(queued.lane) || lanesNow()[0];
         timerKicker.textContent = qLane.name;
         timerKicker.style.color = qLane.ink;
@@ -1447,9 +1816,10 @@
       startBtn.setAttribute("aria-label", t.running ? "Pause timer" : "Start timer");
       var presets = document.querySelectorAll(".preset");
       for (var p = 0; p < presets.length; p++) {
-        presets[p].setAttribute("aria-pressed", String(Number(presets[p].dataset.min) === t.presetMin));
+        presets[p].setAttribute("aria-pressed", String(t.mode !== "break" && t.mode !== "shutdown" && Number(presets[p].dataset.min) === t.presetMin));
       }
       paintChrome();
+      paintChainClock();
     }
 
     function setField(input, value) {
@@ -1470,7 +1840,7 @@
         var slot = null;
         for (var s = 0; s < state.slots.length; s++) if (state.slots[s].id === card.dataset.slot) slot = state.slots[s];
         if (!slot) continue;
-        var inputs = card.querySelectorAll("input");
+        var inputs = card.querySelectorAll("input[data-field]");
         for (var n = 0; n < inputs.length; n++) setField(inputs[n], slot[inputs[n].dataset.field] || "");
         var energies = card.querySelectorAll("[data-energy]");
         for (var e = 0; e < energies.length; e++) {
@@ -1485,6 +1855,8 @@
         doneBtn.textContent = slot.done ? "Done ✓" : "Done";
         card.classList.toggle("is-done", slot.done);
         card.classList.toggle("is-loaded", loaded);
+        var box = card.querySelector(".breakdown");
+        if (box) fillBreakdown(box, slot);
       }
     }
 
@@ -1549,9 +1921,12 @@
         button.textContent = item[1];
         actions.appendChild(button);
       });
+      var breakdown = document.createElement("div");
+      breakdown.className = "breakdown";
       article.appendChild(title);
       article.appendChild(taskLabel);
       article.appendChild(stepLabel);
+      article.appendChild(breakdown);
       article.appendChild(energy);
       article.appendChild(actions);
       return article;
@@ -1740,6 +2115,8 @@
       var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
       document.getElementById("tileRemind").textContent = upcoming + " upcoming";
       document.getElementById("tileBoard").textContent = formatMoney(state.board.booked);
+      var tileReset = document.getElementById("tileReset");
+      if (tileReset) tileReset.textContent = state.shutdown && state.shutdown.done ? "Shutdown done" : (state.breaks.length + " breaks");
       var streak = streakCount(state.earnedDays);
       streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
       var showPill = !!state.timer.running && state.view !== "timer";
@@ -1794,10 +2171,14 @@
       actions.appendChild(focusBtn);
       actions.appendChild(queueButton("done", "Done", "Mark done"));
       actions.appendChild(queueButton("delete", "Delete", "Delete task"));
+      var breakdown = document.createElement("div");
+      breakdown.className = "breakdown";
       li.appendChild(cat);
       li.appendChild(text);
       li.appendChild(meta);
+      li.appendChild(breakdown);
       li.appendChild(actions);
+      fillBreakdown(breakdown, task);
       return li;
     }
 
@@ -1955,6 +2336,9 @@
       paintTodayMeta();
       paintCapture();
       paintBoard();
+      paintReset();
+      paintLines();
+      paintPush();
       paintChrome();
     }
 
@@ -2049,6 +2433,7 @@
       var status = reconcileTimer(chimeOnExpire);
       save();
       paintAll();
+      loadPushConfig();
       if (status === "run") ensureTicker();
       if (status === "chime") chime();
       closeBanner();
@@ -2144,6 +2529,8 @@
 
     function setPreset(min) {
       var t = state.timer;
+      t.mode = "focus";
+      t.label = "";
       t.presetMin = min;
       t.durationSec = min * 60;
       t.remainingSec = t.durationSec;
@@ -2157,6 +2544,8 @@
     }
 
     function focusTask(id) {
+      state.timer.mode = "focus";
+      state.timer.label = "";
       state.timer.taskId = id;
       state.timer.queueTaskId = null;
       save();
@@ -2266,7 +2655,9 @@
         doneAt: null,
         noteId: noteId,
         fromParkingId: fromParkingId || null,
-        tone: null
+        tone: null,
+        steps: [],
+        stepsOpen: false
       };
       state.tasks.unshift(task);
       return task;
@@ -2293,10 +2684,13 @@
       state.captureView = "tasks";
       save();
       paintCapture();
+      syncPushReminders();
       showToast("Saved to tasks.");
     }
 
     function focusQueue(task) {
+      state.timer.mode = "focus";
+      state.timer.label = "";
       state.timer.queueTaskId = task.id;
       state.timer.taskId = null;
       save();
@@ -2319,20 +2713,27 @@
         displaced = slot.title.trim();
         if (slot.firstStep && slot.firstStep.trim()) displaced += " — First step: " + slot.firstStep.trim();
       }
+      var oldSteps = copySteps(slot.steps);
       slot.title = task.text.slice(0, 120);
       slot.firstStep = "";
       slot.done = false;
+      slot.steps = copySteps(task.steps);
+      slot.stepsOpen = false;
       task.status = "done";
       task.doneAt = Date.now();
       task.remindAt = null;
       if (state.timer.queueTaskId === task.id) state.timer.queueTaskId = null;
-      if (displaced) addCaptured(displaced.slice(0, 500), slot.id, "medium", null, null);
+      if (displaced) {
+        var moved = addCaptured(displaced.slice(0, 500), slot.id, "medium", null, null);
+        moved.steps = oldSteps;
+      }
       if (bannerTaskId === task.id) closeBanner();
       save();
       paintSlots();
       paintTodayMeta();
       paintCapture();
       paintTimerFace();
+      syncPushReminders();
       showToast(displaced ? "In " + lane.name + ". Old task queued." : "In " + lane.name + ".");
     }
 
@@ -2344,6 +2745,7 @@
       save();
       paintCapture();
       paintTimerFace();
+      syncPushReminders();
       showToast("Done.");
     }
 
@@ -2358,10 +2760,12 @@
       save();
       paintCapture();
       paintTimerFace();
+      syncPushReminders();
       showToast("Task removed. Note kept.", "Undo", function () {
         state.tasks.splice(Math.min(index, state.tasks.length), 0, copy);
         save();
         paintCapture();
+        syncPushReminders();
       });
     }
 
@@ -2387,7 +2791,10 @@
         status: "open",
         doneAt: null,
         noteId: note.id,
-        fromParkingId: null
+        fromParkingId: null,
+        tone: null,
+        steps: [],
+        stepsOpen: false
       });
       note.taskId = taskId;
       state.captureView = "tasks";
@@ -2396,13 +2803,34 @@
       showToast("Added to tasks.");
     }
 
+    function linesFor(tone) {
+      var use = tone === "nice" || tone === "direct" || tone === "roast" ? tone : (state.tone || "roast");
+      var custom = state.lines && state.lines[use] ? state.lines[use].filter(Boolean) : [];
+      return custom.length ? custom : DEFAULT_LINES[use];
+    }
+
+    function renderLine(template, task, at) {
+      return String(template || "")
+        .replace(/\{time\}/g, formatTime(at || Date.now()))
+        .replace(/\{task\}/g, task || "this");
+    }
+
+    function stableIndex(id, count) {
+      var n = 0;
+      var s = String(id || "");
+      for (var i = 0; i < s.length; i++) n = (n + s.charCodeAt(i) * (i + 1)) % 997;
+      return count ? n % count : 0;
+    }
+
     function toneLine(text, at, tone) {
-      var when = formatTime(at || Date.now());
-      var name = text || "this";
-      var use = tone || state.tone;
-      if (use === "nice") return "Friendly nudge — it's " + when + ", ready to check off " + name + "?";
-      if (use === "direct") return when + " reminder: " + name + " is still open.";
-      return "Hey dipshit, it's " + when + " — did you finish " + name + " yet?";
+      var lines = linesFor(tone || state.tone);
+      nudgeSpin += 1;
+      return renderLine(lines[(nudgeSpin - 1) % lines.length], text || "this", at);
+    }
+
+    function reminderBody(task) {
+      var lines = linesFor(task && task.tone);
+      return renderLine(lines[stableIndex(task && task.id, lines.length)], task ? task.text : "this", task && task.remindAt);
     }
 
     function openBanner(task, isTest) {
@@ -2443,6 +2871,7 @@
           task.remindedAt = null;
           save();
           paintCapture();
+          syncPushReminders();
         }
       }
       closeBanner();
@@ -2460,7 +2889,13 @@
     function testNudge() {
       unlock();
       var sample = openTasks()[0];
-      openBanner(sample || { text: "pick up milk", remindAt: Date.now() }, true);
+      var task = sample || { text: "pick up milk", remindAt: Date.now(), tone: state.tone };
+      if (lastEditedLine && state.lines[lastEditedLine.tone] && state.lines[lastEditedLine.tone][lastEditedLine.index]) {
+        openBanner(task, true);
+        bannerText.textContent = renderLine(state.lines[lastEditedLine.tone][lastEditedLine.index], task.text, task.remindAt || Date.now());
+        return;
+      }
+      openBanner(task, true);
     }
 
     function bump(key, dir) {
@@ -2540,6 +2975,7 @@
       clock.value = "";
       save();
       paintAll();
+      syncPushReminders();
       showToast("Reminder saved.");
     }
 
@@ -2557,7 +2993,7 @@
       }
       var id = "lane" + uid();
       state.lanes.push({ id: id, name: name.slice(0, 40), color: newLaneColor });
-      state.slots.push({ id: id, title: "", firstStep: "", energy: "green", done: false });
+      state.slots.push({ id: id, title: "", firstStep: "", energy: "green", done: false, steps: [], stepsOpen: false });
       field.value = "";
       slotSig = "";
       save();
@@ -2634,6 +3070,1104 @@
       }
     }
 
+    function slotById(id) {
+      for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === id) return state.slots[i];
+      return null;
+    }
+
+    function stepProgress(owner) {
+      var steps = owner && owner.steps ? owner.steps : [];
+      if (!steps.length) return "";
+      var done = 0;
+      for (var i = 0; i < steps.length; i++) if (steps[i].done) done += 1;
+      return done + "/" + steps.length + " steps";
+    }
+
+    function stepsOwner(node) {
+      if (!node || !node.closest) return null;
+      var slotCard = node.closest("[data-slot]");
+      if (slotCard && slotList.contains(slotCard)) return slotById(slotCard.dataset.slot);
+      var row = node.closest("#taskList [data-id]");
+      if (row) return taskById(row.dataset.id);
+      return null;
+    }
+
+    function paintSteps() {
+      paintSlots();
+      paintTasks();
+    }
+
+    function fillBreakdown(host, owner) {
+      if (!host || !owner) return;
+      if (!Array.isArray(owner.steps)) owner.steps = [];
+      var draftEl = host.querySelector("[data-action='step-draft']");
+      var keepDraft = draftEl && document.activeElement === draftEl ? draftEl.value : null;
+      var liveEdit = host.querySelector("[data-action='step-text']");
+      if (liveEdit && document.activeElement === liveEdit) {
+        editingDraft = liveEdit.value;
+        editingCaret = liveEdit.selectionStart;
+        editingSelect = false;
+      }
+      host.replaceChildren();
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "break-toggle";
+      toggle.dataset.action = "steps-toggle";
+      toggle.setAttribute("aria-expanded", owner.stepsOpen ? "true" : "false");
+      var label = document.createElement("span");
+      label.textContent = "Break Down";
+      toggle.appendChild(label);
+      var prog = stepProgress(owner);
+      if (prog) {
+        var pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = prog;
+        toggle.appendChild(pill);
+      }
+      host.appendChild(toggle);
+      if (!owner.stepsOpen) return;
+      var panel = document.createElement("div");
+      panel.className = "break-panel";
+      var tmpls = document.createElement("div");
+      tmpls.className = "tmpl";
+      for (var t = 0; t < STEP_TEMPLATES.length; t++) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.template = STEP_TEMPLATES[t].id;
+        button.textContent = STEP_TEMPLATES[t].label;
+        tmpls.appendChild(button);
+      }
+      panel.appendChild(tmpls);
+      var list = document.createElement("ul");
+      list.className = "steps";
+      var refocus = null;
+      for (var i = 0; i < owner.steps.length; i++) {
+        list.appendChild(stepRow(owner.steps[i], function (field) { refocus = field; }));
+      }
+      panel.appendChild(list);
+      var add = document.createElement("div");
+      add.className = "step-add";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 80;
+      input.placeholder = "Add a tiny step";
+      input.setAttribute("aria-label", "Add a tiny step");
+      input.dataset.action = "step-draft";
+      input.autocomplete = "off";
+      if (keepDraft != null) input.value = keepDraft;
+      var addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn";
+      addBtn.dataset.action = "step-add";
+      addBtn.textContent = "Add";
+      add.appendChild(input);
+      add.appendChild(addBtn);
+      panel.appendChild(add);
+      host.appendChild(panel);
+      if (refocus) {
+        refocus.focus();
+        if (editingSelect) {
+          try { refocus.select(); } catch (err) {}
+          editingSelect = false;
+        } else if (editingCaret != null) {
+          try { refocus.setSelectionRange(editingCaret, editingCaret); } catch (err) {}
+        }
+      } else if (keepDraft != null) input.focus();
+    }
+
+    function trashSvg() {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("width", "20");
+      svg.setAttribute("height", "20");
+      svg.setAttribute("aria-hidden", "true");
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("fill", "currentColor");
+      path.setAttribute("d", "M9 3h6l1 2h5v2H3V5h5l1-2zm-1.2 6h1.6l.4 10h-2.4l.4-10zm3.4 0h1.6v10h-1.6V9zm3.4 0h1.6l-.4 10h-2.4l.4-10zM6.2 9l.7 12.1A1.5 1.5 0 0 0 8.4 22.5h7.2a1.5 1.5 0 0 0 1.5-1.4L17.8 9H6.2z");
+      svg.appendChild(path);
+      return svg;
+    }
+
+    function stepRow(step, onEditField) {
+      var li = document.createElement("li");
+      li.className = "step-row";
+      li.dataset.step = step.id;
+      var editing = editingStepId === step.id;
+      if (editing) {
+        var field = document.createElement("input");
+        field.type = "text";
+        field.className = "step-text";
+        field.maxLength = 80;
+        field.value = editingDraft;
+        field.dataset.action = "step-text";
+        field.dataset.step = step.id;
+        field.autocomplete = "off";
+        field.setAttribute("aria-label", "Edit step");
+        field.setAttribute("enterkeyhint", "done");
+        li.appendChild(field);
+        onEditField(field);
+      } else {
+        var lab = document.createElement("label");
+        lab.className = "step-label";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = !!step.done;
+        box.dataset.action = "step-check";
+        box.dataset.step = step.id;
+        box.setAttribute("aria-label", "Done: " + step.text);
+        var span = document.createElement("span");
+        span.textContent = step.text;
+        if (step.done) span.className = "is-done";
+        lab.appendChild(box);
+        lab.appendChild(span);
+        li.appendChild(lab);
+      }
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "step-mini";
+      if (editing) {
+        edit.dataset.action = "step-save";
+        edit.textContent = "Save";
+        edit.setAttribute("aria-label", "Save step");
+      } else {
+        edit.dataset.action = "step-edit";
+        edit.dataset.step = step.id;
+        edit.textContent = "Edit";
+        edit.setAttribute("aria-label", "Edit " + step.text);
+      }
+      var trash = document.createElement("button");
+      trash.type = "button";
+      trash.dataset.action = "step-trash";
+      trash.dataset.step = step.id;
+      if (armedDelete[step.id]) {
+        trash.className = "step-mini confirm";
+        trash.textContent = "Delete?";
+        trash.setAttribute("aria-label", "Confirm delete step");
+      } else {
+        trash.className = "step-mini icon";
+        trash.appendChild(trashSvg());
+        trash.setAttribute("aria-label", "Delete step");
+      }
+      li.appendChild(edit);
+      li.appendChild(trash);
+      return li;
+    }
+
+    function applyTemplate(owner, id) {
+      var tmpl = null;
+      for (var i = 0; i < STEP_TEMPLATES.length; i++) if (STEP_TEMPLATES[i].id === id) tmpl = STEP_TEMPLATES[i];
+      if (!tmpl) return;
+      owner.steps = tmpl.steps.map(function (text) { return { id: uid(), text: text, done: false }; });
+      owner.stepsOpen = true;
+      save();
+      paintSteps();
+    }
+
+    function commitDraft(owner, input) {
+      if (!input) return;
+      var text = input.value.trim().slice(0, 80);
+      if (!text) {
+        shake(input);
+        return;
+      }
+      if (!owner.steps) owner.steps = [];
+      if (owner.steps.length >= 12) {
+        showToast("That's enough tiny steps.");
+        return;
+      }
+      owner.steps.push({ id: uid(), text: text, done: false });
+      owner.stepsOpen = true;
+      save();
+      paintSteps();
+    }
+
+    function onStepsClick(e) {
+      var btn = e.target.closest("button");
+      if (!btn) return false;
+      var owner = stepsOwner(btn);
+      if (!owner) return false;
+      if (btn.dataset.action === "steps-toggle") {
+        owner.stepsOpen = !owner.stepsOpen;
+        save();
+        paintSteps();
+        return true;
+      }
+      if (btn.dataset.template) {
+        applyTemplate(owner, btn.dataset.template);
+        return true;
+      }
+      if (btn.dataset.action === "step-edit") {
+        beginStepEdit(owner, btn.dataset.step);
+        return true;
+      }
+      if (btn.dataset.action === "step-save") {
+        saveStepEdit(owner, btn.closest(".step-row"));
+        return true;
+      }
+      if (btn.dataset.action === "step-trash") {
+        armTrash(owner, btn.dataset.step);
+        return true;
+      }
+      if (btn.dataset.action === "step-add") {
+        commitDraft(owner, btn.parentElement.querySelector("[data-action='step-draft']"));
+        return true;
+      }
+      return false;
+    }
+
+    function onStepToggle(e) {
+      var box = e.target.closest && e.target.closest("[data-action='step-check']");
+      if (!box) return;
+      var owner = stepsOwner(box);
+      if (!owner || !owner.steps) return;
+      for (var i = 0; i < owner.steps.length; i++) {
+        if (owner.steps[i].id === box.dataset.step) owner.steps[i].done = !!box.checked;
+      }
+      save();
+      paintSteps();
+    }
+
+    function findStep(owner, id) {
+      if (!owner || !owner.steps) return null;
+      for (var i = 0; i < owner.steps.length; i++) if (owner.steps[i].id === id) return owner.steps[i];
+      return null;
+    }
+
+    function beginStepEdit(owner, id) {
+      var step = findStep(owner, id);
+      if (!step) return;
+      editingStepId = step.id;
+      editingDraft = step.text;
+      editingCaret = null;
+      editingSelect = true;
+      paintSteps();
+    }
+
+    function saveStepEdit(owner, row) {
+      if (!row) return;
+      var input = row.querySelector("[data-action='step-text']");
+      var step = findStep(owner, editingStepId);
+      if (!input || !step) return;
+      var text = input.value.trim().slice(0, 80);
+      if (!text) {
+        shake(input);
+        input.focus();
+        return;
+      }
+      step.text = text;
+      editingStepId = null;
+      editingDraft = "";
+      editingSelect = false;
+      save();
+      paintSteps();
+    }
+
+    function cancelStepEdit() {
+      editingStepId = null;
+      editingDraft = "";
+      editingSelect = false;
+      paintSteps();
+    }
+
+    function armTrash(owner, id) {
+      if (!findStep(owner, id)) return;
+      if (armedDelete[id]) {
+        clearTimeout(armedDelete[id]);
+        delete armedDelete[id];
+        owner.steps = owner.steps.filter(function (step) { return step.id !== id; });
+        if (editingStepId === id) {
+          editingStepId = null;
+          editingDraft = "";
+          editingSelect = false;
+        }
+        save();
+        paintSteps();
+        return;
+      }
+      armedDelete[id] = setTimeout(function () {
+        delete armedDelete[id];
+        paintSteps();
+      }, 4000);
+      paintSteps();
+    }
+
+    function onStepDraftInput(e) {
+      var input = e.target.closest && e.target.closest("[data-action='step-text']");
+      if (!input || input.dataset.step !== editingStepId) return;
+      editingDraft = input.value.slice(0, 80);
+    }
+
+    function onStepKey(e) {
+      var text = e.target.closest && e.target.closest("[data-action='step-text']");
+      if (text) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveStepEdit(stepsOwner(text), text.closest(".step-row"));
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          cancelStepEdit();
+          return;
+        }
+        return;
+      }
+      if (e.key !== "Enter") return;
+      var input = e.target.closest && e.target.closest("[data-action='step-draft']");
+      if (!input) return;
+      e.preventDefault();
+      var owner = stepsOwner(input);
+      if (owner) commitDraft(owner, input);
+    }
+
+    function breakById(id) {
+      for (var i = 0; i < state.breaks.length; i++) if (state.breaks[i].id === id) return state.breaks[i];
+      return null;
+    }
+
+    function paintBreaks() {
+      var host = document.getElementById("breakList");
+      if (!host) return;
+      var sig = state.breaks.map(function (item) { return item.id; }).join("|");
+      if (host.dataset.sig !== sig) {
+        host.dataset.sig = sig;
+        host.replaceChildren();
+        if (!state.breaks.length) {
+          var empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No breaks yet. Add one below.";
+          host.appendChild(empty);
+        }
+        for (var i = 0; i < state.breaks.length; i++) {
+          var item = state.breaks[i];
+          var block = document.createElement("div");
+          block.className = "break-block";
+          block.dataset.breakId = item.id;
+          var row = document.createElement("div");
+          row.className = "step-add";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 80;
+          input.value = item.text;
+          input.setAttribute("aria-label", "Edit break");
+          input.dataset.action = "edit-break";
+          input.autocomplete = "off";
+          var launch = document.createElement("button");
+          launch.type = "button";
+          launch.className = "btn";
+          launch.dataset.action = "launch-break";
+          launch.textContent = "5m";
+          launch.setAttribute("aria-label", "Start 5 minutes: " + item.text);
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn x";
+          del.dataset.action = "delete-break";
+          del.textContent = "Delete";
+          del.setAttribute("aria-label", "Delete " + item.text);
+          row.appendChild(input);
+          row.appendChild(launch);
+          row.appendChild(del);
+          block.appendChild(row);
+          host.appendChild(block);
+        }
+      }
+      var blocks = host.querySelectorAll("[data-break-id]");
+      for (var b = 0; b < state.breaks.length; b++) {
+        var block = blocks[b];
+        if (!block) continue;
+        var current = state.breaks[b];
+        var launchBtn = block.querySelector("[data-action='launch-break']");
+        var field = block.querySelector("[data-action='edit-break']");
+        if (field) setField(field, current.text);
+        if (launchBtn) launchBtn.setAttribute("aria-label", "Start 5 minutes: " + current.text);
+      }
+    }
+
+    function paintChainClock() {
+      var clock = document.getElementById("chainClock");
+      if (!clock || !state || !state.shutdown || state.shutdown.step > 2) return;
+      var spec = CHAIN[state.shutdown.step];
+      if (state.timer.mode === "shutdown") clock.textContent = formatClock(state.timer.remainingSec);
+      else clock.textContent = spec.minutes + ":00";
+      var start = document.getElementById("chainStart");
+      if (!start) return;
+      var paused = state.timer.mode === "shutdown" && !state.timer.running && state.timer.remainingSec > 0.4 && state.timer.remainingSec < state.timer.durationSec - 0.4;
+      if (state.timer.mode === "shutdown" && state.timer.running) start.textContent = "Pause";
+      else if (paused) start.textContent = "Resume";
+      else start.textContent = "Start " + spec.minutes + "m";
+    }
+
+    function paintChain() {
+      if (!state || !state.shutdown) return;
+      var step = state.shutdown.step;
+      var done = step >= 3 || !!state.shutdown.done;
+      document.getElementById("chainDone").hidden = !done;
+      document.getElementById("chainAgain").hidden = !done;
+      document.getElementById("chainField").hidden = done;
+      document.getElementById("chainHint").hidden = done;
+      document.getElementById("chainClock").hidden = done;
+      document.getElementById("chainStart").hidden = done;
+      document.getElementById("chainNext").hidden = done;
+      var showLanes = !done && step === 1;
+      document.getElementById("chainLaneLabel").hidden = !showLanes;
+      document.getElementById("chainLanes").hidden = !showLanes;
+      var meter = document.getElementById("chainMeter");
+      var meterSig = String(step);
+      if (meter.dataset.sig !== meterSig) {
+        meter.dataset.sig = meterSig;
+        meter.replaceChildren();
+        for (var i = 0; i < CHAIN.length; i++) {
+          var span = document.createElement("span");
+          span.textContent = (i + 1) + " · " + CHAIN[i].minutes + "m";
+          if (!done && step === i) span.setAttribute("aria-current", "step");
+          if (step > i) span.className = "is-done";
+          meter.appendChild(span);
+        }
+      }
+      if (done) return;
+      var spec = CHAIN[step];
+      document.getElementById("chainHint").textContent = spec.hint;
+      document.getElementById("chainLabel").textContent = spec.title;
+      var input = document.getElementById("chainInput");
+      input.maxLength = spec.max;
+      input.placeholder = spec.placeholder;
+      setField(input, state.shutdown.drafts[step] || "");
+      if (showLanes) {
+        var selected = state.shutdown.laneId && laneById(state.shutdown.laneId) ? state.shutdown.laneId : state.lanes[0].id;
+        var lanes = document.getElementById("chainLanes");
+        if (lanes.dataset.picked !== selected || lanes.childElementCount !== state.lanes.length) {
+          lanes.dataset.picked = selected;
+          fillLaneGroup(lanes, selected);
+        }
+      }
+      document.getElementById("chainNext").textContent = step === 2 ? "Save note & finish" : "Save & next";
+      paintChainClock();
+    }
+
+    function paintResetTabs() {
+      var shutdown = state.resetTab === "shutdown";
+      document.getElementById("tabDopamine").setAttribute("aria-selected", String(!shutdown));
+      document.getElementById("tabShutdown").setAttribute("aria-selected", String(shutdown));
+      document.getElementById("dopaminePane").hidden = shutdown;
+      document.getElementById("shutdownPane").hidden = !shutdown;
+    }
+
+    function paintReset() {
+      if (!state) return;
+      paintResetTabs();
+      paintBreaks();
+      paintChain();
+    }
+
+    function armTimer(seconds, mode, label) {
+      var t = state.timer;
+      t.mode = mode;
+      t.label = label;
+      if (PRESETS.indexOf(seconds / 60) !== -1) t.presetMin = seconds / 60;
+      t.durationSec = seconds;
+      t.remainingSec = seconds;
+      t.running = true;
+      t.endsAt = Date.now() + seconds * 1000;
+      t.chimed = false;
+      t.taskId = null;
+      t.queueTaskId = null;
+      save();
+      ensureTicker();
+      paintTimerFace();
+      paintReset();
+    }
+
+    function startBreak(item) {
+      if (!item || !String(item.text || "").trim()) {
+        showToast("Name the break first.");
+        return;
+      }
+      armTimer(5 * 60, "break", item.text.trim());
+      showView("timer");
+      setLive(item.text.trim() + ". 5 minutes.");
+    }
+
+    function startChainTimer() {
+      var step = state.shutdown.step;
+      if (step > 2) {
+        state.shutdown.step = 0;
+        state.shutdown.done = false;
+        step = 0;
+      }
+      document.getElementById("chainMeter").dataset.sig = "";
+      armTimer(CHAIN[step].minutes * 60, "shutdown", CHAIN[step].title);
+    }
+
+    function dumpLane() {
+      return laneById("life") ? "life" : state.lanes[0].id;
+    }
+
+    function saveDump(text) {
+      var lane = dumpLane();
+      var existing = null;
+      if (state.shutdown.noteId) {
+        for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === state.shutdown.noteId) existing = state.notes[i];
+      }
+      var clean = clip(text, 500).trim();
+      if (existing) {
+        existing.text = clean;
+        existing.createdAt = Date.now();
+        existing.lane = lane;
+        return;
+      }
+      var note = {
+        id: uid(),
+        text: clean,
+        lane: lane,
+        priority: "low",
+        createdAt: Date.now(),
+        remindAt: null,
+        taskId: null,
+        fromParkingId: null
+      };
+      state.notes.unshift(note);
+      state.shutdown.noteId = note.id;
+    }
+
+    function saveTop(text) {
+      var laneId = state.shutdown.laneId && laneById(state.shutdown.laneId) ? state.shutdown.laneId : state.lanes[0].id;
+      var slot = slotById(laneId);
+      if (!slot) return;
+      var next = clip(text, 120).trim();
+      var oldSteps = copySteps(slot.steps);
+      if (slot.title && slot.title.trim() && slot.title.trim() !== next) {
+        var displaced = slot.title.trim();
+        if (slot.firstStep && slot.firstStep.trim()) displaced += " — First step: " + slot.firstStep.trim();
+        var moved = addCaptured(displaced.slice(0, 500), slot.id, "medium", null, null);
+        moved.steps = oldSteps;
+      }
+      slot.title = next;
+      slot.done = false;
+      slot.firstStep = "";
+      slot.steps = [];
+      slot.stepsOpen = false;
+      state.shutdown.laneId = slot.id;
+    }
+
+    function commitChain() {
+      var step = state.shutdown.step;
+      if (step > 2) return;
+      var text = (state.shutdown.drafts[step] || "").trim();
+      if (!text) {
+        shake(document.getElementById("chainInput"));
+        showToast("Write something first.");
+        return;
+      }
+      state.shutdown.drafts[step] = text.slice(0, CHAIN[step].max);
+      if (step === 0) saveDump(text);
+      if (step === 1) saveTop(text);
+      if (step === 2) {
+        state.breadcrumb = clip(text, 200).trim();
+        state.shutdown.step = 3;
+        state.shutdown.done = true;
+        state.timer.running = false;
+        state.timer.endsAt = null;
+        stopTicker();
+        save();
+        paintAll();
+        showToast("Shutdown complete.");
+        return;
+      }
+      state.shutdown.step = step + 1;
+      document.getElementById("chainMeter").dataset.sig = "";
+      startChainTimer();
+      showToast(CHAIN[step].title + " saved.");
+    }
+
+    function lineSig() {
+      return TONES.map(function (tone) { return (state.lines[tone] || []).join("\n"); }).join("\n--\n");
+    }
+
+    function paintLines() {
+      var host = document.getElementById("messageLines");
+      if (!host || !state || !state.lines) return;
+      var sig = lineSig();
+      if (host.dataset.sig === sig) return;
+      var active = document.activeElement;
+      var activeTone = active && active.dataset ? active.dataset.lineTone : "";
+      var activeIndex = active && active.dataset ? active.dataset.lineIndex : "";
+      var caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
+      host.dataset.sig = sig;
+      host.replaceChildren();
+      var labels = { nice: "Nice", direct: "Direct", roast: "Roast Me" };
+      for (var t = 0; t < TONES.length; t++) {
+        var tone = TONES[t];
+        var block = document.createElement("div");
+        block.className = "line-block";
+        var heading = document.createElement("h3");
+        heading.textContent = labels[tone];
+        block.appendChild(heading);
+        var lines = state.lines[tone] || [];
+        for (var i = 0; i < lines.length; i++) {
+          var row = document.createElement("div");
+          row.className = "line-row";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 180;
+          input.value = lines[i];
+          input.dataset.lineTone = tone;
+          input.dataset.lineIndex = String(i);
+          input.setAttribute("aria-label", labels[tone] + " line " + (i + 1));
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn x";
+          remove.dataset.removeTone = tone;
+          remove.dataset.lineIndex = String(i);
+          remove.textContent = "Remove";
+          remove.setAttribute("aria-label", "Remove " + labels[tone] + " line " + (i + 1));
+          row.appendChild(input);
+          row.appendChild(remove);
+          block.appendChild(row);
+        }
+        var add = document.createElement("button");
+        add.type = "button";
+        add.className = "btn wide";
+        add.dataset.addTone = tone;
+        add.textContent = "Add " + labels[tone] + " line";
+        block.appendChild(add);
+        host.appendChild(block);
+      }
+      if (activeTone) {
+        var again = host.querySelector('[data-line-tone="' + activeTone + '"][data-line-index="' + activeIndex + '"]');
+        if (again) {
+          again.focus();
+          if (caret != null) {
+            try { again.setSelectionRange(caret, caret); } catch (err) {}
+          }
+        }
+      }
+    }
+
+    function iosNeedsHomeScreen() {
+      var ua = navigator.userAgent || "";
+      var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      return !!(ios && !standalone);
+    }
+
+    function refreshPushStatus() {
+      if (iosNeedsHomeScreen()) {
+        pushInfo.status = "Open F*ck ADHD from the Home Screen icon first. iPhone only allows lock-screen alerts for an installed app. In-app reminders already work.";
+        return;
+      }
+      if (!pushInfo.configured) {
+        pushInfo.status = "Lock-screen alerts aren't switched on for this site yet. In-app reminders still work offline.";
+        return;
+      }
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        pushInfo.status = "This browser can't show lock-screen alerts. In-app reminders still work.";
+        return;
+      }
+      if (state && state.pushEnabled) {
+        pushInfo.status = "On. New, snoozed, finished, and deleted reminders sync to the lock screen.";
+        return;
+      }
+      pushInfo.status = "Off. Reminders still show inside the app.";
+    }
+
+    function paintPush() {
+      var on = !!(state && state.pushEnabled);
+      var buttons = document.querySelectorAll("[data-push-toggle]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(on));
+        buttons[i].textContent = on ? "Lock-screen alerts on" : "Enable Lock-Screen Alerts";
+      }
+      var notes = document.querySelectorAll("[data-push-status]");
+      for (var n = 0; n < notes.length; n++) notes[n].textContent = pushInfo.status;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      var raw = atob(base64);
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    function loadPushConfig() {
+      var finish = function (data) {
+        var key = data && data.configured && data.publicKey ? String(data.publicKey) : "";
+        pushInfo.configured = !!key;
+        pushInfo.publicKey = key;
+        refreshPushStatus();
+        paintPush();
+        if (state && state.pushEnabled && pushInfo.configured && !iosNeedsHomeScreen()) {
+          ensurePushSubscription().then(function () {
+            syncPushReminders();
+          }).catch(function () {
+            pushInfo.status = "Lock-screen alerts could not connect. In-app reminders still work.";
+            paintPush();
+          });
+        }
+      };
+      try {
+        fetch("/.netlify/functions/push-config", { headers: { Accept: "application/json" } })
+          .then(function (res) {
+            if (!res.ok) return { configured: false, publicKey: "" };
+            return res.json().catch(function () { return { configured: false, publicKey: "" }; });
+          })
+          .then(finish)
+          .catch(function () { finish({ configured: false, publicKey: "" }); });
+      } catch (e) {
+        finish({ configured: false, publicKey: "" });
+      }
+    }
+
+    function ensurePushSubscription() {
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (existing) {
+          if (existing) return existing;
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(pushInfo.publicKey)
+          });
+        });
+      }).then(function (sub) {
+        var json = sub.toJSON ? sub.toJSON() : null;
+        if (!json || !json.endpoint) throw new Error("no subscription");
+        pushInfo.endpoint = json.endpoint;
+        return fetch("/.netlify/functions/push-subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subscription: json })
+        }).then(function (res) {
+          if (!res.ok) throw new Error("subscribe failed");
+          return json;
+        });
+      });
+    }
+
+    function syncPushReminders() {
+      if (!state || !state.pushEnabled || !pushInfo.configured || !pushInfo.endpoint) return;
+      var want = {};
+      for (var i = 0; i < state.tasks.length; i++) {
+        var task = state.tasks[i];
+        if (task.status === "done" || !task.remindAt) continue;
+        want[task.id] = task;
+      }
+      var known = {};
+      Object.keys(want).forEach(function (id) { known[id] = true; });
+      (state.pushIds || []).forEach(function (id) { known[id] = true; });
+      Object.keys(known).forEach(function (id) {
+        if (!want[id]) {
+          delete pushSynced[id];
+          fetch("/.netlify/functions/push-schedule", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: id, endpoint: pushInfo.endpoint })
+          }).catch(function () {});
+          return;
+        }
+        var item = want[id];
+        var message = reminderBody(item);
+        var sig = item.remindAt + "|" + message;
+        if (pushSynced[id] === sig) return;
+        pushSynced[id] = sig;
+        fetch("/.netlify/functions/push-schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: item.id,
+            task: String(item.text || "").slice(0, 180),
+            remindAt: item.remindAt,
+            message: message,
+            endpoint: pushInfo.endpoint
+          })
+        }).then(function (res) {
+          if (!res.ok) delete pushSynced[id];
+        }).catch(function () { delete pushSynced[id]; });
+      });
+      var nextIds = Object.keys(want);
+      if (nextIds.join("|") !== (state.pushIds || []).join("|")) {
+        state.pushIds = nextIds;
+        save();
+      }
+    }
+
+    function enablePush() {
+      if (iosNeedsHomeScreen()) {
+        refreshPushStatus();
+        paintPush();
+        showToast("Open from the Home Screen icon first.");
+        return;
+      }
+      if (!pushInfo.configured) {
+        refreshPushStatus();
+        paintPush();
+        showToast("Lock-screen alerts aren't set up yet. In-app reminders still work.");
+        return;
+      }
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        refreshPushStatus();
+        paintPush();
+        showToast("This browser can't show lock-screen alerts.");
+        return;
+      }
+      var ask = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission();
+      Promise.resolve(ask).then(function (perm) {
+        if (perm !== "granted") {
+          state.pushEnabled = false;
+          save();
+          pushInfo.status = "Permission not granted. In-app reminders still work.";
+          paintPush();
+          return;
+        }
+        return ensurePushSubscription().then(function () {
+          state.pushEnabled = true;
+          save();
+          refreshPushStatus();
+          paintPush();
+          syncPushReminders();
+          showToast("Lock-screen alerts on.");
+        });
+      }).catch(function () {
+        state.pushEnabled = false;
+        save();
+        pushInfo.status = "Couldn't turn on lock-screen alerts. In-app reminders still work.";
+        paintPush();
+      });
+    }
+
+    function disablePush() {
+      var endpoint = pushInfo.endpoint;
+      var ids = (state.pushIds || []).slice();
+      state.pushEnabled = false;
+      state.pushIds = [];
+      pushSynced = {};
+      save();
+      refreshPushStatus();
+      paintPush();
+      if (!endpoint) return;
+      for (var i = 0; i < ids.length; i++) {
+        fetch("/.netlify/functions/push-schedule", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: ids[i], endpoint: endpoint })
+        }).catch(function () {});
+      }
+    }
+
+    function onPushToggle() {
+      if (state.pushEnabled) disablePush();
+      else enablePush();
+    }
+
+    function wireV2() {
+      slotList.addEventListener("change", onStepToggle);
+      taskList.addEventListener("change", onStepToggle);
+      slotList.addEventListener("input", onStepDraftInput);
+      taskList.addEventListener("input", onStepDraftInput);
+      slotList.addEventListener("keydown", onStepKey);
+      taskList.addEventListener("keydown", onStepKey);
+
+      document.getElementById("tabDopamine").addEventListener("click", function () {
+        state.resetTab = "dopamine";
+        save();
+        paintReset();
+      });
+      document.getElementById("tabShutdown").addEventListener("click", function () {
+        state.resetTab = "shutdown";
+        save();
+        paintReset();
+      });
+      document.getElementById("addBreak").addEventListener("click", function () {
+        var field = document.getElementById("newBreak");
+        var text = field.value.trim().slice(0, 80);
+        if (!text) {
+          shake(field);
+          showToast("Name the break first.");
+          return;
+        }
+        if (state.breaks.length >= 24) {
+          showToast("That's plenty of breaks.");
+          return;
+        }
+        state.breaks.push({ id: uid(), text: text });
+        field.value = "";
+        document.getElementById("breakList").dataset.sig = "";
+        save();
+        paintBreaks();
+        paintChrome();
+      });
+      document.getElementById("newBreak").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("addBreak").click();
+        }
+      });
+      var breakList = document.getElementById("breakList");
+      breakList.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-break-id]");
+        if (!row) return;
+        if (btn.dataset.action === "launch-break") startBreak(breakById(row.dataset.breakId));
+        if (btn.dataset.action === "delete-break") {
+          state.breaks = state.breaks.filter(function (item) { return item.id !== row.dataset.breakId; });
+          breakList.dataset.sig = "";
+          save();
+          paintBreaks();
+          paintChrome();
+        }
+      });
+      breakList.addEventListener("input", function (e) {
+        var input = e.target.closest("[data-action='edit-break']");
+        if (!input) return;
+        var row = input.closest("[data-break-id]");
+        var item = breakById(row.dataset.breakId);
+        if (!item) return;
+        item.text = input.value.slice(0, 80);
+        var launch = row.querySelector("[data-action='launch-break']");
+        if (launch) launch.setAttribute("aria-label", "Start 5 minutes: " + (item.text || "Break"));
+        save();
+      });
+      breakList.addEventListener("focusout", function (e) {
+        var input = e.target.closest && e.target.closest("[data-action='edit-break']");
+        if (!input) return;
+        var row = input.closest("[data-break-id]");
+        var item = row ? breakById(row.dataset.breakId) : null;
+        if (!item) return;
+        var text = input.value.trim().slice(0, 80);
+        var next = e.relatedTarget;
+        var staying = next && row.contains(next);
+        if (!text) {
+          if (staying) return;
+          state.breaks = state.breaks.filter(function (b) { return b.id !== item.id; });
+          breakList.dataset.sig = "";
+          save();
+          paintBreaks();
+          paintChrome();
+          return;
+        }
+        item.text = text;
+        input.value = text;
+        var launch = row.querySelector("[data-action='launch-break']");
+        if (launch) launch.setAttribute("aria-label", "Start 5 minutes: " + text);
+        save();
+        paintChrome();
+      });
+      document.getElementById("chainInput").addEventListener("input", function () {
+        var step = state.shutdown.step;
+        if (step > 2) return;
+        state.shutdown.drafts[step] = document.getElementById("chainInput").value.slice(0, CHAIN[step].max);
+        save();
+      });
+      document.getElementById("chainLanes").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-lane]");
+        if (!btn) return;
+        state.shutdown.laneId = btn.dataset.lane;
+        document.getElementById("chainLanes").dataset.picked = "";
+        save();
+        paintChain();
+      });
+      document.getElementById("chainStart").addEventListener("click", function () {
+        if (state.shutdown.step > 2) return;
+        var spec = CHAIN[state.shutdown.step];
+        var t = state.timer;
+        var same = t.mode === "shutdown" && t.label === spec.title;
+        var mid = t.remainingSec > 0.4 && t.remainingSec < t.durationSec - 0.4;
+        if (same && (t.running || mid)) {
+          startOrPause();
+          paintChainClock();
+          return;
+        }
+        startChainTimer();
+      });
+      document.getElementById("chainNext").addEventListener("click", commitChain);
+      document.getElementById("chainAgain").addEventListener("click", function () {
+        state.shutdown.step = 0;
+        state.shutdown.done = false;
+        state.shutdown.noteId = null;
+        document.getElementById("chainMeter").dataset.sig = "";
+        startChainTimer();
+        showToast("Shutdown chain started.");
+      });
+      document.getElementById("editLinesLink").addEventListener("click", function () {
+        showView("settings");
+        var editor = document.getElementById("messageEditor");
+        if (editor && editor.scrollIntoView) editor.scrollIntoView({ block: "start" });
+      });
+      var messageLines = document.getElementById("messageLines");
+      messageLines.addEventListener("input", function (e) {
+        var input = e.target.closest("[data-line-tone]");
+        if (!input) return;
+        var tone = input.dataset.lineTone;
+        var index = Number(input.dataset.lineIndex);
+        if (!state.lines[tone] || state.lines[tone][index] == null) return;
+        state.lines[tone][index] = input.value.slice(0, 180);
+        lastEditedLine = { tone: tone, index: index };
+        messageLines.dataset.sig = lineSig();
+        save();
+      });
+      messageLines.addEventListener("focusout", function (e) {
+        var input = e.target.closest && e.target.closest("[data-line-tone]");
+        if (!input) return;
+        var tone = input.dataset.lineTone;
+        var index = Number(input.dataset.lineIndex);
+        if (!state.lines[tone] || state.lines[tone][index] == null) return;
+        var text = input.value.trim().slice(0, 180);
+        state.lines[tone][index] = text;
+        input.value = text;
+        if (text) lastEditedLine = { tone: tone, index: index };
+        messageLines.dataset.sig = lineSig();
+        save();
+        syncPushReminders();
+      });
+      messageLines.addEventListener("click", function (e) {
+        var add = e.target.closest("[data-add-tone]");
+        if (add) {
+          var tone = add.dataset.addTone;
+          if (state.lines[tone].length >= 12) {
+            showToast("Twelve lines is the cap.");
+            return;
+          }
+          state.lines[tone].push("");
+          lastEditedLine = { tone: tone, index: state.lines[tone].length - 1 };
+          messageLines.dataset.sig = "";
+          save();
+          paintLines();
+          var field = messageLines.querySelector('[data-line-tone="' + tone + '"][data-line-index="' + (state.lines[tone].length - 1) + '"]');
+          if (field) field.focus();
+          return;
+        }
+        var remove = e.target.closest("[data-remove-tone]");
+        if (!remove) return;
+        var rt = remove.dataset.removeTone;
+        var ri = Number(remove.dataset.lineIndex);
+        state.lines[rt].splice(ri, 1);
+        if (!state.lines[rt].length) state.lines[rt] = DEFAULT_LINES[rt].slice();
+        lastEditedLine = null;
+        messageLines.dataset.sig = "";
+        save();
+        paintLines();
+        syncPushReminders();
+      });
+      document.getElementById("resetLines").addEventListener("click", function () {
+        state.lines = {
+          nice: DEFAULT_LINES.nice.slice(),
+          direct: DEFAULT_LINES.direct.slice(),
+          roast: DEFAULT_LINES.roast.slice()
+        };
+        lastEditedLine = null;
+        messageLines.dataset.sig = "";
+        save();
+        paintLines();
+        syncPushReminders();
+        showToast("Messages reset.");
+      });
+      document.getElementById("testLines").addEventListener("click", testNudge);
+      var toggles = document.querySelectorAll("[data-push-toggle]");
+      for (var i = 0; i < toggles.length; i++) toggles[i].addEventListener("click", onPushToggle);
+    }
+
+
     document.addEventListener("pointerdown", unlock, { passive: true });
 
     crumb.addEventListener("keydown", function (e) {
@@ -2676,6 +4210,7 @@
     document.getElementById("resetBtn").addEventListener("click", resetTimer);
 
     slotList.addEventListener("click", function (e) {
+      if (onStepsClick(e)) return;
       var btn = e.target.closest("button");
       if (!btn) return;
       var card = btn.closest("[data-slot]");
@@ -2870,6 +4405,7 @@
     document.getElementById("bannerDone").addEventListener("click", doneFromBanner);
     document.getElementById("bannerDismiss").addEventListener("click", closeBanner);
     taskList.addEventListener("click", function (e) {
+      if (onStepsClick(e)) return;
       var btn = e.target.closest("button");
       if (!btn) return;
       var row = btn.closest("[data-id]");
@@ -3011,6 +4547,7 @@
     if (document.readyState === "complete") registerWorker();
     else window.addEventListener("load", registerWorker);
 
+    wireV2();
     var raw = loadRaw();
     if (raw && raw.corrupt) {
       boot(null, false);

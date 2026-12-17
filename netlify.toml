@@ -1,2 +1,10 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Static site. No build command, so the repo root (including /focus/ and the
+# existing Affirmagram pages) is what gets published.
 [build]
+  publish = "."
   functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

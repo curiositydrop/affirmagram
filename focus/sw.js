@@ -1,10 +1,10 @@
 /* Focus Hub service worker. Scope is /focus/ only.
    Caches this folder for offline loads.
-   push / notificationclick are stubs for a later Web Push scheduler.
-   Expected push payload: { title, body, url, taskId }. */
+   Push payload is shown as-is: { title, body, url, taskId }.
+   A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v3";
+var CACHE = "focus-hub-v6";
 var ASSETS = [
   "./",
   "./index.html",
@@ -38,32 +38,75 @@ self.addEventListener("activate", function (event) {
   );
 });
 
+function isPageRequest(request, url) {
+  if (request.mode === "navigate") return true;
+  var path = url.pathname;
+  if (path === "/focus" || path === "/focus/") return true;
+  return /\.html$/i.test(path);
+}
+
+function isStaticAsset(url) {
+  return /\/(?:icon-192|icon-512|apple-touch-icon)\.png$/i.test(url.pathname) ||
+    /\/manifest\.json$/i.test(url.pathname);
+}
+
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (isStaticAsset(url)) {
+    event.respondWith(
+      caches.match(event.request).then(function (cached) {
+        if (cached) return cached;
+        return fetch(event.request);
+      })
+    );
+    return;
+  }
+
+  if (!isPageRequest(event.request, url)) return;
+
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request);
+    fetch(event.request).then(function (response) {
+      if (!(response && response.status === 200)) return response;
+      var copy = response.clone();
+      return caches.open(CACHE).then(function (cache) {
+        return cache.put(event.request, copy);
+      }).then(function () {
+        return response;
+      }, function () {
+        return response;
+      });
+    }).catch(function () {
+      return caches.match(event.request).then(function (cached) {
+        if (cached) return cached;
+        return caches.match("./index.html").then(function (page) {
+          return page || caches.match("./");
+        });
+      });
     })
   );
 });
 
 self.addEventListener("push", function (event) {
   var data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (e) {
-    data = { body: event.data ? event.data.text() : "" };
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (e) {
+      data = { body: event.data.text() };
+    }
   }
-  var title = data.title || "Focus Hub";
+  var title = data.title == null ? "F*ck ADHD" : String(data.title);
+  var body = data.body == null ? "" : String(data.body);
   var options = {
-    body: data.body || "Reminder",
+    body: body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
+    tag: data.taskId ? "focus-" + data.taskId : "focus-reminder",
     data: {
-      url: data.url || "./",
+      url: "/focus/",
       taskId: data.taskId || null
     }
   };
@@ -72,7 +115,7 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var target = (event.notification.data && event.notification.data.url) || "./";
+  var target = new URL("/focus/", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
