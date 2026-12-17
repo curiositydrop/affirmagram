@@ -1,10 +1,10 @@
 /* Focus Hub service worker. Scope is /focus/ only.
    Caches this folder for offline loads.
-   push / notificationclick are stubs for a later Web Push scheduler.
-   Expected push payload: { title, body, url, taskId }. */
+   Push payload is shown as-is: { title, body, url, taskId }.
+   A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v3";
+var CACHE = "focus-hub-v4";
 var ASSETS = [
   "./",
   "./index.html",
@@ -52,18 +52,22 @@ self.addEventListener("fetch", function (event) {
 
 self.addEventListener("push", function (event) {
   var data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (e) {
-    data = { body: event.data ? event.data.text() : "" };
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch (e) {
+      data = { body: event.data.text() };
+    }
   }
-  var title = data.title || "Focus Hub";
+  var title = data.title == null ? "F*ck ADHD" : String(data.title);
+  var body = data.body == null ? "" : String(data.body);
   var options = {
-    body: data.body || "Reminder",
+    body: body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
+    tag: data.taskId ? "focus-" + data.taskId : "focus-reminder",
     data: {
-      url: data.url || "./",
+      url: "/focus/",
       taskId: data.taskId || null
     }
   };
@@ -72,7 +76,7 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var target = (event.notification.data && event.notification.data.url) || "./";
+  var target = new URL("/focus/", self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
