@@ -590,9 +590,12 @@
     }
     .steps { list-style: none; margin: 8px 0 0; padding: 0; }
     .step-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-    .step-row label { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .step-row label span { overflow-wrap: anywhere; }
-    .step-row label span.is-done { text-decoration: line-through; color: var(--muted); }
+    .step-row .step-text { flex: 1; min-width: 0; }
+    .step-row .step-text.is-done {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      color: var(--muted);
+    }
     .step-row input[type="checkbox"] {
       width: 22px;
       height: 22px;
@@ -3049,6 +3052,15 @@
       if (!Array.isArray(owner.steps)) owner.steps = [];
       var draftEl = host.querySelector("[data-action='step-draft']");
       var keepDraft = draftEl && document.activeElement === draftEl ? draftEl.value : null;
+      var editing = host.querySelector("[data-action='step-text']");
+      var editingId = null;
+      var editingValue = null;
+      var editingCaret = null;
+      if (editing && document.activeElement === editing) {
+        editingId = editing.dataset.step;
+        editingValue = editing.value;
+        editingCaret = editing.selectionStart;
+      }
       host.replaceChildren();
       var toggle = document.createElement("button");
       toggle.type = "button";
@@ -3081,21 +3093,29 @@
       panel.appendChild(tmpls);
       var list = document.createElement("ul");
       list.className = "steps";
+      var refocus = null;
+      var refocusCaret = null;
       for (var i = 0; i < owner.steps.length; i++) {
         var step = owner.steps[i];
         var li = document.createElement("li");
         li.className = "step-row";
-        var lab = document.createElement("label");
         var box = document.createElement("input");
         box.type = "checkbox";
         box.checked = !!step.done;
         box.dataset.action = "step-check";
         box.dataset.step = step.id;
-        var span = document.createElement("span");
-        span.textContent = step.text;
-        if (step.done) span.className = "is-done";
-        lab.appendChild(box);
-        lab.appendChild(span);
+        box.setAttribute("aria-label", "Done: " + step.text);
+        var text = document.createElement("input");
+        text.type = "text";
+        text.className = "step-text" + (step.done ? " is-done" : "");
+        text.maxLength = 80;
+        text.value = step.id === editingId && editingValue != null ? editingValue : step.text;
+        text.dataset.action = "step-text";
+        text.dataset.step = step.id;
+        text.dataset.prev = step.text;
+        text.autocomplete = "off";
+        text.setAttribute("aria-label", "Edit step");
+        text.setAttribute("enterkeyhint", "done");
         var remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn x";
@@ -3103,9 +3123,14 @@
         remove.dataset.step = step.id;
         remove.textContent = "Remove";
         remove.setAttribute("aria-label", "Remove " + step.text);
-        li.appendChild(lab);
+        li.appendChild(box);
+        li.appendChild(text);
         li.appendChild(remove);
         list.appendChild(li);
+        if (step.id === editingId) {
+          refocus = text;
+          refocusCaret = editingCaret;
+        }
       }
       panel.appendChild(list);
       var add = document.createElement("div");
@@ -3127,7 +3152,12 @@
       add.appendChild(addBtn);
       panel.appendChild(add);
       host.appendChild(panel);
-      if (keepDraft != null) input.focus();
+      if (refocus) {
+        refocus.focus();
+        if (refocusCaret != null) {
+          try { refocus.setSelectionRange(refocusCaret, refocusCaret); } catch (err) {}
+        }
+      } else if (keepDraft != null) input.focus();
     }
 
     function applyTemplate(owner, id) {
@@ -3198,8 +3228,51 @@
       paintSteps();
     }
 
+    function stepByInput(input) {
+      var owner = stepsOwner(input);
+      if (!owner || !owner.steps) return null;
+      for (var i = 0; i < owner.steps.length; i++) {
+        if (owner.steps[i].id === input.dataset.step) return owner.steps[i];
+      }
+      return null;
+    }
+
+    function onStepEdit(e) {
+      var input = e.target.closest && e.target.closest("[data-action='step-text']");
+      if (!input) return;
+      var step = stepByInput(input);
+      if (!step) return;
+      step.text = input.value.slice(0, 80);
+      var trimmed = step.text.trim();
+      if (trimmed) input.dataset.prev = trimmed;
+      save();
+    }
+
+    function onStepEditBlur(e) {
+      var input = e.target.closest && e.target.closest("[data-action='step-text']");
+      if (!input) return;
+      var step = stepByInput(input);
+      if (!step) return;
+      var text = input.value.trim().slice(0, 80) || input.dataset.prev || "";
+      if (!text) return;
+      step.text = text;
+      input.value = text;
+      input.dataset.prev = text;
+      var remove = input.parentElement && input.parentElement.querySelector("[data-action='step-remove']");
+      if (remove) remove.setAttribute("aria-label", "Remove " + text);
+      var box = input.parentElement && input.parentElement.querySelector("[data-action='step-check']");
+      if (box) box.setAttribute("aria-label", "Done: " + text);
+      save();
+    }
+
     function onStepKey(e) {
       if (e.key !== "Enter") return;
+      var text = e.target.closest && e.target.closest("[data-action='step-text']");
+      if (text) {
+        e.preventDefault();
+        text.blur();
+        return;
+      }
       var input = e.target.closest && e.target.closest("[data-action='step-draft']");
       if (!input) return;
       e.preventDefault();
@@ -3748,6 +3821,10 @@
     function wireV2() {
       slotList.addEventListener("change", onStepToggle);
       taskList.addEventListener("change", onStepToggle);
+      slotList.addEventListener("input", onStepEdit);
+      taskList.addEventListener("input", onStepEdit);
+      slotList.addEventListener("focusout", onStepEditBlur);
+      taskList.addEventListener("focusout", onStepEditBlur);
       slotList.addEventListener("keydown", onStepKey);
       taskList.addEventListener("keydown", onStepKey);
 
