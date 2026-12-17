@@ -7,7 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Focus Hub">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e12'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23e6a24d'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c0e12">
   <meta name="format-detection" content="telephone=no">
@@ -271,6 +273,70 @@
     .slot.is-loaded .focus { border-color: var(--lane); }
 
     .block-title { margin: 22px 0 10px; }
+    .field-label { margin: 12px 0 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .chips { display: flex; gap: 8px; }
+    .chips button {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .chips button[aria-pressed="true"][data-priority="high"] { background: rgba(240, 128, 122, 0.24); color: #ffe1de; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-priority="medium"] { background: rgba(224, 160, 69, 0.24); color: #ffe7c2; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-priority="low"] { background: rgba(158, 201, 239, 0.22); color: #d7ecff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="newleaf"] { background: rgba(62, 207, 142, 0.2); color: #d8ffee; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="bandtro"] { background: rgba(201, 160, 255, 0.22); color: #f0e4ff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="life"] { background: rgba(158, 201, 239, 0.2); color: #d7ecff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-remind],
+    .chips button[aria-pressed="true"][data-tone],
+    .chips button[aria-pressed="true"][data-filter] { background: var(--text); color: #14181f; border-color: transparent; }
+    #noteFilter { flex-wrap: wrap; margin-top: 8px; }
+    #noteFilter button { flex: 1 1 40%; }
+    #noteText { min-height: 76px; resize: vertical; }
+    #remindTime { margin-top: 8px; }
+    #noteSearch { margin-top: 10px; }
+    #saveTask { margin-top: 12px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+    .tabs button {
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tabs button[aria-selected="true"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .queue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .queue-actions .btn { min-height: 44px; font-size: 15px; font-weight: 700; }
+    .task-card { margin-top: 10px; border-left: 4px solid var(--pri, var(--line)); }
+    .meta-line { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .tone-card { margin-top: 18px; }
+    .tone-card h2 { margin-bottom: 10px; }
+    .banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 8;
+      max-width: 456px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 18px;
+      background: #2a1816;
+      color: var(--text);
+      border: 1px solid rgba(240, 168, 164, 0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    .banner p { margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+    .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .banner-actions .btn { flex: 1 1 30%; min-height: 48px; font-weight: 700; background: #1a1412; }
     .count {
       display: inline-flex;
       align-items: center;
@@ -285,31 +351,8 @@
       font-size: 13px;
       vertical-align: 2px;
     }
-    .composer input { margin-bottom: 8px; }
-    .composer-row { display: flex; gap: 8px; }
-    .composer-row select {
-      flex: 1;
-      min-width: 0;
-      background-image:
-        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
-      background-size: 6px 6px, 6px 6px;
-      background-repeat: no-repeat;
-      padding-right: 32px;
-    }
-    #parkBtn {
-      min-width: 112px;
-      min-height: var(--tap);
-      border: 0;
-      border-radius: 12px;
-      background: var(--text);
-      color: #14181f;
-      font-weight: 700;
-    }
     .park-list { list-style: none; margin: 0; padding: 0; }
     .empty { margin: 8px 2px 0; color: var(--muted); }
-    .park-item { margin-top: 10px; }
     .park-cat {
       margin: 0 0 6px;
       font-size: 12px;
@@ -317,9 +360,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
-    .park-text { margin: 0 0 10px; overflow-wrap: anywhere; }
-    .park-actions { display: flex; gap: 8px; }
-    .park-actions .btn { flex: 1; font-weight: 700; }
+    .park-text { margin: 0 0 10px; overflow-wrap: anywhere; text-wrap: balance; }
 
     .board { margin-top: 18px; border-top: 3px solid var(--green); }
     .since { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
@@ -629,20 +670,58 @@
       </article>
     </section>
 
-    <section aria-labelledby="parkTitle">
-      <h2 class="block-title" id="parkTitle">Parking Lot <span class="count" id="parkCount" hidden>0</span></h2>
-      <div class="card composer">
-        <input id="parkText" type="text" maxlength="280" placeholder="Park a stray idea" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Idea to park">
-        <div class="composer-row">
-          <select id="parkCat" aria-label="Category">
-            <option value="newleaf">New Leaf</option>
-            <option value="bandtro">BANDtro</option>
-            <option value="life">Life</option>
-          </select>
-          <button type="button" id="parkBtn">Park It</button>
+    <section aria-labelledby="captureTitle">
+      <h2 class="block-title" id="captureTitle">Quick Notes</h2>
+      <div class="card">
+        <textarea id="noteText" rows="2" maxlength="500" placeholder="Pick up milk, or dictate a note" autocomplete="off" autocapitalize="sentences" aria-label="Quick note"></textarea>
+        <p class="field-label">Priority</p>
+        <div class="chips" id="priorityChips" role="group" aria-label="Priority">
+          <button type="button" data-priority="high" aria-pressed="false">High</button>
+          <button type="button" data-priority="medium" aria-pressed="true">Medium</button>
+          <button type="button" data-priority="low" aria-pressed="false">Low</button>
         </div>
+        <p class="field-label">Lane</p>
+        <div class="chips" id="laneChips" role="group" aria-label="Lane">
+          <button type="button" data-lane="newleaf" aria-pressed="false">New Leaf</button>
+          <button type="button" data-lane="bandtro" aria-pressed="false">BANDtro</button>
+          <button type="button" data-lane="life" aria-pressed="true">Home / Life</button>
+        </div>
+        <p class="field-label">Reminder</p>
+        <div class="chips" id="remindChips" role="group" aria-label="Reminder time">
+          <button type="button" data-remind="none" aria-pressed="true">None</button>
+          <button type="button" data-remind="30" aria-pressed="false">+30m</button>
+          <button type="button" data-remind="60" aria-pressed="false">+1h</button>
+        </div>
+        <input id="remindTime" type="time" aria-label="Reminder time of day">
+        <button type="button" class="btn primary wide" id="saveTask">Save &amp; Add Task</button>
       </div>
-      <ul class="park-list" id="parkList"></ul>
+      <div class="tabs" role="tablist" aria-label="Notes and tasks">
+        <button type="button" id="tabTasks" role="tab" aria-selected="true" aria-controls="taskPane">Tasks Queue <span class="count" id="taskCount" hidden>0</span></button>
+        <button type="button" id="tabNotes" role="tab" aria-selected="false" aria-controls="notePane">Notes Log</button>
+      </div>
+      <div id="taskPane" role="tabpanel">
+        <ul class="park-list" id="taskList"></ul>
+      </div>
+      <div id="notePane" role="tabpanel" hidden>
+        <input id="noteSearch" type="search" maxlength="80" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        <div class="chips" id="noteFilter" role="group" aria-label="Filter notes">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="newleaf" aria-pressed="false">New Leaf</button>
+          <button type="button" data-filter="bandtro" aria-pressed="false">BANDtro</button>
+          <button type="button" data-filter="life" aria-pressed="false">Home / Life</button>
+        </div>
+        <ul class="park-list" id="noteList"></ul>
+      </div>
+    </section>
+
+    <section class="card tone-card" aria-labelledby="toneTitle">
+      <h2 id="toneTitle">Reminder Tone</h2>
+      <div class="chips" id="toneChips" role="group" aria-label="Reminder tone">
+        <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
+        <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
+        <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
+      </div>
+      <button type="button" class="btn wide" id="testNudge">Test Nudge</button>
     </section>
 
     <section class="card board" aria-labelledby="boardTitle">
@@ -705,6 +784,14 @@
     <span id="toastText"></span>
     <button type="button" id="toastBtn" hidden>Undo</button>
   </div>
+  <div id="banner" class="banner" hidden role="alertdialog" aria-labelledby="bannerText">
+    <p id="bannerText"></p>
+    <div class="banner-actions">
+      <button type="button" class="btn" id="bannerSnooze">Snooze +15m</button>
+      <button type="button" class="btn" id="bannerDone">Mark Done</button>
+      <button type="button" class="btn" id="bannerDismiss">Dismiss</button>
+    </div>
+  </div>
   <p class="sr" id="live" aria-live="polite"></p>
 
   <script>
@@ -736,10 +823,27 @@
     var timerCaption = document.getElementById("timerCaption");
     var startBtn = document.getElementById("startBtn");
     var todayMeta = document.getElementById("todayMeta");
-    var parkText = document.getElementById("parkText");
-    var parkCat = document.getElementById("parkCat");
-    var parkList = document.getElementById("parkList");
-    var parkCount = document.getElementById("parkCount");
+    var noteText = document.getElementById("noteText");
+    var priorityChips = document.getElementById("priorityChips");
+    var laneChips = document.getElementById("laneChips");
+    var remindChips = document.getElementById("remindChips");
+    var remindTime = document.getElementById("remindTime");
+    var taskList = document.getElementById("taskList");
+    var noteList = document.getElementById("noteList");
+    var taskCount = document.getElementById("taskCount");
+    var taskPane = document.getElementById("taskPane");
+    var notePane = document.getElementById("notePane");
+    var tabTasks = document.getElementById("tabTasks");
+    var tabNotes = document.getElementById("tabNotes");
+    var noteSearch = document.getElementById("noteSearch");
+    var noteFilter = document.getElementById("noteFilter");
+    var toneChips = document.getElementById("toneChips");
+    var banner = document.getElementById("banner");
+    var bannerText = document.getElementById("bannerText");
+    var noteQuery = "";
+    var noteLane = "all";
+    var bannerTaskId = null;
+    var bannerTest = false;
     var moneyInput = document.getElementById("moneyInput");
     var moneyTotal = document.getElementById("moneyTotal");
     var weekSince = document.getElementById("weekSince");
@@ -796,9 +900,11 @@
 
     function defaultState() {
       return {
-        version: 1,
+        version: 2,
         breadcrumb: "",
         muted: false,
+        tone: "roast",
+        captureView: "tasks",
         day: todayKey(),
         earnedDays: [],
         timer: {
@@ -808,6 +914,7 @@
           running: false,
           endsAt: null,
           taskId: null,
+          queueTaskId: null,
           chimed: false
         },
         slots: [
@@ -815,7 +922,8 @@
           { id: "bandtro", title: "", firstStep: "", energy: "green", done: false },
           { id: "life", title: "", firstStep: "", energy: "green", done: false }
         ],
-        parking: [],
+        tasks: [],
+        notes: [],
         board: { weekStart: thisMonday(), leads: 0, quotes: 0, jobs: 0, booked: 0 }
       };
     }
@@ -871,9 +979,19 @@
         };
       });
 
+      var captured = normalizeCapture(raw);
+      base.tasks = captured.tasks;
+      base.notes = captured.notes;
+      base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
+      base.captureView = raw.captureView === "notes" ? "notes" : "tasks";
+
       var t = raw.timer || {};
       var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
       var taskId = laneById(t.taskId) ? t.taskId : null;
+      var queueTaskId = clip(t.queueTaskId, 40).trim();
+      var knownTask = false;
+      for (var q = 0; q < base.tasks.length; q++) if (base.tasks[q].id === queueTaskId) knownTask = true;
+      if (!knownTask) queueTaskId = null;
       var endsAt = isFinite(Number(t.endsAt)) ? Number(t.endsAt) : null;
       var remainingSec = Number(t.remainingSec);
       var durationSec = presetMin * 60;
@@ -886,26 +1004,9 @@
         running: !!t.running && !!endsAt,
         endsAt: endsAt,
         taskId: taskId,
+        queueTaskId: queueTaskId,
         chimed: !!t.chimed
       };
-
-      var parking = [];
-      if (Array.isArray(raw.parking)) {
-        var limit = Math.min(raw.parking.length, 200);
-        for (var p = 0; p < limit; p++) {
-          var item = raw.parking[p];
-          if (!item || typeof item !== "object") continue;
-          var text = clip(item.text, 280).trim();
-          if (!text) continue;
-          parking.push({
-            id: clip(item.id, 40).trim() || uid(),
-            text: text,
-            category: laneById(item.category) ? item.category : "life",
-            createdAt: isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
-          });
-        }
-      }
-      base.parking = parking;
 
       var board = raw.board || {};
       var weekStart = /^\d{4}-\d{2}-\d{2}$/.test(board.weekStart) ? board.weekStart : base.board.weekStart;
@@ -936,9 +1037,112 @@
 
     function serialize() {
       return JSON.stringify(Object.assign({}, state, {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString()
       }), null, 2);
+    }
+
+    function cleanPriority(value) {
+      return value === "high" || value === "low" ? value : "medium";
+    }
+
+    function cleanLane(value) {
+      return laneById(value) ? value : "life";
+    }
+
+    function cleanTime(value) {
+      var n = Number(value);
+      return isFinite(n) && n > 0 ? n : null;
+    }
+
+    function normalizeCapture(raw) {
+      var tasks = [];
+      var notes = [];
+      var seenParking = {};
+      if (Array.isArray(raw.notes)) {
+        for (var n = 0; n < raw.notes.length && notes.length < 500; n++) {
+          var note = raw.notes[n];
+          if (!note || typeof note !== "object") continue;
+          var noteTextValue = clip(note.text, 500).trim();
+          if (!noteTextValue) continue;
+          var noteId = clip(note.id, 40).trim() || uid();
+          notes.push({
+            id: noteId,
+            text: noteTextValue,
+            lane: cleanLane(note.lane || note.category),
+            priority: cleanPriority(note.priority),
+            createdAt: isFinite(Number(note.createdAt)) ? Number(note.createdAt) : Date.now(),
+            remindAt: cleanTime(note.remindAt),
+            taskId: clip(note.taskId, 40).trim() || null,
+            fromParkingId: clip(note.fromParkingId, 40).trim() || null
+          });
+          if (notes[notes.length - 1].fromParkingId) seenParking[notes[notes.length - 1].fromParkingId] = true;
+        }
+      }
+      if (Array.isArray(raw.tasks)) {
+        for (var i = 0; i < raw.tasks.length && tasks.length < 300; i++) {
+          var task = raw.tasks[i];
+          if (!task || typeof task !== "object") continue;
+          var taskText = clip(task.text, 500).trim();
+          if (!taskText) continue;
+          var fromId = clip(task.fromParkingId, 40).trim() || null;
+          tasks.push({
+            id: clip(task.id, 40).trim() || uid(),
+            text: taskText,
+            lane: cleanLane(task.lane || task.category),
+            priority: cleanPriority(task.priority),
+            createdAt: isFinite(Number(task.createdAt)) ? Number(task.createdAt) : Date.now(),
+            remindAt: cleanTime(task.remindAt),
+            remindedAt: cleanTime(task.remindedAt),
+            status: task.status === "done" ? "done" : "open",
+            doneAt: cleanTime(task.doneAt),
+            noteId: clip(task.noteId, 40).trim() || null,
+            fromParkingId: fromId
+          });
+          if (fromId) seenParking[fromId] = true;
+        }
+      }
+      var legacy = [];
+      if (Array.isArray(raw.parking)) legacy = legacy.concat(raw.parking);
+      if (Array.isArray(raw.parkingLot)) legacy = legacy.concat(raw.parkingLot);
+      for (var p = 0; p < legacy.length; p++) {
+        var item = legacy[p];
+        if (!item || typeof item !== "object") continue;
+        var legacyText = clip(item.text, 500).trim();
+        var legacyId = clip(item.id, 40).trim();
+        if (!legacyText || (legacyId && seenParking[legacyId])) continue;
+        if (!legacyId && notes.some(function (existing) { return existing.text === legacyText; })) continue;
+        if (legacyId) seenParking[legacyId] = true;
+        var createdAt = isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now();
+        var lane = cleanLane(item.category || item.lane);
+        var priority = cleanPriority(item.priority);
+        var taskId = uid();
+        var noteId = uid();
+        notes.unshift({
+          id: noteId,
+          text: legacyText,
+          lane: lane,
+          priority: priority,
+          createdAt: createdAt,
+          remindAt: null,
+          taskId: taskId,
+          fromParkingId: legacyId || null
+        });
+        tasks.unshift({
+          id: taskId,
+          text: legacyText,
+          lane: lane,
+          priority: priority,
+          createdAt: createdAt,
+          remindAt: null,
+          remindedAt: null,
+          status: "open",
+          doneAt: null,
+          noteId: noteId,
+          fromParkingId: legacyId || null
+        });
+      }
+      return { tasks: tasks, notes: notes };
     }
 
     function rollDay() {
@@ -1003,11 +1207,25 @@
         x1.toFixed(3) + " " + y1.toFixed(3) + " Z";
     }
 
+    function taskById(id) {
+      if (!id || !state) return null;
+      for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) return state.tasks[i];
+      return null;
+    }
+
+    function activeLaneId() {
+      if (state.timer.queueTaskId) {
+        var queued = taskById(state.timer.queueTaskId);
+        if (queued) return queued.lane;
+      }
+      return state.timer.taskId;
+    }
+
     function timerPieColor() {
       var t = state.timer;
       var frac = t.durationSec ? t.remainingSec / t.durationSec : 0;
       if (t.remainingSec > 0 && frac < 0.15) return "#f0a898";
-      var lane = laneById(t.taskId);
+      var lane = laneById(activeLaneId());
       return lane ? lane.pie : "#e6a24d";
     }
 
@@ -1034,10 +1252,19 @@
 
     function paintTimerFace() {
       var t = state.timer;
+      var queued = t.queueTaskId ? taskById(t.queueTaskId) : null;
       var lane = laneById(t.taskId);
       var slot = null;
       for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
-      if (!lane || !slot) {
+      if (queued) {
+        var qLane = laneById(queued.lane) || LANES[2];
+        timerKicker.textContent = qLane.name;
+        timerKicker.style.color = qLane.ink;
+        timerTitle.textContent = queued.text;
+        timerTitle.classList.remove("is-empty");
+        timerStep.hidden = !queued.remindAt;
+        timerStep.textContent = queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "";
+      } else if (!lane || !slot) {
         timerKicker.textContent = "Timer";
         timerKicker.style.color = "#f0d7b0";
         timerTitle.textContent = "Tap Focus on a task";
@@ -1091,7 +1318,7 @@
         }
         var focusBtn = card.querySelector("[data-action='focus']");
         var doneBtn = card.querySelector("[data-action='done']");
-        var loaded = state.timer.taskId === slot.id;
+        var loaded = !state.timer.queueTaskId && state.timer.taskId === slot.id;
         focusBtn.textContent = loaded ? "In timer" : "Focus";
         focusBtn.setAttribute("aria-pressed", String(loaded));
         doneBtn.setAttribute("aria-pressed", String(slot.done));
@@ -1110,51 +1337,161 @@
       todayMeta.textContent = parts.join(" · ");
     }
 
-    function paintParking() {
-      parkList.replaceChildren();
-      parkCount.hidden = state.parking.length === 0;
-      parkCount.textContent = String(state.parking.length);
-      if (!state.parking.length) {
+    function formatTime(ms) {
+      var d = new Date(ms);
+      var hour = d.getHours() % 12 || 12;
+      var minute = d.getMinutes();
+      return hour + ":" + (minute < 10 ? "0" : "") + minute;
+    }
+
+    function formatStamp(ms) {
+      var d = new Date(ms);
+      var month = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return month + " · " + formatTime(ms);
+    }
+
+    function priorityRank(value) {
+      if (value === "high") return 0;
+      if (value === "low") return 2;
+      return 1;
+    }
+
+    function priorityColor(value) {
+      if (value === "high") return "#f0a8a4";
+      if (value === "low") return "#9ec9ef";
+      return "#e0a045";
+    }
+
+    function openTasks() {
+      return state.tasks.filter(function (task) { return task.status !== "done"; }).sort(function (a, b) {
+        var rank = priorityRank(a.priority) - priorityRank(b.priority);
+        if (rank) return rank;
+        var ar = a.remindAt || 8640000000000000;
+        var br = b.remindAt || 8640000000000000;
+        if (ar !== br) return ar - br;
+        return b.createdAt - a.createdAt;
+      });
+    }
+
+    function paintTabs() {
+      var tasksOn = state.captureView !== "notes";
+      tabTasks.setAttribute("aria-selected", String(tasksOn));
+      tabNotes.setAttribute("aria-selected", String(!tasksOn));
+      taskPane.hidden = !tasksOn;
+      notePane.hidden = tasksOn;
+    }
+
+    function paintTone() {
+      var buttons = toneChips.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.tone === state.tone));
+      }
+    }
+
+    function paintTasks() {
+      var items = openTasks();
+      taskList.replaceChildren();
+      taskCount.hidden = items.length === 0;
+      taskCount.textContent = String(items.length);
+      if (!items.length) {
         var empty = document.createElement("li");
         empty.className = "empty";
-        empty.textContent = "Nothing parked.";
-        parkList.appendChild(empty);
+        empty.textContent = "Nothing queued.";
+        taskList.appendChild(empty);
         return;
       }
-      for (var i = 0; i < state.parking.length; i++) {
-        var item = state.parking[i];
-        var lane = laneById(item.category) || LANES[2];
+      for (var i = 0; i < items.length; i++) taskList.appendChild(taskCard(items[i]));
+    }
+
+    function taskCard(task) {
+      var lane = laneById(task.lane) || LANES[2];
+      var li = document.createElement("li");
+      li.className = "card task-card";
+      li.dataset.id = task.id;
+      li.style.setProperty("--pri", priorityColor(task.priority));
+      var cat = document.createElement("p");
+      cat.className = "park-cat";
+      cat.style.color = priorityColor(task.priority);
+      cat.textContent = (task.priority === "high" ? "High" : task.priority === "low" ? "Low" : "Medium");
+      var text = document.createElement("p");
+      text.className = "park-text";
+      text.textContent = task.text;
+      var meta = document.createElement("p");
+      meta.className = "meta-line";
+      meta.textContent = lane.name + (task.remindAt ? " · " + formatTime(task.remindAt) : "");
+      var actions = document.createElement("div");
+      actions.className = "queue-actions";
+      actions.appendChild(queueButton("today", "To today", "Move to " + lane.name));
+      var focusLabel = state.timer.queueTaskId === task.id ? "In timer" : "Focus";
+      var focusBtn = queueButton("focus", focusLabel, "Focus " + task.text);
+      focusBtn.setAttribute("aria-pressed", String(state.timer.queueTaskId === task.id));
+      actions.appendChild(focusBtn);
+      actions.appendChild(queueButton("done", "Done", "Mark done"));
+      actions.appendChild(queueButton("delete", "Delete", "Delete task"));
+      li.appendChild(cat);
+      li.appendChild(text);
+      li.appendChild(meta);
+      li.appendChild(actions);
+      return li;
+    }
+
+    function queueButton(action, label, aria) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.dataset.action = action;
+      button.textContent = label;
+      button.setAttribute("aria-label", aria);
+      return button;
+    }
+
+    function paintNotes() {
+      var query = noteQuery.trim().toLowerCase();
+      var items = state.notes.filter(function (note) {
+        if (noteLane !== "all" && note.lane !== noteLane) return false;
+        if (query && note.text.toLowerCase().indexOf(query) === -1) return false;
+        return true;
+      }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+      noteList.replaceChildren();
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = state.notes.length ? "No notes match." : "No notes yet.";
+        noteList.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var note = items[i];
+        var lane = laneById(note.lane) || LANES[2];
         var li = document.createElement("li");
-        li.className = "card park-item";
-        li.dataset.id = item.id;
+        li.className = "card task-card";
+        li.dataset.id = note.id;
         var cat = document.createElement("p");
         cat.className = "park-cat";
         cat.style.color = lane.ink;
         cat.textContent = lane.short;
         var text = document.createElement("p");
         text.className = "park-text";
-        text.textContent = item.text;
+        text.textContent = note.text;
+        var meta = document.createElement("p");
+        meta.className = "meta-line";
+        meta.textContent = formatStamp(note.createdAt);
         var actions = document.createElement("div");
-        actions.className = "park-actions";
-        var promote = document.createElement("button");
-        promote.type = "button";
-        promote.className = "btn";
-        promote.dataset.action = "promote";
-        promote.textContent = "To today";
-        promote.setAttribute("aria-label", "Promote to " + lane.name);
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn";
-        del.dataset.action = "delete";
-        del.textContent = "Delete";
-        del.setAttribute("aria-label", "Delete parked idea");
-        actions.appendChild(promote);
-        actions.appendChild(del);
+        actions.className = "queue-actions";
+        actions.appendChild(queueButton("readd", "Add to tasks", "Add note back to the task queue"));
         li.appendChild(cat);
         li.appendChild(text);
+        li.appendChild(meta);
         li.appendChild(actions);
-        parkList.appendChild(li);
+        noteList.appendChild(li);
       }
+    }
+
+    function paintCapture() {
+      paintTabs();
+      paintTone();
+      paintTasks();
+      paintNotes();
     }
 
     function paintBoard() {
@@ -1185,7 +1522,7 @@
       paintTimerFace();
       paintSlots();
       paintTodayMeta();
-      paintParking();
+      paintCapture();
       paintBoard();
     }
 
@@ -1282,6 +1619,8 @@
       paintAll();
       if (status === "run") ensureTicker();
       if (status === "chime") chime();
+      closeBanner();
+      checkReminders();
     }
 
     function getAudio() {
@@ -1387,9 +1726,11 @@
 
     function focusTask(id) {
       state.timer.taskId = id;
+      state.timer.queueTaskId = null;
       save();
       paintTimerFace();
       paintSlots();
+      paintCapture();
       timerCard.classList.remove("flash");
       void timerCard.offsetWidth;
       timerCard.classList.add("flash");
@@ -1437,67 +1778,255 @@
       showToast("Checks cleared. Streak kept.");
     }
 
-    function parkIdea() {
-      var text = parkText.value.trim();
-      if (!text) {
-        shake(parkText);
-        showToast("Add the idea first.");
-        parkText.focus();
-        return;
+    function pressedValue(group, attr, fallback) {
+      var buttons = group.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].getAttribute("aria-pressed") === "true") return buttons[i].getAttribute(attr);
       }
-      state.parking.unshift({
-        id: uid(),
-        text: text.slice(0, 280),
-        category: parkCat.value,
-        createdAt: Date.now()
-      });
-      parkText.value = "";
-      save();
-      paintParking();
-      showToast("Parked.");
+      return fallback;
     }
 
-    function promote(item) {
-      var slot = state.slots.filter(function (s) { return s.id === item.category; })[0];
-      var lane = laneById(item.category);
+    function setPressed(group, attr, value) {
+      var buttons = group.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute(attr) === value));
+      }
+    }
+
+    function chosenRemindAt() {
+      if (remindTime.value) {
+        var parts = remindTime.value.split(":");
+        var when = new Date();
+        when.setSeconds(0, 0);
+        when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
+        if (when.getTime() <= Date.now() + 15000) when.setDate(when.getDate() + 1);
+        return when.getTime();
+      }
+      var mode = pressedValue(remindChips, "data-remind", "none");
+      if (mode === "30") return Date.now() + 30 * 60 * 1000;
+      if (mode === "60") return Date.now() + 60 * 60 * 1000;
+      return null;
+    }
+
+    function addCaptured(text, lane, priority, remindAt, fromParkingId) {
+      var now = Date.now();
+      var noteId = uid();
+      var taskId = uid();
+      state.notes.unshift({
+        id: noteId,
+        text: text,
+        lane: lane,
+        priority: priority,
+        createdAt: now,
+        remindAt: remindAt,
+        taskId: taskId,
+        fromParkingId: fromParkingId || null
+      });
+      var task = {
+        id: taskId,
+        text: text,
+        lane: lane,
+        priority: priority,
+        createdAt: now,
+        remindAt: remindAt,
+        remindedAt: null,
+        status: "open",
+        doneAt: null,
+        noteId: noteId,
+        fromParkingId: fromParkingId || null
+      };
+      state.tasks.unshift(task);
+      return task;
+    }
+
+    function saveNote() {
+      var text = noteText.value.trim();
+      if (!text) {
+        shake(noteText);
+        showToast("Add the note first.");
+        noteText.focus();
+        return;
+      }
+      addCaptured(
+        text.slice(0, 500),
+        pressedValue(laneChips, "data-lane", "life"),
+        pressedValue(priorityChips, "data-priority", "medium"),
+        chosenRemindAt(),
+        null
+      );
+      noteText.value = "";
+      remindTime.value = "";
+      setPressed(remindChips, "data-remind", "none");
+      state.captureView = "tasks";
+      save();
+      paintCapture();
+      showToast("Saved to tasks.");
+    }
+
+    function focusQueue(task) {
+      state.timer.queueTaskId = task.id;
+      state.timer.taskId = null;
+      save();
+      paintTimerFace();
+      paintSlots();
+      paintCapture();
+      timerCard.classList.remove("flash");
+      void timerCard.offsetWidth;
+      timerCard.classList.add("flash");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      timerCard.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      setLive(task.text + " loaded in the timer.");
+    }
+
+    function toToday(task) {
+      var slot = state.slots.filter(function (s) { return s.id === task.lane; })[0];
+      var lane = laneById(task.lane);
       var displaced = "";
-      if (slot.title && slot.title.trim() && slot.title.trim() !== item.text.trim()) {
+      if (slot.title && slot.title.trim() && slot.title.trim() !== task.text.trim()) {
         displaced = slot.title.trim();
         if (slot.firstStep && slot.firstStep.trim()) displaced += " — First step: " + slot.firstStep.trim();
       }
-      slot.title = item.text;
+      slot.title = task.text.slice(0, 120);
       slot.firstStep = "";
       slot.done = false;
-      state.parking = state.parking.filter(function (p) { return p.id !== item.id; });
-      if (displaced) {
-        state.parking.unshift({
-          id: uid(),
-          text: displaced.slice(0, 280),
-          category: slot.id,
-          createdAt: Date.now()
-        });
-      }
+      task.status = "done";
+      task.doneAt = Date.now();
+      task.remindAt = null;
+      if (state.timer.queueTaskId === task.id) state.timer.queueTaskId = null;
+      if (displaced) addCaptured(displaced.slice(0, 500), slot.id, "medium", null, null);
+      if (bannerTaskId === task.id) closeBanner();
       save();
       paintSlots();
       paintTodayMeta();
-      paintParking();
+      paintCapture();
       paintTimerFace();
-      showToast(displaced ? "In " + lane.short + ". Old task parked." : "In " + lane.short + ".");
+      showToast(displaced ? "In " + lane.short + ". Old task queued." : "In " + lane.short + ".");
     }
 
-    function removePark(item) {
-      var index = -1;
-      for (var i = 0; i < state.parking.length; i++) if (state.parking[i].id === item.id) index = i;
-      if (index < 0) return;
-      var copy = state.parking[index];
-      state.parking.splice(index, 1);
+    function completeQueueTask(task) {
+      task.status = "done";
+      task.doneAt = Date.now();
+      task.remindAt = null;
+      if (bannerTaskId === task.id) closeBanner();
       save();
-      paintParking();
-      showToast("Removed from parking.", "Undo", function () {
-        state.parking.splice(Math.min(index, state.parking.length), 0, copy);
+      paintCapture();
+      paintTimerFace();
+      showToast("Done.");
+    }
+
+    function deleteQueueTask(task) {
+      var index = -1;
+      for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === task.id) index = i;
+      if (index < 0) return;
+      var copy = state.tasks[index];
+      state.tasks.splice(index, 1);
+      if (state.timer.queueTaskId === task.id) state.timer.queueTaskId = null;
+      if (bannerTaskId === task.id) closeBanner();
+      save();
+      paintCapture();
+      paintTimerFace();
+      showToast("Task removed. Note kept.", "Undo", function () {
+        state.tasks.splice(Math.min(index, state.tasks.length), 0, copy);
         save();
-        paintParking();
+        paintCapture();
       });
+    }
+
+    function readdNote(note) {
+      for (var i = 0; i < state.tasks.length; i++) {
+        if (state.tasks[i].noteId === note.id && state.tasks[i].status !== "done") {
+          showToast("Already in the queue.");
+          state.captureView = "tasks";
+          paintCapture();
+          return;
+        }
+      }
+      var taskId = uid();
+      var remindAt = note.remindAt && note.remindAt > Date.now() ? note.remindAt : null;
+      state.tasks.unshift({
+        id: taskId,
+        text: note.text,
+        lane: note.lane,
+        priority: note.priority,
+        createdAt: Date.now(),
+        remindAt: remindAt,
+        remindedAt: null,
+        status: "open",
+        doneAt: null,
+        noteId: note.id,
+        fromParkingId: null
+      });
+      note.taskId = taskId;
+      state.captureView = "tasks";
+      save();
+      paintCapture();
+      showToast("Added to tasks.");
+    }
+
+    function toneLine(text, at) {
+      var when = formatTime(at || Date.now());
+      var name = text || "this";
+      if (state.tone === "nice") return "Friendly nudge — it's " + when + ", ready to check off " + name + "?";
+      if (state.tone === "direct") return when + " reminder: " + name + " is still open.";
+      return "Hey dipshit, it's " + when + " — did you finish " + name + " yet?";
+    }
+
+    function openBanner(task, isTest) {
+      bannerTest = !!isTest;
+      bannerTaskId = !isTest && task ? task.id : null;
+      bannerText.textContent = toneLine(task ? task.text : "pick up milk", task && task.remindAt ? task.remindAt : Date.now());
+      banner.hidden = false;
+      if (!state.muted) chime();
+    }
+
+    function closeBanner() {
+      banner.hidden = true;
+      bannerTaskId = null;
+      bannerTest = false;
+    }
+
+    function checkReminders() {
+      if (!state || !banner.hidden) return;
+      var now = Date.now();
+      var due = null;
+      for (var i = 0; i < state.tasks.length; i++) {
+        var task = state.tasks[i];
+        if (task.status === "done" || !task.remindAt || task.remindAt > now) continue;
+        if (task.remindedAt && task.remindedAt >= task.remindAt) continue;
+        if (!due || task.remindAt < due.remindAt) due = task;
+      }
+      if (!due) return;
+      due.remindedAt = due.remindAt;
+      save();
+      openBanner(due, false);
+    }
+
+    function snoozeBanner() {
+      if (!bannerTest && bannerTaskId) {
+        var task = taskById(bannerTaskId);
+        if (task && task.status !== "done") {
+          task.remindAt = Date.now() + 15 * 60 * 1000;
+          task.remindedAt = null;
+          save();
+          paintCapture();
+        }
+      }
+      closeBanner();
+      showToast("Snoozed 15 minutes.");
+    }
+
+    function doneFromBanner() {
+      if (!bannerTest && bannerTaskId) {
+        var task = taskById(bannerTaskId);
+        if (task && task.status !== "done") completeQueueTask(task);
+      }
+      closeBanner();
+    }
+
+    function testNudge() {
+      unlock();
+      var sample = openTasks()[0];
+      openBanner(sample || { text: "pick up milk", remindAt: Date.now() }, true);
     }
 
     function bump(key, dir) {
@@ -1562,8 +2091,18 @@
     function loadRaw() {
       try {
         var text = localStorage.getItem(KEY);
-        if (!text) return null;
-        return JSON.parse(text);
+        var data = text ? JSON.parse(text) : null;
+        try {
+          var extra = localStorage.getItem("parkingLot");
+          if (extra) {
+            var parsed = JSON.parse(extra);
+            if (Array.isArray(parsed)) {
+              data = data && typeof data === "object" ? data : {};
+              data.parkingLot = (Array.isArray(data.parkingLot) ? data.parkingLot : []).concat(parsed);
+            }
+          }
+        } catch (err) {}
+        return data;
       } catch (e) {
         try {
           var bad = localStorage.getItem(KEY);
@@ -1635,23 +2174,83 @@
     });
     wireArm(document.getElementById("resetToday"), resetToday);
 
-    document.getElementById("parkBtn").addEventListener("click", parkIdea);
-    parkText.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        parkIdea();
-      }
+    document.getElementById("saveTask").addEventListener("click", saveNote);
+    priorityChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-priority]");
+      if (!btn) return;
+      setPressed(priorityChips, "data-priority", btn.dataset.priority);
     });
-    parkList.addEventListener("click", function (e) {
+    laneChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-lane]");
+      if (!btn) return;
+      setPressed(laneChips, "data-lane", btn.dataset.lane);
+    });
+    remindChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remind]");
+      if (!btn) return;
+      setPressed(remindChips, "data-remind", btn.dataset.remind);
+      if (btn.dataset.remind !== "clock") remindTime.value = "";
+    });
+    remindTime.addEventListener("input", function () {
+      if (!remindTime.value) {
+        setPressed(remindChips, "data-remind", "none");
+        return;
+      }
+      var buttons = remindChips.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
+    });
+    tabTasks.addEventListener("click", function () {
+      state.captureView = "tasks";
+      save();
+      paintTabs();
+    });
+    tabNotes.addEventListener("click", function () {
+      state.captureView = "notes";
+      save();
+      paintTabs();
+    });
+    noteSearch.addEventListener("input", function () {
+      noteQuery = noteSearch.value;
+      paintNotes();
+    });
+    noteFilter.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      noteLane = btn.dataset.filter;
+      setPressed(noteFilter, "data-filter", noteLane);
+      paintNotes();
+    });
+    toneChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-tone]");
+      if (!btn) return;
+      state.tone = btn.dataset.tone;
+      save();
+      paintTone();
+    });
+    document.getElementById("testNudge").addEventListener("click", testNudge);
+    document.getElementById("bannerSnooze").addEventListener("click", snoozeBanner);
+    document.getElementById("bannerDone").addEventListener("click", doneFromBanner);
+    document.getElementById("bannerDismiss").addEventListener("click", closeBanner);
+    taskList.addEventListener("click", function (e) {
       var btn = e.target.closest("button");
       if (!btn) return;
       var row = btn.closest("[data-id]");
       if (!row) return;
-      var item = null;
-      for (var i = 0; i < state.parking.length; i++) if (state.parking[i].id === row.dataset.id) item = state.parking[i];
-      if (!item) return;
-      if (btn.dataset.action === "promote") promote(item);
-      if (btn.dataset.action === "delete") removePark(item);
+      var task = taskById(row.dataset.id);
+      if (!task) return;
+      if (btn.dataset.action === "today") toToday(task);
+      if (btn.dataset.action === "focus") focusQueue(task);
+      if (btn.dataset.action === "done") completeQueueTask(task);
+      if (btn.dataset.action === "delete") deleteQueueTask(task);
+    });
+    noteList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn || btn.dataset.action !== "readd") return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var note = null;
+      for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === row.dataset.id) note = state.notes[i];
+      if (note) readdNote(note);
     });
 
     document.querySelector(".board").addEventListener("click", function (e) {
@@ -1750,6 +2349,7 @@
         setLive("Time's up.");
         chime();
       }
+      checkReminders();
     });
     window.addEventListener("storage", function (e) {
       if (e.key !== KEY || !e.newValue) return;
@@ -1763,7 +2363,15 @@
         paintTodayMeta();
         showToast("New day. Today's checks are clear.");
       }
-    }, 30000);
+      checkReminders();
+    }, 4000);
+
+    function registerWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    }
+    if (document.readyState === "complete") registerWorker();
+    else window.addEventListener("load", registerWorker);
 
     var raw = loadRaw();
     if (raw && raw.corrupt) {
