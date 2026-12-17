@@ -1187,6 +1187,8 @@
     var armedDelete = {};
     var pushInfo = { configured: false, publicKey: "", endpoint: "", status: "In-app reminders work offline." };
     var pushSynced = {};
+    var timerPushGen = {};
+    var timerPushHolds = {};
     var moneyInput = document.getElementById("moneyInput");
     var moneyTotal = document.getElementById("moneyTotal");
     var weekSince = document.getElementById("weekSince");
@@ -2440,6 +2442,7 @@
       }
       stopTicker();
       paintTimerFace();
+      settleFinishedTimerPush(status);
       if (status === "chime" || status === "finished") setLive("Time's up.");
       if (status === "chime") chime();
     }
@@ -2453,6 +2456,7 @@
       paintAll();
       loadPushConfig();
       if (status === "run") ensureTicker();
+      settleFinishedTimerPush(status);
       if (status === "chime") chime();
       closeBanner();
       checkReminders();
@@ -2511,12 +2515,15 @@
       unlock();
       var t = state.timer;
       if (t.running) {
+        var pausedMode = t.mode;
         t.remainingSec = Math.max(0, (t.endsAt - Date.now()) / 1000);
         t.running = false;
         t.endsAt = null;
         stopTicker();
         save();
         paintTimerFace();
+        if (pausedMode === "break") deleteTimerPush("dopamine-break");
+        else if (pausedMode === "focus") deleteTimerPush("visual-timer");
         setLive("Paused.");
         return;
       }
@@ -2530,11 +2537,14 @@
       save();
       ensureTicker();
       paintTimerFace();
+      if (t.mode === "break") scheduleBreakPush();
+      else if (t.mode === "focus") scheduleVisualTimerPush();
       setLive("Timer running.");
     }
 
     function resetTimer() {
       var t = state.timer;
+      var mode = t.mode;
       t.running = false;
       t.endsAt = null;
       t.remainingSec = t.durationSec;
@@ -2542,11 +2552,14 @@
       stopTicker();
       save();
       paintTimerFace();
+      if (mode === "break") deleteTimerPush("dopamine-break");
+      else if (mode === "focus") deleteTimerPush("visual-timer");
       setLive("Timer reset.");
     }
 
     function setPreset(min) {
       var t = state.timer;
+      var previous = t.mode;
       t.mode = "focus";
       t.label = "";
       t.presetMin = min;
@@ -2558,15 +2571,19 @@
       stopTicker();
       save();
       paintTimerFace();
+      if (previous === "break") deleteTimerPush("dopamine-break");
+      deleteTimerPush("visual-timer");
       setLive(min + " minutes.");
     }
 
     function focusTask(id) {
+      var previous = state.timer.mode;
       state.timer.mode = "focus";
       state.timer.label = "";
       state.timer.taskId = id;
       state.timer.queueTaskId = null;
       save();
+      followFocusSelection(previous);
       paintTimerFace();
       paintSlots();
       paintCapture();
@@ -2707,11 +2724,13 @@
     }
 
     function focusQueue(task) {
+      var previous = state.timer.mode;
       state.timer.mode = "focus";
       state.timer.label = "";
       state.timer.queueTaskId = task.id;
       state.timer.taskId = null;
       save();
+      followFocusSelection(previous);
       paintTimerFace();
       paintSlots();
       paintCapture();
@@ -3580,6 +3599,8 @@
 
     function armTimer(seconds, mode, label) {
       var t = state.timer;
+      var previous = t.mode;
+      var wasRunning = !!t.running;
       t.mode = mode;
       t.label = label;
       if (PRESETS.indexOf(seconds / 60) !== -1) t.presetMin = seconds / 60;
@@ -3594,6 +3615,14 @@
       ensureTicker();
       paintTimerFace();
       paintReset();
+      if (mode === "break") {
+        if (wasRunning && previous === "focus") deleteTimerPush("visual-timer");
+        scheduleBreakPush();
+      } else if (wasRunning && previous === "focus") {
+        deleteTimerPush("visual-timer");
+      } else if (wasRunning && previous === "break") {
+        deleteTimerPush("dopamine-break");
+      }
     }
 
     function startBreak(item) {
@@ -3907,6 +3936,140 @@
         state.pushIds = nextIds;
         save();
       }
+      syncRunningTimerPushes();
+    }
+
+    function timerEndpoint() {
+      var endpoint = pushInfo.endpoint || "";
+      if (!/^https:\/\//.test(endpoint)) return "";
+      return endpoint;
+    }
+
+    function timerPushReady() {
+      return !!(state && state.pushEnabled && pushInfo.configured && timerEndpoint());
+    }
+
+    function selectedFocusName() {
+      var t = state && state.timer;
+      if (!t || t.mode !== "focus") return "";
+      var queued = t.queueTaskId ? taskById(t.queueTaskId) : null;
+      if (queued) {
+        var text = clip(queued.text, 180).trim();
+        if (text) return text;
+      }
+      var slot = null;
+      for (var i = 0; i < state.slots.length; i++) {
+        if (state.slots[i].id === t.taskId) slot = state.slots[i];
+      }
+      if (!slot) return "";
+      return clip(slot.title, 180).trim();
+    }
+
+    function visualTimerMessage(name) {
+      if (name) return clip("Time's up on " + name + " — nice sprint!", 300);
+      return "Timer's up — nice sprint! Take a breath or pick your next step.";
+    }
+
+    function breakTimerMessage(name) {
+      if (name) return clip("5-min break is up — " + name + ". Ready to ease back in?", 300);
+      return "5-min break is up — ready to ease back in?";
+    }
+
+    function sendTimerDelete(id, endpoint) {
+      endpoint = endpoint || timerEndpoint();
+      if (!endpoint) return;
+      fetch("/.netlify/functions/push-schedule", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id, endpoint: endpoint })
+      }).catch(function () {});
+    }
+
+    function postTimerPush(id, task, message, remindAt) {
+      if (!timerPushReady()) return;
+      task = clip(task, 180).trim();
+      message = clip(message, 300).trim();
+      remindAt = Number(remindAt);
+      if (!task || !message || !isFinite(remindAt)) return;
+      var sig = remindAt + "|" + message + "|" + task;
+      if (pushSynced[id] === sig) return;
+      pushSynced[id] = sig;
+      delete timerPushHolds[id];
+      var gen = (timerPushGen[id] || 0) + 1;
+      timerPushGen[id] = gen;
+      var endpoint = timerEndpoint();
+      fetch("/.netlify/functions/push-schedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: id,
+          task: task,
+          remindAt: remindAt,
+          message: message,
+          endpoint: endpoint
+        })
+      }).then(function (res) {
+        if (timerPushGen[id] !== gen) {
+          if (!pushSynced[id]) sendTimerDelete(id, endpoint);
+          return;
+        }
+        if (!res.ok) delete pushSynced[id];
+      }).catch(function () {
+        if (timerPushGen[id] !== gen) {
+          if (!pushSynced[id]) sendTimerDelete(id, endpoint);
+          return;
+        }
+        delete pushSynced[id];
+      });
+    }
+
+    function deleteTimerPush(id) {
+      delete pushSynced[id];
+      timerPushGen[id] = (timerPushGen[id] || 0) + 1;
+      if (!state || !state.pushEnabled) return;
+      if (!timerEndpoint()) {
+        timerPushHolds[id] = "cancel";
+        return;
+      }
+      delete timerPushHolds[id];
+      sendTimerDelete(id);
+    }
+
+    function scheduleVisualTimerPush() {
+      var t = state && state.timer;
+      if (!t || t.mode !== "focus" || !t.running || !t.endsAt) return;
+      var name = selectedFocusName();
+      postTimerPush("visual-timer", name || "Visual Timer", visualTimerMessage(name), t.endsAt);
+    }
+
+    function scheduleBreakPush() {
+      var t = state && state.timer;
+      if (!t || t.mode !== "break" || !t.running || !t.endsAt) return;
+      var name = clip(t.label, 180).trim();
+      postTimerPush("dopamine-break", name || "Dopamine break", breakTimerMessage(name), t.endsAt);
+    }
+
+    function settleFinishedTimerPush(status) {
+      if (!state || (status !== "chime" && status !== "finished")) return;
+      if (document.visibilityState === "hidden") return;
+      if (state.timer.mode === "focus") deleteTimerPush("visual-timer");
+      else if (state.timer.mode === "break") deleteTimerPush("dopamine-break");
+    }
+
+    function followFocusSelection(previous) {
+      var t = state.timer;
+      if (!t.running || !t.endsAt || t.mode !== "focus") return;
+      if (previous === "break") deleteTimerPush("dopamine-break");
+      scheduleVisualTimerPush();
+    }
+
+    function syncRunningTimerPushes() {
+      if (!timerPushReady()) return;
+      if (timerPushHolds["visual-timer"] === "cancel") deleteTimerPush("visual-timer");
+      if (timerPushHolds["dopamine-break"] === "cancel") deleteTimerPush("dopamine-break");
+      var t = state.timer;
+      if (t.running && t.endsAt && t.mode === "focus" && timerPushHolds["visual-timer"] !== "cancel") scheduleVisualTimerPush();
+      if (t.running && t.endsAt && t.mode === "break" && timerPushHolds["dopamine-break"] !== "cancel") scheduleBreakPush();
     }
 
     function enablePush() {
@@ -3956,9 +4119,14 @@
     function disablePush() {
       var endpoint = pushInfo.endpoint;
       var ids = (state.pushIds || []).slice();
+      if (ids.indexOf("visual-timer") === -1) ids.push("visual-timer");
+      if (ids.indexOf("dopamine-break") === -1) ids.push("dopamine-break");
       state.pushEnabled = false;
       state.pushIds = [];
       pushSynced = {};
+      timerPushHolds = {};
+      timerPushGen["visual-timer"] = (timerPushGen["visual-timer"] || 0) + 1;
+      timerPushGen["dopamine-break"] = (timerPushGen["dopamine-break"] || 0) + 1;
       save();
       refreshPushStatus();
       paintPush();
@@ -4537,6 +4705,7 @@
       paintTimerFace();
       if (status === "run") ensureTicker();
       else stopTicker();
+      settleFinishedTimerPush(status);
       if (status === "chime") {
         setLive("Time's up.");
         chime();
