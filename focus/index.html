@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="F*ck ADHD">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0c0e12">
+  <meta name="format-detection" content="telephone=no">
+  <title>F*ck ADHD</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --card: #161a21;
+      --field: #0e1116;
+      --line: rgba(243, 240, 234, 0.12);
+      --text: #f3f0ea;
+      --muted: #c5ced8;
+      --faint: #9aa6b4;
+      --green: #3ecf8e;
+      --paper: #e7c48a;
+      --danger: #f0a8a4;
+      --tap: 48px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    ::selection { background: rgba(231, 196, 138, 0.35); }
+    :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+    }
+    .brand { margin: 0; font-size: 34px; font-weight: 760; letter-spacing: -0.045em; line-height: 1.05; }
+    .tagline { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+    .home-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .streak {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #1c212b;
+      color: var(--paper);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .tile {
+      min-height: 118px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tile strong { font-size: 18px; letter-spacing: -0.03em; line-height: 1.2; }
+    .tile-stat { color: var(--paper); font-size: 14px; font-weight: 700; }
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      background: #101319;
+      border-top: 1px solid var(--line);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    }
+    .tabbar button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tabbar button[aria-current="page"] { color: var(--text); background: #1c212b; }
+    .timer-pill {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 6;
+      max-width: calc(100% - 32px);
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--text);
+      color: #14181f;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .view-title { margin: 2px 0 12px; font-size: 28px; letter-spacing: -0.04em; }
+    .hint-line { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .lane-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .lane-row input { flex: 1; min-width: 0; }
+    .swatch {
+      width: 28px;
+      height: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 0;
+      flex: 0 0 28px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .swatches button {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+    }
+    .swatches button[aria-pressed="true"] { border-color: #f3f0ea; }
+    .chips.wrap { flex-wrap: wrap; }
+    .chips.wrap button { flex: 1 1 30%; }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .chime, .btn, .preset, .energy button, .stepper button, .file-btn {
+      min-height: var(--tap);
+      border-radius: 14px;
+    }
+    .chime {
+      min-width: 76px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-weight: 700;
+    }
+    .chime[aria-pressed="false"] { color: var(--faint); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .crumb { display: block; margin-top: 14px; background: #1a1713; border-color: rgba(231, 196, 138, 0.28); }
+    .crumb-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--paper);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--field);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.35;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    textarea { display: block; }
+    #crumb { resize: none; min-height: 72px; }
+    ::placeholder { color: var(--faint); }
+
+    .timer { margin-top: 14px; scroll-margin-top: 10px; }
+    .kicker {
+      margin: 0;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .timer-title {
+      margin: 4px 0 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .timer-title.is-empty { color: var(--muted); font-size: 17px; font-weight: 600; }
+    .timer-step {
+      margin: 6px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+    .disk-wrap {
+      width: 228px;
+      height: 228px;
+      margin: 12px auto 0;
+      border-radius: 50%;
+    }
+    .disk-wrap svg { display: block; width: 100%; height: 100%; }
+    .digits {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .caption {
+      margin: 6px 0 14px;
+      min-height: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .timer.is-up .caption { color: #f3c7bf; font-weight: 700; }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .preset {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .preset small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .preset[aria-pressed="true"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .preset[aria-pressed="true"] small { color: #3c4450; }
+
+    .transport { display: flex; gap: 8px; margin-top: 8px; }
+    .transport .btn { flex: 1; min-height: 52px; font-weight: 700; font-size: 17px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      padding: 0 14px;
+    }
+    .btn.primary { background: var(--text); color: #14181f; border-color: transparent; }
+    .btn.wide { width: 100%; margin-top: 12px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 10px;
+    }
+    .meta { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    #resetToday { white-space: nowrap; padding: 0 12px; font-weight: 650; }
+
+    .slot { position: relative; margin-top: 10px; padding: 14px 14px 14px 20px; }
+    .slot::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 4px;
+      background: var(--lane, var(--muted));
+    }
+    .slot h2 { color: var(--ink, var(--text)); }
+    .slot.is-loaded { border-color: var(--lane); }
+    .slot.is-done input[data-field="title"] { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+
+    .field { display: block; margin-top: 12px; }
+    .field span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .energy { display: flex; gap: 8px; margin-top: 12px; }
+    .energy button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .energy button small { display: block; margin-top: 2px; font-size: 11px; font-weight: 650; color: var(--faint); }
+    .energy button[aria-pressed="true"][data-energy="green"] { background: rgba(62, 207, 142, 0.2); color: #e5fff3; border-color: transparent; }
+    .energy button[aria-pressed="true"][data-energy="amber"] { background: rgba(224, 160, 69, 0.22); color: #ffe7c2; border-color: transparent; }
+    .energy button[aria-pressed="true"][data-energy="red"] { background: rgba(240, 128, 122, 0.22); color: #ffe1de; border-color: transparent; }
+    .energy button[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+
+    .slot-actions { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; margin-top: 12px; }
+    .slot-actions .btn { min-height: 52px; font-size: 17px; font-weight: 700; }
+    .btn.done { color: #e7fff4; border-color: rgba(62, 207, 142, 0.5); }
+    .btn.done[aria-pressed="true"] { background: #1f8f58; color: #f4fff9; border-color: transparent; }
+    .slot.is-loaded .focus { border-color: var(--lane); }
+
+    .block-title { margin: 22px 0 10px; }
+    .field-label { margin: 12px 0 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .chips { display: flex; gap: 8px; }
+    .chips button {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .chips button[aria-pressed="true"][data-priority="high"] { background: rgba(240, 128, 122, 0.24); color: #ffe1de; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-priority="medium"] { background: rgba(224, 160, 69, 0.24); color: #ffe7c2; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-priority="low"] { background: rgba(158, 201, 239, 0.22); color: #d7ecff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="newleaf"] { background: rgba(62, 207, 142, 0.2); color: #d8ffee; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="bandtro"] { background: rgba(201, 160, 255, 0.22); color: #f0e4ff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-lane="life"] { background: rgba(158, 201, 239, 0.2); color: #d7ecff; border-color: transparent; }
+    .chips button[aria-pressed="true"][data-remind],
+    .chips button[aria-pressed="true"][data-tone],
+    .chips button[aria-pressed="true"][data-filter] { background: var(--text); color: #14181f; border-color: transparent; }
+    #noteFilter { flex-wrap: wrap; margin-top: 8px; }
+    #noteFilter button { flex: 1 1 40%; }
+    #noteText { min-height: 76px; resize: vertical; }
+    #remindTime { margin-top: 8px; }
+    #noteSearch { margin-top: 10px; }
+    #saveTask { margin-top: 12px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+    .tabs button {
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tabs button[aria-selected="true"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .queue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .queue-actions .btn { min-height: 44px; font-size: 15px; font-weight: 700; }
+    .task-card { margin-top: 10px; border-left: 4px solid var(--pri, var(--line)); }
+    .meta-line { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .tone-card { margin-top: 18px; }
+    .tone-card h2 { margin-bottom: 10px; }
+    .banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 8;
+      max-width: 456px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 18px;
+      background: #2a1816;
+      color: var(--text);
+      border: 1px solid rgba(240, 168, 164, 0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    .banner p { margin: 0 0 12px; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+    .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .banner-actions .btn { flex: 1 1 30%; min-height: 48px; font-weight: 700; background: #1a1412; }
+    .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      margin-left: 6px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #222833;
+      color: var(--muted);
+      font-size: 13px;
+      vertical-align: 2px;
+    }
+    .park-list { list-style: none; margin: 0; padding: 0; }
+    .empty { margin: 8px 2px 0; color: var(--muted); }
+    .park-cat {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .park-text { margin: 0 0 10px; overflow-wrap: anywhere; text-wrap: balance; }
+
+    .board { margin-top: 18px; border-top: 3px solid var(--green); }
+    .since { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
+    .stats { display: flex; flex-direction: column; gap: 12px; }
+    .stat {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 12px;
+      text-align: left;
+    }
+    .stat-num { grid-column: 1; grid-row: 1; }
+    .stat-label { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
+    .stepper { grid-column: 2; grid-row: 1 / span 2; }
+    .stat-num {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .stat-label { margin: 2px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .stepper { display: flex; justify-content: flex-end; gap: 8px; }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      background: var(--field);
+      font-size: 22px;
+      line-height: 1;
+    }
+    .stepper button:disabled { opacity: 0.35; }
+    .money-label { margin: 16px 0 2px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .money {
+      margin: 0 0 10px;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #e5fff3;
+    }
+    .money-row { display: flex; gap: 8px; }
+    .money-row input { flex: 1; min-width: 0; }
+    #addMoney {
+      min-width: 72px;
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 12px;
+      background: #1d4a34;
+      color: #e5fff3;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .stale { margin: 12px 0 0; color: var(--paper); font-size: 14px; font-weight: 700; }
+
+    .backup { margin-top: 18px; padding: 0; }
+    .backup summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+    .backup summary::-webkit-details-marker { display: none; }
+    .backup summary::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+    }
+    .backup[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
+    .backup-body { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+    .hint { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+    #backupText { min-height: 96px; font-size: 16px; }
+    .file-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 700;
+    }
+    .file-btn input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .backup-body .btn, .backup-body .file-btn { width: 100%; font-weight: 700; }
+
+    .foot { margin: 18px 0 0; text-align: center; color: var(--faint); font-size: 13px; }
+    .noscript { margin: 16px; color: var(--text); }
+
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 5;
+      display: flex;
+      pointer-events: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 448px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 8px 8px 8px 16px;
+      border-radius: 14px;
+      background: var(--text);
+      color: #14181f;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .toast button {
+      pointer-events: auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #14181f;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes spark {
+      0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0); }
+      35% {
+        box-shadow:
+          0 -16px 0 0 rgba(232, 255, 244, 0.95),
+          16px -10px 0 0 rgba(62, 207, 142, 0.85),
+          -16px -10px 0 0 rgba(62, 207, 142, 0.85);
+      }
+      100% { box-shadow: 0 -26px 0 -4px rgba(62, 207, 142, 0); }
+    }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(243, 199, 191, 0); }
+      50% { box-shadow: 0 0 0 8px rgba(243, 199, 191, 0.16); }
+    }
+    @keyframes flash {
+      0% { box-shadow: inset 0 0 0 0 rgba(231, 196, 138, 0); }
+      35% { box-shadow: inset 0 0 0 2px rgba(231, 196, 138, 0.9); }
+      100% { box-shadow: inset 0 0 0 0 rgba(231, 196, 138, 0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .slot.pop { animation: pop 420ms ease; }
+    .slot.pop .done { animation: spark 650ms ease-out; }
+    .disk-wrap.is-up { animation: glow 1.4s ease-in-out 3; }
+    .timer.flash { animation: flash 700ms ease; }
+    .shake { animation: shake 180ms linear; }
+
+    @media (min-width: 380px) {
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat { display: block; text-align: center; }
+      .stat-num, .stat-label { display: block; }
+      .stat-label { margin: 2px 0 8px; text-align: center; }
+      .stepper { display: flex; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript">Focus Hub keeps notes on this phone and needs JavaScript to do that.</p></noscript>
+  <div class="app">
+    <section class="view" data-view="home">
+      <div class="home-row">
+        <h1 class="brand">F*ck ADHD</h1>
+        <button type="button" class="chime" id="chime" aria-pressed="true">Chime</button>
+      </div>
+      <p class="tagline">One screen at a time. No BS.</p>
+      <div class="home-row">
+        <span class="streak" id="streakBadge">No streak yet</span>
+      </div>
+      <label class="card crumb">
+        <span class="crumb-label">Note for Tomorrow</span>
+        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
+      </label>
+      <div class="tiles">
+        <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
+        <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
+        <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
+        <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
+        <button type="button" class="tile" data-go="board"><strong>Scoreboard</strong><span class="tile-stat" id="tileBoard">$0</span></button>
+        <button type="button" class="tile" data-go="settings"><strong>Edit Categories &amp; Settings</strong><span class="tile-stat">Categories, tone, backup</span></button>
+      </div>
+      <p class="foot">On this phone only.</p>
+    </section>
+
+    <section class="view" data-view="timer" hidden>
+      <div class="home-row">
+        <h2 class="view-title">Visual Timer</h2>
+        <button type="button" class="chime" aria-pressed="true">Chime</button>
+      </div>
+    <section class="card timer" id="timerCard" aria-labelledby="timerTitle">
+      <p class="kicker" id="timerKicker">Timer</p>
+      <p class="timer-title is-empty" id="timerTitle">Tap Focus on a task</p>
+      <p class="timer-step" id="timerStep" hidden></p>
+      <div class="disk-wrap" id="diskWrap">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="#10141a"></circle>
+          <circle id="diskFull" cx="100" cy="100" r="92" fill="#e6a24d"></circle>
+          <path id="diskPie" fill="#e6a24d"></path>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(243,240,234,0.2)" stroke-width="2"></circle>
+          <g fill="none" stroke="#f3f0ea" stroke-width="2.5" stroke-linecap="round">
+            <path d="M100 8 V20"></path>
+            <path d="M180 100 H192" stroke-opacity="0.45"></path>
+            <path d="M100 180 V192" stroke-opacity="0.45"></path>
+            <path d="M8 100 H20" stroke-opacity="0.45"></path>
+          </g>
+        </svg>
+      </div>
+      <p class="digits" id="timerDigits" aria-hidden="true">25:00</p>
+      <p class="caption" id="timerCaption">Ready</p>
+      <div class="presets">
+        <button type="button" class="preset" data-min="5" aria-label="5m (Just Start)" aria-pressed="false"><span>5m</span><small>Just Start</small></button>
+        <button type="button" class="preset" data-min="15" aria-pressed="false">15m</button>
+        <button type="button" class="preset" data-min="25" aria-pressed="true">25m</button>
+        <button type="button" class="preset" data-min="45" aria-pressed="false">45m</button>
+      </div>
+      <div class="transport">
+        <button type="button" class="btn primary" id="startBtn">Start</button>
+        <button type="button" class="btn" id="resetBtn">Reset</button>
+      </div>
+    </section>
+    </section>
+
+    <section class="view" data-view="focus" hidden>
+      <h2 class="view-title" id="todayTitle">Today's Focus</h2>
+      <div class="section-head">
+        <p class="meta" id="todayMeta">0 of 3 done</p>
+        <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
+      </div>
+      <div id="slotList"></div>
+    </section>
+
+    <section class="view" data-view="notes" hidden>
+    <section aria-labelledby="captureTitle">
+      <h2 class="block-title" id="captureTitle">Quick Notes</h2>
+      <div class="card">
+        <textarea id="noteText" rows="2" maxlength="500" placeholder="Pick up milk, or dictate a note" autocomplete="off" autocapitalize="sentences" aria-label="Quick note"></textarea>
+        <p class="field-label">Priority</p>
+        <div class="chips" id="priorityChips" role="group" aria-label="Priority">
+          <button type="button" data-priority="high" aria-pressed="false">High</button>
+          <button type="button" data-priority="medium" aria-pressed="true">Medium</button>
+          <button type="button" data-priority="low" aria-pressed="false">Low</button>
+        </div>
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="laneChips" role="group" aria-label="Category"></div>
+        <p class="field-label">Reminder</p>
+        <div class="chips" id="remindChips" role="group" aria-label="Reminder time">
+          <button type="button" data-remind="none" aria-pressed="true">None</button>
+          <button type="button" data-remind="30" aria-pressed="false">+30m</button>
+          <button type="button" data-remind="60" aria-pressed="false">+1h</button>
+        </div>
+        <input id="remindTime" type="time" aria-label="Reminder time of day">
+        <button type="button" class="btn primary wide" id="saveTask">Save &amp; Add Task</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Notes and tasks">
+        <button type="button" id="tabTasks" role="tab" aria-selected="true" aria-controls="taskPane">Tasks Queue <span class="count" id="taskCount" hidden>0</span></button>
+        <button type="button" id="tabNotes" role="tab" aria-selected="false" aria-controls="notePane">Notes Log</button>
+      </div>
+      <div id="taskPane" role="tabpanel">
+        <ul class="park-list" id="taskList"></ul>
+      </div>
+      <div id="notePane" role="tabpanel" hidden>
+        <input id="noteSearch" type="search" maxlength="80" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        <div class="chips wrap" id="noteFilter" role="group" aria-label="Filter notes"></div>
+        <ul class="park-list" id="noteList"></ul>
+      </div>
+    </section>
+    </section>
+
+    <section class="view" data-view="remind" hidden>
+      <h2 class="view-title">Quick Reminder</h2>
+      <div class="card">
+        <textarea id="remindText" rows="2" maxlength="200" placeholder="What should I remember?" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
+        <p class="field-label">When</p>
+        <div class="chips" id="quickWhen" role="group" aria-label="Reminder time">
+          <button type="button" data-remind="15" aria-pressed="false">+15m</button>
+          <button type="button" data-remind="30" aria-pressed="true">+30m</button>
+          <button type="button" data-remind="60" aria-pressed="false">+1h</button>
+        </div>
+        <input id="quickTime" type="time" aria-label="Custom reminder time">
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="remindLanes" role="group" aria-label="Reminder category"></div>
+        <p class="field-label">Tone</p>
+        <div class="chips" id="toneChips" role="group" aria-label="Reminder tone">
+          <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
+          <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
+          <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
+        </div>
+        <button type="button" class="btn primary wide" id="saveReminder">Save reminder</button>
+        <button type="button" class="btn wide" id="testNudge">Test Nudge</button>
+      </div>
+      <h2 class="block-title">Upcoming</h2>
+      <ul class="park-list" id="remindList"></ul>
+    </section>
+
+    <section class="view" data-view="board" hidden>
+    <section class="card board" aria-labelledby="boardTitle">
+      <div class="home-row">
+        <h2 id="boardTitle">New Leaf Momentum</h2>
+        <button type="button" class="btn" id="editBoard">Edit</button>
+      </div>
+      <div id="boardEdit" hidden>
+        <label class="field"><span>Tracker name</span><input id="boardTitleInput" maxlength="40" autocomplete="off"></label>
+        <div id="metricNames"></div>
+        <label class="field"><span>Money label</span><input id="moneyLabelInput" maxlength="40" autocomplete="off"></label>
+        <button type="button" class="btn wide" id="addMetric">Add metric</button>
+      </div>
+      <p class="since" id="weekSince">Since</p>
+      <div class="stats" id="stats"></div>
+      <p class="money-label" id="moneyLabel">$ Booked This Week</p>
+      <p class="money" id="moneyTotal">$0</p>
+      <div class="money-row">
+        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Add $" aria-label="Dollars to add">
+        <button type="button" id="addMoney">+$</button>
+      </div>
+      <p class="stale" id="weekStale" hidden>This is last week's board.</p>
+      <button type="button" class="btn wide" id="newWeek" data-label="Start New Week">Start New Week</button>
+    </section>
+    </section>
+
+    <section class="view" data-view="settings" hidden>
+      <h2 class="view-title">Categories &amp; Settings</h2>
+      <p class="hint-line">3 categories is the sweet spot, but make it yours.</p>
+      <div id="laneEditor"></div>
+      <div class="card" style="margin-top:12px">
+        <p class="field-label">New category</p>
+        <input id="newLaneName" maxlength="40" placeholder="Category name" autocomplete="off" aria-label="New category name">
+        <div class="swatches" id="newLaneColors" role="group" aria-label="Category color"></div>
+        <button type="button" class="btn primary wide" id="addLane">Add category</button>
+      </div>
+      <section class="card tone-card" aria-labelledby="toneTitle">
+        <h2 id="toneTitle">Default reminder tone</h2>
+        <div class="chips" id="defaultTone" role="group" aria-label="Default reminder tone">
+          <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
+          <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
+          <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
+        </div>
+      </section>
+    <details class="card backup" id="backup">
+      <summary>Backup / Restore</summary>
+      <div class="backup-body">
+        <p class="hint" id="backupMsg">Notes stay in this browser. Copy a backup so clearing Safari does not take them too.</p>
+        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a backup here" aria-label="Backup JSON"></textarea>
+        <button type="button" class="btn" id="copyBackup">Copy backup</button>
+        <button type="button" class="btn" id="downloadBackup">Download</button>
+        <label class="btn file-btn">Choose file
+          <input id="backupFile" type="file" accept="application/json,.json">
+        </label>
+        <button type="button" class="btn primary" id="importBackup" data-label="Import">Import</button>
+      </div>
+    </details>
+    </section>
+  </div>
+  <button type="button" id="timerPill" class="timer-pill" hidden>Timer</button>
+  <nav class="tabbar" aria-label="Screens">
+    <button type="button" data-go="home" aria-current="page">Home</button>
+    <button type="button" data-go="focus">Focus</button>
+    <button type="button" data-go="timer">Timer</button>
+    <button type="button" data-go="notes">Notes</button>
+    <button type="button" data-go="remind">Remind</button>
+  </nav>
+
+  <div id="toast" class="toast" hidden role="status">
+    <span id="toastText"></span>
+    <button type="button" id="toastBtn" hidden>Undo</button>
+  </div>
+  <div id="banner" class="banner" hidden role="alertdialog" aria-labelledby="bannerText">
+    <p id="bannerText"></p>
+    <div class="banner-actions">
+      <button type="button" class="btn" id="bannerSnooze">Snooze +15m</button>
+      <button type="button" class="btn" id="bannerDone">Mark Done</button>
+      <button type="button" class="btn" id="bannerDismiss">Dismiss</button>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <script>
+    "use strict";
+
+    var KEY = "focusHub.mike.v1";
+    var PRESETS = [5, 15, 25, 45];
+    var DEFAULT_LANES = [
+      { id: "newleaf", name: "New Leaf Painting", color: "#3ecf8e" },
+      { id: "bandtro", name: "BANDtroductions", color: "#c9a0ff" },
+      { id: "life", name: "Home / Life", color: "#9ec9ef" }
+    ];
+    var PALETTE = ["#3ecf8e", "#c9a0ff", "#e0a045", "#9ec9ef", "#f0a8a4", "#8fd0c6"];
+    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings"];
+
+    var state;
+    var ticker = 0;
+    var toastTimer = 0;
+    var audioCtx = null;
+
+    var crumb = document.getElementById("crumb");
+    var slotList = document.getElementById("slotList");
+    var laneEditor = document.getElementById("laneEditor");
+    var timerPill = document.getElementById("timerPill");
+    var streakBadge = document.getElementById("streakBadge");
+    var slotSig = "";
+    var newLaneColor = PALETTE[0];
+    var boardEditing = false;
+    var timerCard = document.getElementById("timerCard");
+    var timerKicker = document.getElementById("timerKicker");
+    var timerTitle = document.getElementById("timerTitle");
+    var timerStep = document.getElementById("timerStep");
+    var diskWrap = document.getElementById("diskWrap");
+    var diskFull = document.getElementById("diskFull");
+    var diskPie = document.getElementById("diskPie");
+    var timerDigits = document.getElementById("timerDigits");
+    var timerCaption = document.getElementById("timerCaption");
+    var startBtn = document.getElementById("startBtn");
+    var todayMeta = document.getElementById("todayMeta");
+    var noteText = document.getElementById("noteText");
+    var priorityChips = document.getElementById("priorityChips");
+    var laneChips = document.getElementById("laneChips");
+    var remindChips = document.getElementById("remindChips");
+    var remindTime = document.getElementById("remindTime");
+    var taskList = document.getElementById("taskList");
+    var noteList = document.getElementById("noteList");
+    var taskCount = document.getElementById("taskCount");
+    var taskPane = document.getElementById("taskPane");
+    var notePane = document.getElementById("notePane");
+    var tabTasks = document.getElementById("tabTasks");
+    var tabNotes = document.getElementById("tabNotes");
+    var noteSearch = document.getElementById("noteSearch");
+    var noteFilter = document.getElementById("noteFilter");
+    var toneChips = document.getElementById("toneChips");
+    var banner = document.getElementById("banner");
+    var bannerText = document.getElementById("bannerText");
+    var noteQuery = "";
+    var noteLane = "all";
+    var bannerTaskId = null;
+    var bannerTest = false;
+    var moneyInput = document.getElementById("moneyInput");
+    var moneyTotal = document.getElementById("moneyTotal");
+    var weekSince = document.getElementById("weekSince");
+    var weekStale = document.getElementById("weekStale");
+    var backup = document.getElementById("backup");
+    var backupMsg = document.getElementById("backupMsg");
+    var backupText = document.getElementById("backupText");
+    var toast = document.getElementById("toast");
+    var toastText = document.getElementById("toastText");
+    var toastBtn = document.getElementById("toastBtn");
+    var live = document.getElementById("live");
+
+    function lanesNow() {
+      return state && state.lanes && state.lanes.length ? state.lanes : DEFAULT_LANES;
+    }
+
+    function inkFor(hex) {
+      var raw = String(hex || "#9ec9ef").replace("#", "");
+      if (raw.length === 3) raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+      var n = parseInt(raw, 16);
+      if (!isFinite(n)) n = 0x9ec9ef;
+      var r = (n >> 16) & 255;
+      var g = (n >> 8) & 255;
+      var b = n & 255;
+      var mix = function (c) { return Math.round(c + (255 - c) * 0.55); };
+      return "rgb(" + mix(r) + "," + mix(g) + "," + mix(b) + ")";
+    }
+
+    function laneById(id) {
+      var list = lanesNow();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayKey(d) {
+      var x = d || new Date();
+      var m = String(x.getMonth() + 1);
+      var day = String(x.getDate());
+      if (m.length < 2) m = "0" + m;
+      if (day.length < 2) day = "0" + day;
+      return x.getFullYear() + "-" + m + "-" + day;
+    }
+
+    function thisMonday(d) {
+      var now = d || new Date();
+      var x = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+      var day = x.getDay();
+      var diff = day === 0 ? -6 : 1 - day;
+      x.setDate(x.getDate() + diff);
+      return todayKey(x);
+    }
+
+    function formatDay(key) {
+      var parts = String(key || "").split("-");
+      if (parts.length !== 3) return key || "";
+      var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
+      try {
+        return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      } catch (e) {
+        return key;
+      }
+    }
+
+    function clip(value, max) {
+      return String(value == null ? "" : value).replace(/[\r\n]+/g, " ").slice(0, max);
+    }
+
+    function defaultState() {
+      return {
+        version: 2,
+        breadcrumb: "",
+        muted: false,
+        tone: "roast",
+        view: "home",
+        captureView: "tasks",
+        lanes: DEFAULT_LANES.map(function (lane) { return { id: lane.id, name: lane.name, color: lane.color }; }),
+        day: todayKey(),
+        earnedDays: [],
+        timer: {
+          presetMin: 25,
+          durationSec: 25 * 60,
+          remainingSec: 25 * 60,
+          running: false,
+          endsAt: null,
+          taskId: null,
+          queueTaskId: null,
+          chimed: false
+        },
+        slots: [
+          { id: "newleaf", title: "", firstStep: "", energy: "green", done: false },
+          { id: "bandtro", title: "", firstStep: "", energy: "green", done: false },
+          { id: "life", title: "", firstStep: "", energy: "green", done: false }
+        ],
+        tasks: [],
+        notes: [],
+        board: {
+          weekStart: thisMonday(),
+          title: "New Leaf Momentum",
+          moneyLabel: "$ Booked This Week",
+          booked: 0,
+          metrics: [
+            { id: "leads", name: "Leads Contacted", value: 0 },
+            { id: "quotes", name: "Quotes Sent", value: 0 },
+            { id: "jobs", name: "Jobs Booked", value: 0 }
+          ]
+        }
+      };
+    }
+
+    function whole(n, cap) {
+      n = Math.floor(Number(n));
+      if (!isFinite(n) || n < 0) return 0;
+      if (n > cap) return cap;
+      return n;
+    }
+
+    function moneyNum(n) {
+      n = Number(n);
+      if (!isFinite(n) || n < 0) return 0;
+      if (n > 10000000) n = 10000000;
+      return Math.round(n * 100) / 100;
+    }
+
+    function normalize(raw) {
+      var base = defaultState();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+      base.breadcrumb = clip(raw.breadcrumb, 200).trim();
+      base.muted = !!raw.muted;
+      base.day = /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : base.day;
+
+      var days = [];
+      if (Array.isArray(raw.earnedDays)) {
+        for (var d = 0; d < raw.earnedDays.length; d++) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(raw.earnedDays[d]) && days.indexOf(raw.earnedDays[d]) === -1) {
+            days.push(raw.earnedDays[d]);
+          }
+        }
+      }
+      base.earnedDays = pruneDays(days);
+
+      base.lanes = normalizeLanes(raw.lanes);
+      base.view = VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home";
+      var byId = {};
+      if (Array.isArray(raw.slots)) {
+        for (var s = 0; s < raw.slots.length; s++) {
+          if (raw.slots[s] && raw.slots[s].id) byId[raw.slots[s].id] = raw.slots[s];
+        }
+      }
+      base.slots = base.lanes.map(function (lane) {
+        var incoming = byId[lane.id] || {};
+        var energy = incoming.energy === "amber" || incoming.energy === "red" || incoming.energy === "green"
+          ? incoming.energy
+          : "green";
+        return {
+          id: lane.id,
+          title: clip(incoming.title, 120).trim(),
+          firstStep: clip(incoming.firstStep, 140).trim(),
+          energy: energy,
+          done: !!incoming.done
+        };
+      });
+
+      var captured = normalizeCapture(raw, base.lanes);
+      base.tasks = captured.tasks;
+      base.notes = captured.notes;
+      base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
+      base.captureView = raw.captureView === "notes" ? "notes" : "tasks";
+
+      var t = raw.timer || {};
+      var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
+      var taskId = null;
+      for (var li = 0; li < base.lanes.length; li++) if (base.lanes[li].id === t.taskId) taskId = t.taskId;
+      var queueTaskId = clip(t.queueTaskId, 40).trim();
+      var knownTask = false;
+      for (var q = 0; q < base.tasks.length; q++) if (base.tasks[q].id === queueTaskId) knownTask = true;
+      if (!knownTask) queueTaskId = null;
+      var endsAt = isFinite(Number(t.endsAt)) ? Number(t.endsAt) : null;
+      var remainingSec = Number(t.remainingSec);
+      var durationSec = presetMin * 60;
+      if (!isFinite(remainingSec) || remainingSec < 0) remainingSec = durationSec;
+      if (remainingSec > durationSec) remainingSec = durationSec;
+      base.timer = {
+        presetMin: presetMin,
+        durationSec: durationSec,
+        remainingSec: remainingSec,
+        running: !!t.running && !!endsAt,
+        endsAt: endsAt,
+        taskId: taskId,
+        queueTaskId: queueTaskId,
+        chimed: !!t.chimed
+      };
+
+      var board = raw.board || {};
+      var weekStart = /^\d{4}-\d{2}-\d{2}$/.test(board.weekStart) ? board.weekStart : base.board.weekStart;
+      var metrics = [];
+      if (Array.isArray(board.metrics) && board.metrics.length) {
+        for (var m = 0; m < board.metrics.length && metrics.length < 6; m++) {
+          var metric = board.metrics[m];
+          if (!metric || typeof metric !== "object") continue;
+          var mid = clip(metric.id, 40).trim() || uid();
+          var mname = clip(metric.name, 40).trim() || "Metric";
+          metrics.push({ id: mid, name: mname, value: whole(metric.value, 99999) });
+        }
+      }
+      if (!metrics.length) {
+        metrics = [
+          { id: "leads", name: "Leads Contacted", value: whole(board.leads, 99999) },
+          { id: "quotes", name: "Quotes Sent", value: whole(board.quotes, 99999) },
+          { id: "jobs", name: "Jobs Booked", value: whole(board.jobs, 99999) }
+        ];
+      }
+      base.board = {
+        weekStart: weekStart,
+        title: clip(board.title, 40).trim() || "New Leaf Momentum",
+        moneyLabel: clip(board.moneyLabel, 40).trim() || "$ Booked This Week",
+        booked: moneyNum(board.booked),
+        metrics: metrics
+      };
+      return base;
+    }
+
+    function pruneDays(days) {
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 400);
+      var min = todayKey(cutoff);
+      return days.filter(function (day) { return day >= min; }).sort();
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Couldn't save on this phone.");
+      }
+    }
+
+    function serialize() {
+      return JSON.stringify(Object.assign({}, state, {
+        version: 2,
+        exportedAt: new Date().toISOString()
+      }), null, 2);
+    }
+
+    function cleanPriority(value) {
+      return value === "high" || value === "low" ? value : "medium";
+    }
+
+    function cleanLane(value, lanes) {
+      var list = lanes || lanesNow();
+      for (var i = 0; i < list.length; i++) if (list[i].id === value) return value;
+      return list[0] ? list[0].id : "life";
+    }
+
+    function cleanColor(value) {
+      return /^#[0-9a-fA-F]{6}$/.test(String(value || "")) ? String(value) : "#9ec9ef";
+    }
+
+    function normalizeLanes(raw) {
+      var lanes = [];
+      var seen = {};
+      if (Array.isArray(raw)) {
+        for (var i = 0; i < raw.length && lanes.length < 8; i++) {
+          var lane = raw[i];
+          if (!lane || typeof lane !== "object") continue;
+          var id = clip(lane.id, 40).trim();
+          var name = clip(lane.name, 40).trim();
+          if (!id || !name || seen[id]) continue;
+          seen[id] = true;
+          lanes.push({ id: id, name: name, color: cleanColor(lane.color) });
+        }
+      }
+      if (!lanes.length) {
+        return DEFAULT_LANES.map(function (lane) { return { id: lane.id, name: lane.name, color: lane.color }; });
+      }
+      return lanes;
+    }
+
+    function cleanTime(value) {
+      var n = Number(value);
+      return isFinite(n) && n > 0 ? n : null;
+    }
+
+    function normalizeCapture(raw, lanes) {
+      var tasks = [];
+      var notes = [];
+      var seenParking = {};
+      if (Array.isArray(raw.notes)) {
+        for (var n = 0; n < raw.notes.length && notes.length < 500; n++) {
+          var note = raw.notes[n];
+          if (!note || typeof note !== "object") continue;
+          var noteTextValue = clip(note.text, 500).trim();
+          if (!noteTextValue) continue;
+          var noteId = clip(note.id, 40).trim() || uid();
+          notes.push({
+            id: noteId,
+            text: noteTextValue,
+            lane: cleanLane(note.lane || note.category, lanes),
+            priority: cleanPriority(note.priority),
+            createdAt: isFinite(Number(note.createdAt)) ? Number(note.createdAt) : Date.now(),
+            remindAt: cleanTime(note.remindAt),
+            taskId: clip(note.taskId, 40).trim() || null,
+            fromParkingId: clip(note.fromParkingId, 40).trim() || null
+          });
+          if (notes[notes.length - 1].fromParkingId) seenParking[notes[notes.length - 1].fromParkingId] = true;
+        }
+      }
+      if (Array.isArray(raw.tasks)) {
+        for (var i = 0; i < raw.tasks.length && tasks.length < 300; i++) {
+          var task = raw.tasks[i];
+          if (!task || typeof task !== "object") continue;
+          var taskText = clip(task.text, 500).trim();
+          if (!taskText) continue;
+          var fromId = clip(task.fromParkingId, 40).trim() || null;
+          tasks.push({
+            id: clip(task.id, 40).trim() || uid(),
+            text: taskText,
+            lane: cleanLane(task.lane || task.category, lanes),
+            tone: task.tone === "nice" || task.tone === "direct" || task.tone === "roast" ? task.tone : null,
+            priority: cleanPriority(task.priority),
+            createdAt: isFinite(Number(task.createdAt)) ? Number(task.createdAt) : Date.now(),
+            remindAt: cleanTime(task.remindAt),
+            remindedAt: cleanTime(task.remindedAt),
+            status: task.status === "done" ? "done" : "open",
+            doneAt: cleanTime(task.doneAt),
+            noteId: clip(task.noteId, 40).trim() || null,
+            fromParkingId: fromId
+          });
+          if (fromId) seenParking[fromId] = true;
+        }
+      }
+      var legacy = [];
+      if (Array.isArray(raw.parking)) legacy = legacy.concat(raw.parking);
+      if (Array.isArray(raw.parkingLot)) legacy = legacy.concat(raw.parkingLot);
+      for (var p = 0; p < legacy.length; p++) {
+        var item = legacy[p];
+        if (!item || typeof item !== "object") continue;
+        var legacyText = clip(item.text, 500).trim();
+        var legacyId = clip(item.id, 40).trim();
+        if (!legacyText || (legacyId && seenParking[legacyId])) continue;
+        if (!legacyId && notes.some(function (existing) { return existing.text === legacyText; })) continue;
+        if (legacyId) seenParking[legacyId] = true;
+        var createdAt = isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now();
+        var lane = cleanLane(item.category || item.lane, lanes);
+        var priority = cleanPriority(item.priority);
+        var taskId = uid();
+        var noteId = uid();
+        notes.unshift({
+          id: noteId,
+          text: legacyText,
+          lane: lane,
+          priority: priority,
+          createdAt: createdAt,
+          remindAt: null,
+          taskId: taskId,
+          fromParkingId: legacyId || null
+        });
+        tasks.unshift({
+          id: taskId,
+          text: legacyText,
+          lane: lane,
+          priority: priority,
+          createdAt: createdAt,
+          remindAt: null,
+          remindedAt: null,
+          status: "open",
+          doneAt: null,
+          noteId: noteId,
+          fromParkingId: legacyId || null,
+          tone: null
+        });
+      }
+      return { tasks: tasks, notes: notes };
+    }
+
+    function rollDay() {
+      var today = todayKey();
+      if (state.day === today) return false;
+      state.slots.forEach(function (slot) { slot.done = false; });
+      state.day = today;
+      return true;
+    }
+
+    function streakCount(days) {
+      var set = {};
+      for (var i = 0; i < days.length; i++) set[days[i]] = true;
+      var cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      if (!set[todayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+      var n = 0;
+      while (set[todayKey(cursor)]) {
+        n += 1;
+        cursor.setDate(cursor.getDate() - 1);
+        if (n > 400) break;
+      }
+      return n;
+    }
+
+    function formatClock(sec) {
+      var s = Math.ceil(Math.max(0, sec) - 1e-6);
+      if (s < 0) s = 0;
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    function formatMoney(n) {
+      var cents = Math.round(n * 100) % 100 !== 0;
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: cents ? 2 : 0,
+          maximumFractionDigits: 2
+        }).format(n);
+      } catch (e) {
+        return "$" + n;
+      }
+    }
+
+    /* Remaining wedge, eaten clockwise from 12, matching a Time Timer disk. */
+    function piePath(fraction) {
+      var cx = 100, cy = 100, r = 92;
+      var elapsed = 1 - fraction;
+      var a0 = -Math.PI / 2 + elapsed * Math.PI * 2;
+      var a1 = -Math.PI / 2 + Math.PI * 2;
+      var large = fraction > 0.5 ? 1 : 0;
+      var x0 = cx + r * Math.cos(a0);
+      var y0 = cy + r * Math.sin(a0);
+      var x1 = cx + r * Math.cos(a1);
+      var y1 = cy + r * Math.sin(a1);
+      return "M " + cx + " " + cy +
+        " L " + x0.toFixed(3) + " " + y0.toFixed(3) +
+        " A " + r + " " + r + " 0 " + large + " 1 " +
+        x1.toFixed(3) + " " + y1.toFixed(3) + " Z";
+    }
+
+    function taskById(id) {
+      if (!id || !state) return null;
+      for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === id) return state.tasks[i];
+      return null;
+    }
+
+    function activeLaneId() {
+      if (state.timer.queueTaskId) {
+        var queued = taskById(state.timer.queueTaskId);
+        if (queued) return queued.lane;
+      }
+      return state.timer.taskId;
+    }
+
+    function timerPieColor() {
+      var t = state.timer;
+      var frac = t.durationSec ? t.remainingSec / t.durationSec : 0;
+      if (t.remainingSec > 0 && frac < 0.15) return "#f0a898";
+      var lane = laneById(activeLaneId());
+      return lane ? lane.pie : "#e6a24d";
+    }
+
+    function paintDisk() {
+      var t = state.timer;
+      var frac = t.durationSec ? Math.max(0, Math.min(1, t.remainingSec / t.durationSec)) : 0;
+      var color = timerPieColor();
+      if (frac <= 0.0001) {
+        diskFull.setAttribute("display", "none");
+        diskPie.setAttribute("display", "none");
+        return;
+      }
+      if (frac >= 0.999) {
+        diskFull.setAttribute("fill", color);
+        diskFull.removeAttribute("display");
+        diskPie.setAttribute("display", "none");
+        return;
+      }
+      diskFull.setAttribute("display", "none");
+      diskPie.removeAttribute("display");
+      diskPie.setAttribute("fill", color);
+      diskPie.setAttribute("d", piePath(frac));
+    }
+
+    function paintTimerFace() {
+      var t = state.timer;
+      var queued = t.queueTaskId ? taskById(t.queueTaskId) : null;
+      var lane = laneById(t.taskId);
+      var slot = null;
+      for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
+      if (queued) {
+        var qLane = laneById(queued.lane) || lanesNow()[0];
+        timerKicker.textContent = qLane.name;
+        timerKicker.style.color = qLane.ink;
+        timerTitle.textContent = queued.text;
+        timerTitle.classList.remove("is-empty");
+        timerStep.hidden = !queued.remindAt;
+        timerStep.textContent = queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "";
+      } else if (!lane || !slot) {
+        timerKicker.textContent = "Timer";
+        timerKicker.style.color = "#f0d7b0";
+        timerTitle.textContent = "Tap Focus on a task";
+        timerTitle.classList.add("is-empty");
+        timerStep.hidden = true;
+        timerStep.textContent = "";
+      } else {
+        timerKicker.textContent = lane.name;
+        timerKicker.style.color = lane.ink;
+        var title = slot.title.trim();
+        timerTitle.textContent = title || lane.name;
+        timerTitle.classList.toggle("is-empty", !title);
+        var step = slot.firstStep.trim();
+        timerStep.hidden = !step;
+        timerStep.textContent = step ? "First step: " + step : "";
+      }
+      timerDigits.textContent = formatClock(t.remainingSec);
+      var up = !t.running && t.remainingSec <= 0 && t.chimed;
+      if (t.running) timerCaption.textContent = "Running";
+      else if (up) timerCaption.textContent = "Time's up";
+      else if (t.remainingSec < t.durationSec - 0.4) timerCaption.textContent = "Paused";
+      else timerCaption.textContent = "Ready";
+      timerCard.classList.toggle("is-up", up);
+      diskWrap.classList.toggle("is-up", up);
+      paintDisk();
+      startBtn.textContent = t.running ? "Pause" : "Start";
+      startBtn.setAttribute("aria-label", t.running ? "Pause timer" : "Start timer");
+      var presets = document.querySelectorAll(".preset");
+      for (var p = 0; p < presets.length; p++) {
+        presets[p].setAttribute("aria-pressed", String(Number(presets[p].dataset.min) === t.presetMin));
+      }
+      paintChrome();
+    }
+
+    function setField(input, value) {
+      if (document.activeElement === input) return;
+      if (input.value !== value) input.value = value;
+    }
+
+    function paintSlots() {
+      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|");
+      if (sig !== slotSig) {
+        slotSig = sig;
+        slotList.replaceChildren();
+        for (var i = 0; i < state.lanes.length; i++) slotList.appendChild(slotShell(state.lanes[i]));
+      }
+      var cards = document.querySelectorAll(".slot");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var slot = null;
+        for (var s = 0; s < state.slots.length; s++) if (state.slots[s].id === card.dataset.slot) slot = state.slots[s];
+        if (!slot) continue;
+        var inputs = card.querySelectorAll("input");
+        for (var n = 0; n < inputs.length; n++) setField(inputs[n], slot[inputs[n].dataset.field] || "");
+        var energies = card.querySelectorAll("[data-energy]");
+        for (var e = 0; e < energies.length; e++) {
+          energies[e].setAttribute("aria-pressed", String(energies[e].dataset.energy === slot.energy));
+        }
+        var focusBtn = card.querySelector("[data-action='focus']");
+        var doneBtn = card.querySelector("[data-action='done']");
+        var loaded = !state.timer.queueTaskId && state.timer.taskId === slot.id;
+        focusBtn.textContent = loaded ? "In timer" : "Focus";
+        focusBtn.setAttribute("aria-pressed", String(loaded));
+        doneBtn.setAttribute("aria-pressed", String(slot.done));
+        doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        card.classList.toggle("is-done", slot.done);
+        card.classList.toggle("is-loaded", loaded);
+      }
+    }
+
+    function slotShell(lane) {
+      var article = document.createElement("article");
+      article.className = "card slot";
+      article.dataset.slot = lane.id;
+      article.style.setProperty("--lane", lane.color);
+      article.style.setProperty("--ink", inkFor(lane.color));
+      var title = document.createElement("h2");
+      title.textContent = lane.name;
+      var taskLabel = document.createElement("label");
+      taskLabel.className = "field";
+      var taskSpan = document.createElement("span");
+      taskSpan.textContent = "Task title";
+      var taskInput = document.createElement("input");
+      taskInput.type = "text";
+      taskInput.dataset.field = "title";
+      taskInput.maxLength = 120;
+      taskInput.placeholder = "Today's task";
+      taskInput.autocomplete = "off";
+      taskInput.setAttribute("enterkeyhint", "done");
+      taskLabel.appendChild(taskSpan);
+      taskLabel.appendChild(taskInput);
+      var stepLabel = document.createElement("label");
+      stepLabel.className = "field";
+      var stepSpan = document.createElement("span");
+      stepSpan.textContent = "2-Min First Step";
+      var stepInput = document.createElement("input");
+      stepInput.type = "text";
+      stepInput.dataset.field = "firstStep";
+      stepInput.maxLength = 140;
+      stepInput.placeholder = "The tiniest visible start";
+      stepInput.autocomplete = "off";
+      stepInput.setAttribute("enterkeyhint", "done");
+      stepLabel.appendChild(stepSpan);
+      stepLabel.appendChild(stepInput);
+      var energy = document.createElement("div");
+      energy.className = "energy";
+      energy.setAttribute("role", "group");
+      energy.setAttribute("aria-label", "Energy for " + lane.name);
+      [["green", "Green", "Easy"], ["amber", "Amber", "Medium"], ["red", "Red", "Heavy"]].forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.energy = item[0];
+        button.setAttribute("aria-label", item[1] + " (" + item[2] + ")");
+        var name = document.createElement("span");
+        name.textContent = item[1];
+        var small = document.createElement("small");
+        small.textContent = item[2];
+        button.appendChild(name);
+        button.appendChild(small);
+        energy.appendChild(button);
+      });
+      var actions = document.createElement("div");
+      actions.className = "slot-actions";
+      [["focus", "Focus"], ["done", "Done"]].forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn " + item[0];
+        button.dataset.action = item[0];
+        button.textContent = item[1];
+        actions.appendChild(button);
+      });
+      article.appendChild(title);
+      article.appendChild(taskLabel);
+      article.appendChild(stepLabel);
+      article.appendChild(energy);
+      article.appendChild(actions);
+      return article;
+    }
+
+    function paintTodayMeta() {
+      var n = state.slots.filter(function (slot) { return slot.done; }).length;
+      var total = state.slots.length;
+      var streak = streakCount(state.earnedDays);
+      var parts = [n + " of " + total + " done"];
+      if (streak > 0) parts.push(streak === 1 ? "1-day streak" : streak + "-day streak");
+      if (total > 0 && n === total) parts.push("You can stop");
+      todayMeta.textContent = parts.join(" · ");
+    }
+
+    function formatTime(ms) {
+      var d = new Date(ms);
+      var hour = d.getHours() % 12 || 12;
+      var minute = d.getMinutes();
+      return hour + ":" + (minute < 10 ? "0" : "") + minute;
+    }
+
+    function formatStamp(ms) {
+      var d = new Date(ms);
+      var month = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return month + " · " + formatTime(ms);
+    }
+
+    function priorityRank(value) {
+      if (value === "high") return 0;
+      if (value === "low") return 2;
+      return 1;
+    }
+
+    function priorityColor(value) {
+      if (value === "high") return "#f0a8a4";
+      if (value === "low") return "#9ec9ef";
+      return "#e0a045";
+    }
+
+    function openTasks() {
+      return state.tasks.filter(function (task) { return task.status !== "done"; }).sort(function (a, b) {
+        var rank = priorityRank(a.priority) - priorityRank(b.priority);
+        if (rank) return rank;
+        var ar = a.remindAt || 8640000000000000;
+        var br = b.remindAt || 8640000000000000;
+        if (ar !== br) return ar - br;
+        return b.createdAt - a.createdAt;
+      });
+    }
+
+    function paintTabs() {
+      var tasksOn = state.captureView !== "notes";
+      tabTasks.setAttribute("aria-selected", String(tasksOn));
+      tabNotes.setAttribute("aria-selected", String(!tasksOn));
+      taskPane.hidden = !tasksOn;
+      notePane.hidden = tasksOn;
+    }
+
+    function paintTone() {
+      var groups = [toneChips, document.getElementById("defaultTone")];
+      for (var g = 0; g < groups.length; g++) {
+        if (!groups[g]) continue;
+        var buttons = groups[g].querySelectorAll("button");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.tone === state.tone));
+        }
+      }
+    }
+
+    function fillLaneGroup(group, selected) {
+      if (!group) return;
+      group.replaceChildren();
+      for (var i = 0; i < state.lanes.length; i++) {
+        var lane = state.lanes[i];
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.lane = lane.id;
+        button.textContent = lane.name;
+        button.setAttribute("aria-pressed", String(lane.id === selected));
+        group.appendChild(button);
+      }
+    }
+
+    function paintLaneChoices() {
+      var selected = pressedValue(laneChips, "data-lane", state.lanes[0] ? state.lanes[0].id : "");
+      if (!laneById(selected)) selected = state.lanes[0] ? state.lanes[0].id : "";
+      fillLaneGroup(laneChips, selected);
+      var remindSelected = pressedValue(document.getElementById("remindLanes"), "data-lane", selected);
+      if (!laneById(remindSelected)) remindSelected = selected;
+      fillLaneGroup(document.getElementById("remindLanes"), remindSelected);
+      noteFilter.replaceChildren();
+      var filters = [{ id: "all", name: "All" }].concat(state.lanes.map(function (lane) { return { id: lane.id, name: lane.name }; }));
+      if (noteLane !== "all" && !laneById(noteLane)) noteLane = "all";
+      for (var i = 0; i < filters.length; i++) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.filter = filters[i].id;
+        button.textContent = filters[i].name;
+        button.setAttribute("aria-pressed", String(filters[i].id === noteLane));
+        noteFilter.appendChild(button);
+      }
+    }
+
+    function paintLanes() {
+      laneEditor.replaceChildren();
+      for (var i = 0; i < state.lanes.length; i++) {
+        var lane = state.lanes[i];
+        var row = document.createElement("div");
+        row.className = "card lane-row";
+        row.dataset.id = lane.id;
+        var swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = "swatch";
+        swatch.dataset.action = "cycle";
+        swatch.style.background = lane.color;
+        swatch.setAttribute("aria-label", "Change color for " + lane.name);
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 40;
+        input.value = lane.name;
+        input.setAttribute("aria-label", "Category name");
+        input.dataset.action = "rename";
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn";
+        remove.dataset.action = "remove";
+        remove.dataset.label = "Remove";
+        remove.textContent = "Remove";
+        row.appendChild(swatch);
+        row.appendChild(input);
+        row.appendChild(remove);
+        laneEditor.appendChild(row);
+      }
+      var colors = document.getElementById("newLaneColors");
+      colors.replaceChildren();
+      for (var c = 0; c < PALETTE.length; c++) {
+        var choice = document.createElement("button");
+        choice.type = "button";
+        choice.dataset.color = PALETTE[c];
+        choice.style.background = PALETTE[c];
+        choice.setAttribute("aria-label", "Color " + PALETTE[c]);
+        choice.setAttribute("aria-pressed", String(PALETTE[c] === newLaneColor));
+        colors.appendChild(choice);
+      }
+    }
+
+    function paintReminders() {
+      var list = document.getElementById("remindList");
+      var items = state.tasks.filter(function (task) {
+        return task.status !== "done" && task.remindAt;
+      }).sort(function (a, b) { return a.remindAt - b.remindAt; });
+      list.replaceChildren();
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No reminders yet.";
+        list.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var task = items[i];
+        var lane = laneById(task.lane) || lanesNow()[0];
+        var li = document.createElement("li");
+        li.className = "card task-card";
+        li.dataset.id = task.id;
+        var cat = document.createElement("p");
+        cat.className = "park-cat";
+        cat.style.color = lane.color;
+        cat.textContent = formatTime(task.remindAt) + " · " + lane.name;
+        var text = document.createElement("p");
+        text.className = "park-text";
+        text.textContent = task.text;
+        li.appendChild(cat);
+        li.appendChild(text);
+        list.appendChild(li);
+      }
+    }
+
+    function paintChrome() {
+      if (!state) return;
+      var done = state.slots.filter(function (slot) { return slot.done; }).length;
+      document.getElementById("tileFocus").textContent = done + "/" + state.slots.length + " done";
+      document.getElementById("tileTimer").textContent = state.timer.running ? formatClock(state.timer.remainingSec) : document.getElementById("timerCaption").textContent;
+      document.getElementById("tileNotes").textContent = openTasks().length + " queued";
+      var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
+      document.getElementById("tileRemind").textContent = upcoming + " upcoming";
+      document.getElementById("tileBoard").textContent = formatMoney(state.board.booked);
+      var streak = streakCount(state.earnedDays);
+      streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
+      var showPill = !!state.timer.running && state.view !== "timer";
+      timerPill.hidden = !showPill;
+      if (showPill) timerPill.textContent = formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer");
+      var views = document.querySelectorAll(".view");
+      for (var i = 0; i < views.length; i++) views[i].hidden = views[i].dataset.view !== state.view;
+      var tabs = document.querySelectorAll(".tabbar button");
+      for (var t = 0; t < tabs.length; t++) {
+        if (tabs[t].dataset.go === state.view) tabs[t].setAttribute("aria-current", "page");
+        else tabs[t].removeAttribute("aria-current");
+      }
+    }
+
+    function paintTasks() {
+      var items = openTasks();
+      taskList.replaceChildren();
+      taskCount.hidden = items.length === 0;
+      taskCount.textContent = String(items.length);
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Nothing queued.";
+        taskList.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) taskList.appendChild(taskCard(items[i]));
+    }
+
+    function taskCard(task) {
+      var lane = laneById(task.lane) || lanesNow()[0];
+      var li = document.createElement("li");
+      li.className = "card task-card";
+      li.dataset.id = task.id;
+      li.style.setProperty("--pri", priorityColor(task.priority));
+      var cat = document.createElement("p");
+      cat.className = "park-cat";
+      cat.style.color = priorityColor(task.priority);
+      cat.textContent = (task.priority === "high" ? "High" : task.priority === "low" ? "Low" : "Medium");
+      var text = document.createElement("p");
+      text.className = "park-text";
+      text.textContent = task.text;
+      var meta = document.createElement("p");
+      meta.className = "meta-line";
+      meta.textContent = lane.name + (task.remindAt ? " · " + formatTime(task.remindAt) : "");
+      var actions = document.createElement("div");
+      actions.className = "queue-actions";
+      actions.appendChild(queueButton("today", "To today", "Move to " + lane.name));
+      var focusLabel = state.timer.queueTaskId === task.id ? "In timer" : "Focus";
+      var focusBtn = queueButton("focus", focusLabel, "Focus " + task.text);
+      focusBtn.setAttribute("aria-pressed", String(state.timer.queueTaskId === task.id));
+      actions.appendChild(focusBtn);
+      actions.appendChild(queueButton("done", "Done", "Mark done"));
+      actions.appendChild(queueButton("delete", "Delete", "Delete task"));
+      li.appendChild(cat);
+      li.appendChild(text);
+      li.appendChild(meta);
+      li.appendChild(actions);
+      return li;
+    }
+
+    function queueButton(action, label, aria) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.dataset.action = action;
+      button.textContent = label;
+      button.setAttribute("aria-label", aria);
+      return button;
+    }
+
+    function paintNotes() {
+      var query = noteQuery.trim().toLowerCase();
+      var items = state.notes.filter(function (note) {
+        if (noteLane !== "all" && note.lane !== noteLane) return false;
+        if (query && note.text.toLowerCase().indexOf(query) === -1) return false;
+        return true;
+      }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+      noteList.replaceChildren();
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = state.notes.length ? "No notes match." : "No notes yet.";
+        noteList.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var note = items[i];
+        var lane = laneById(note.lane) || lanesNow()[0];
+        var li = document.createElement("li");
+        li.className = "card task-card";
+        li.dataset.id = note.id;
+        var cat = document.createElement("p");
+        cat.className = "park-cat";
+        cat.style.color = lane.ink;
+        cat.textContent = lane.name;
+        var text = document.createElement("p");
+        text.className = "park-text";
+        text.textContent = note.text;
+        var meta = document.createElement("p");
+        meta.className = "meta-line";
+        meta.textContent = formatStamp(note.createdAt);
+        var actions = document.createElement("div");
+        actions.className = "queue-actions";
+        actions.appendChild(queueButton("readd", "Add to tasks", "Add note back to the task queue"));
+        li.appendChild(cat);
+        li.appendChild(text);
+        li.appendChild(meta);
+        li.appendChild(actions);
+        noteList.appendChild(li);
+      }
+    }
+
+    function paintCapture() {
+      paintLaneChoices();
+      paintTabs();
+      paintTone();
+      paintTasks();
+      paintNotes();
+      paintReminders();
+      paintLanes();
+    }
+
+    function metricById(id) {
+      for (var i = 0; i < state.board.metrics.length; i++) if (state.board.metrics[i].id === id) return state.board.metrics[i];
+      return null;
+    }
+
+    function paintBoard() {
+      document.getElementById("boardTitle").textContent = state.board.title;
+      document.getElementById("moneyLabel").textContent = state.board.moneyLabel;
+      setField(document.getElementById("boardTitleInput"), state.board.title);
+      setField(document.getElementById("moneyLabelInput"), state.board.moneyLabel);
+      document.getElementById("boardEdit").hidden = !boardEditing;
+      document.getElementById("editBoard").textContent = boardEditing ? "Done" : "Edit";
+      var names = document.getElementById("metricNames");
+      names.replaceChildren();
+      var stats = document.getElementById("stats");
+      stats.replaceChildren();
+      for (var i = 0; i < state.board.metrics.length; i++) {
+        var metric = state.board.metrics[i];
+        var field = document.createElement("label");
+        field.className = "field";
+        var span = document.createElement("span");
+        span.textContent = "Metric";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 40;
+        input.value = metric.name;
+        input.dataset.metric = metric.id;
+        input.setAttribute("aria-label", "Metric name");
+        field.appendChild(span);
+        field.appendChild(input);
+        if (state.board.metrics.length > 1) {
+          var drop = document.createElement("button");
+          drop.type = "button";
+          drop.className = "btn";
+          drop.dataset.dropMetric = metric.id;
+          drop.textContent = "Remove";
+          field.appendChild(drop);
+        }
+        names.appendChild(field);
+        var stat = document.createElement("div");
+        stat.className = "stat";
+        var num = document.createElement("p");
+        num.className = "stat-num";
+        num.textContent = String(metric.value);
+        var label = document.createElement("p");
+        label.className = "stat-label";
+        label.textContent = metric.name;
+        var stepper = document.createElement("div");
+        stepper.className = "stepper";
+        var minus = document.createElement("button");
+        minus.type = "button";
+        minus.dataset.bump = metric.id;
+        minus.dataset.dir = "-1";
+        minus.textContent = "−";
+        minus.disabled = metric.value <= 0;
+        minus.setAttribute("aria-label", "Subtract one " + metric.name);
+        var plus = document.createElement("button");
+        plus.type = "button";
+        plus.dataset.bump = metric.id;
+        plus.dataset.dir = "1";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Add one " + metric.name);
+        stepper.appendChild(minus);
+        stepper.appendChild(plus);
+        stat.appendChild(num);
+        stat.appendChild(label);
+        stat.appendChild(stepper);
+        stats.appendChild(stat);
+      }
+      moneyTotal.textContent = formatMoney(state.board.booked);
+      weekSince.textContent = "Since " + formatDay(state.board.weekStart);
+      weekStale.hidden = !(state.board.weekStart < thisMonday());
+    }
+
+    function paintChime() {
+      var on = !state.muted;
+      var buttons = document.querySelectorAll(".chime");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(on));
+        buttons[i].textContent = on ? "Chime" : "Quiet";
+        buttons[i].setAttribute("aria-label", on ? "Chime on. Tap to mute." : "Chime off. Tap to unmute.");
+      }
+    }
+
+    function paintAll() {
+      setField(crumb, state.breadcrumb);
+      paintChime();
+      paintTimerFace();
+      paintSlots();
+      paintTodayMeta();
+      paintCapture();
+      paintBoard();
+      paintChrome();
+    }
+
+    function setLive(text) {
+      live.textContent = "";
+      setTimeout(function () { live.textContent = text; }, 30);
+    }
+
+    function showToast(message, actionLabel, action) {
+      clearTimeout(toastTimer);
+      toast.hidden = false;
+      toastText.textContent = message;
+      if (actionLabel && action) {
+        toastBtn.hidden = false;
+        toastBtn.textContent = actionLabel;
+        toastBtn.onclick = function () {
+          hideToast();
+          action();
+        };
+      } else {
+        toastBtn.hidden = true;
+        toastBtn.onclick = null;
+      }
+      toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 2400);
+    }
+
+    function hideToast() {
+      toast.hidden = true;
+      toastBtn.onclick = null;
+    }
+
+    function shake(el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+      setTimeout(function () { el.classList.remove("shake"); }, 220);
+    }
+
+    function reconcileTimer(chimeOnExpire) {
+      var t = state.timer;
+      if (!(t.running && t.endsAt)) {
+        if (t.running && !t.endsAt) t.running = false;
+        return "idle";
+      }
+      var ms = t.endsAt - Date.now();
+      if (ms <= 0) {
+        var ago = Date.now() - t.endsAt;
+        t.running = false;
+        t.endsAt = null;
+        t.remainingSec = 0;
+        var play = !!chimeOnExpire && ago < 120000 && !t.chimed && !state.muted;
+        t.chimed = true;
+        save();
+        return play ? "chime" : "finished";
+      }
+      t.remainingSec = ms / 1000;
+      return "run";
+    }
+
+    function stopTicker() {
+      clearInterval(ticker);
+      ticker = 0;
+    }
+
+    function ensureTicker() {
+      if (ticker) return;
+      ticker = setInterval(tick, 200);
+    }
+
+    function tick() {
+      if (rollDay()) {
+        save();
+        paintSlots();
+        paintTodayMeta();
+        showToast("New day. Today's checks are clear.");
+      }
+      var status = reconcileTimer(true);
+      if (status === "run") {
+        paintTimerFace();
+        return;
+      }
+      stopTicker();
+      paintTimerFace();
+      if (status === "chime" || status === "finished") setLive("Time's up.");
+      if (status === "chime") chime();
+    }
+
+    function boot(raw, chimeOnExpire) {
+      stopTicker();
+      state = normalize(raw);
+      rollDay();
+      var status = reconcileTimer(chimeOnExpire);
+      save();
+      paintAll();
+      if (status === "run") ensureTicker();
+      if (status === "chime") chime();
+      closeBanner();
+      checkReminders();
+    }
+
+    function getAudio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      return audioCtx;
+    }
+
+    function playNotes(ctx, notes, gain) {
+      var now = ctx.currentTime;
+      notes.forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var amp = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        var t = now + i * 0.22;
+        amp.gain.setValueAtTime(0.0001, t);
+        amp.gain.exponentialRampToValueAtTime(gain, t + 0.04);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        osc.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      });
+    }
+
+    function withAudio(fn) {
+      var ctx = getAudio();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().then(function () { fn(ctx); }).catch(function () {});
+        return;
+      }
+      fn(ctx);
+    }
+
+    function chime() {
+      if (state.muted) return;
+      withAudio(function (ctx) { playNotes(ctx, [392, 523.25], 0.05); });
+    }
+
+    function blip() {
+      withAudio(function (ctx) { playNotes(ctx, [523.25], 0.03); });
+    }
+
+    function unlock() {
+      var ctx = getAudio();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+    }
+
+    function startOrPause() {
+      unlock();
+      var t = state.timer;
+      if (t.running) {
+        t.remainingSec = Math.max(0, (t.endsAt - Date.now()) / 1000);
+        t.running = false;
+        t.endsAt = null;
+        stopTicker();
+        save();
+        paintTimerFace();
+        setLive("Paused.");
+        return;
+      }
+      if (t.remainingSec <= 0.25) {
+        t.remainingSec = t.durationSec;
+        t.chimed = false;
+      }
+      t.running = true;
+      t.endsAt = Date.now() + t.remainingSec * 1000;
+      t.chimed = false;
+      save();
+      ensureTicker();
+      paintTimerFace();
+      setLive("Timer running.");
+    }
+
+    function resetTimer() {
+      var t = state.timer;
+      t.running = false;
+      t.endsAt = null;
+      t.remainingSec = t.durationSec;
+      t.chimed = false;
+      stopTicker();
+      save();
+      paintTimerFace();
+      setLive("Timer reset.");
+    }
+
+    function setPreset(min) {
+      var t = state.timer;
+      t.presetMin = min;
+      t.durationSec = min * 60;
+      t.remainingSec = t.durationSec;
+      t.running = false;
+      t.endsAt = null;
+      t.chimed = false;
+      stopTicker();
+      save();
+      paintTimerFace();
+      setLive(min + " minutes.");
+    }
+
+    function focusTask(id) {
+      state.timer.taskId = id;
+      state.timer.queueTaskId = null;
+      save();
+      paintTimerFace();
+      paintSlots();
+      paintCapture();
+      timerCard.classList.remove("flash");
+      void timerCard.offsetWidth;
+      timerCard.classList.add("flash");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      timerCard.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      var lane = laneById(id);
+      setLive(((slot && slot.title.trim()) || lane.name) + " loaded in the timer.");
+    }
+
+    function setEnergy(id, energy) {
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      slot.energy = energy;
+      save();
+      paintSlots();
+    }
+
+    function toggleDone(id) {
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      slot.done = !slot.done;
+      if (slot.done) {
+        var today = todayKey();
+        if (state.earnedDays.indexOf(today) === -1) state.earnedDays.push(today);
+        state.earnedDays = pruneDays(state.earnedDays);
+      }
+      save();
+      paintSlots();
+      paintTodayMeta();
+      if (!slot.done) return;
+      var card = document.querySelector('[data-slot="' + id + '"]');
+      card.classList.add("pop");
+      setTimeout(function () { card.classList.remove("pop"); }, 700);
+      var n = state.slots.filter(function (s) { return s.done; }).length;
+      showToast(n === 3 ? "All three. You can stop." : "Done. " + n + " of 3 today.");
+      if (navigator.vibrate) {
+        try { navigator.vibrate(12); } catch (e) {}
+      }
+    }
+
+    function resetToday() {
+      state.slots.forEach(function (slot) { slot.done = false; });
+      save();
+      paintSlots();
+      paintTodayMeta();
+      showToast("Checks cleared. Streak kept.");
+    }
+
+    function pressedValue(group, attr, fallback) {
+      var buttons = group.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].getAttribute("aria-pressed") === "true") return buttons[i].getAttribute(attr);
+      }
+      return fallback;
+    }
+
+    function setPressed(group, attr, value) {
+      var buttons = group.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute(attr) === value));
+      }
+    }
+
+    function chosenRemindAt() {
+      if (remindTime.value) {
+        var parts = remindTime.value.split(":");
+        var when = new Date();
+        when.setSeconds(0, 0);
+        when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
+        if (when.getTime() <= Date.now() + 15000) when.setDate(when.getDate() + 1);
+        return when.getTime();
+      }
+      var mode = pressedValue(remindChips, "data-remind", "none");
+      if (mode === "30") return Date.now() + 30 * 60 * 1000;
+      if (mode === "60") return Date.now() + 60 * 60 * 1000;
+      return null;
+    }
+
+    function addCaptured(text, lane, priority, remindAt, fromParkingId) {
+      var now = Date.now();
+      var noteId = uid();
+      var taskId = uid();
+      state.notes.unshift({
+        id: noteId,
+        text: text,
+        lane: lane,
+        priority: priority,
+        createdAt: now,
+        remindAt: remindAt,
+        taskId: taskId,
+        fromParkingId: fromParkingId || null
+      });
+      var task = {
+        id: taskId,
+        text: text,
+        lane: lane,
+        priority: priority,
+        createdAt: now,
+        remindAt: remindAt,
+        remindedAt: null,
+        status: "open",
+        doneAt: null,
+        noteId: noteId,
+        fromParkingId: fromParkingId || null,
+        tone: null
+      };
+      state.tasks.unshift(task);
+      return task;
+    }
+
+    function saveNote() {
+      var text = noteText.value.trim();
+      if (!text) {
+        shake(noteText);
+        showToast("Add the note first.");
+        noteText.focus();
+        return;
+      }
+      addCaptured(
+        text.slice(0, 500),
+        pressedValue(laneChips, "data-lane", "life"),
+        pressedValue(priorityChips, "data-priority", "medium"),
+        chosenRemindAt(),
+        null
+      );
+      noteText.value = "";
+      remindTime.value = "";
+      setPressed(remindChips, "data-remind", "none");
+      state.captureView = "tasks";
+      save();
+      paintCapture();
+      showToast("Saved to tasks.");
+    }
+
+    function focusQueue(task) {
+      state.timer.queueTaskId = task.id;
+      state.timer.taskId = null;
+      save();
+      paintTimerFace();
+      paintSlots();
+      paintCapture();
+      timerCard.classList.remove("flash");
+      void timerCard.offsetWidth;
+      timerCard.classList.add("flash");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      showView("timer");
+      setLive(task.text + " loaded in the timer.");
+    }
+
+    function toToday(task) {
+      var slot = state.slots.filter(function (s) { return s.id === task.lane; })[0];
+      var lane = laneById(task.lane);
+      var displaced = "";
+      if (slot.title && slot.title.trim() && slot.title.trim() !== task.text.trim()) {
+        displaced = slot.title.trim();
+        if (slot.firstStep && slot.firstStep.trim()) displaced += " — First step: " + slot.firstStep.trim();
+      }
+      slot.title = task.text.slice(0, 120);
+      slot.firstStep = "";
+      slot.done = false;
+      task.status = "done";
+      task.doneAt = Date.now();
+      task.remindAt = null;
+      if (state.timer.queueTaskId === task.id) state.timer.queueTaskId = null;
+      if (displaced) addCaptured(displaced.slice(0, 500), slot.id, "medium", null, null);
+      if (bannerTaskId === task.id) closeBanner();
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintCapture();
+      paintTimerFace();
+      showToast(displaced ? "In " + lane.name + ". Old task queued." : "In " + lane.name + ".");
+    }
+
+    function completeQueueTask(task) {
+      task.status = "done";
+      task.doneAt = Date.now();
+      task.remindAt = null;
+      if (bannerTaskId === task.id) closeBanner();
+      save();
+      paintCapture();
+      paintTimerFace();
+      showToast("Done.");
+    }
+
+    function deleteQueueTask(task) {
+      var index = -1;
+      for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].id === task.id) index = i;
+      if (index < 0) return;
+      var copy = state.tasks[index];
+      state.tasks.splice(index, 1);
+      if (state.timer.queueTaskId === task.id) state.timer.queueTaskId = null;
+      if (bannerTaskId === task.id) closeBanner();
+      save();
+      paintCapture();
+      paintTimerFace();
+      showToast("Task removed. Note kept.", "Undo", function () {
+        state.tasks.splice(Math.min(index, state.tasks.length), 0, copy);
+        save();
+        paintCapture();
+      });
+    }
+
+    function readdNote(note) {
+      for (var i = 0; i < state.tasks.length; i++) {
+        if (state.tasks[i].noteId === note.id && state.tasks[i].status !== "done") {
+          showToast("Already in the queue.");
+          state.captureView = "tasks";
+          paintCapture();
+          return;
+        }
+      }
+      var taskId = uid();
+      var remindAt = note.remindAt && note.remindAt > Date.now() ? note.remindAt : null;
+      state.tasks.unshift({
+        id: taskId,
+        text: note.text,
+        lane: note.lane,
+        priority: note.priority,
+        createdAt: Date.now(),
+        remindAt: remindAt,
+        remindedAt: null,
+        status: "open",
+        doneAt: null,
+        noteId: note.id,
+        fromParkingId: null
+      });
+      note.taskId = taskId;
+      state.captureView = "tasks";
+      save();
+      paintCapture();
+      showToast("Added to tasks.");
+    }
+
+    function toneLine(text, at, tone) {
+      var when = formatTime(at || Date.now());
+      var name = text || "this";
+      var use = tone || state.tone;
+      if (use === "nice") return "Friendly nudge — it's " + when + ", ready to check off " + name + "?";
+      if (use === "direct") return when + " reminder: " + name + " is still open.";
+      return "Hey dipshit, it's " + when + " — did you finish " + name + " yet?";
+    }
+
+    function openBanner(task, isTest) {
+      bannerTest = !!isTest;
+      bannerTaskId = !isTest && task ? task.id : null;
+      bannerText.textContent = toneLine(task ? task.text : "pick up milk", task && task.remindAt ? task.remindAt : Date.now(), task && task.tone);
+      banner.hidden = false;
+      if (!state.muted) chime();
+    }
+
+    function closeBanner() {
+      banner.hidden = true;
+      bannerTaskId = null;
+      bannerTest = false;
+    }
+
+    function checkReminders() {
+      if (!state || !banner.hidden) return;
+      var now = Date.now();
+      var due = null;
+      for (var i = 0; i < state.tasks.length; i++) {
+        var task = state.tasks[i];
+        if (task.status === "done" || !task.remindAt || task.remindAt > now) continue;
+        if (task.remindedAt && task.remindedAt >= task.remindAt) continue;
+        if (!due || task.remindAt < due.remindAt) due = task;
+      }
+      if (!due) return;
+      due.remindedAt = due.remindAt;
+      save();
+      openBanner(due, false);
+    }
+
+    function snoozeBanner() {
+      if (!bannerTest && bannerTaskId) {
+        var task = taskById(bannerTaskId);
+        if (task && task.status !== "done") {
+          task.remindAt = Date.now() + 15 * 60 * 1000;
+          task.remindedAt = null;
+          save();
+          paintCapture();
+        }
+      }
+      closeBanner();
+      showToast("Snoozed 15 minutes.");
+    }
+
+    function doneFromBanner() {
+      if (!bannerTest && bannerTaskId) {
+        var task = taskById(bannerTaskId);
+        if (task && task.status !== "done") completeQueueTask(task);
+      }
+      closeBanner();
+    }
+
+    function testNudge() {
+      unlock();
+      var sample = openTasks()[0];
+      openBanner(sample || { text: "pick up milk", remindAt: Date.now() }, true);
+    }
+
+    function bump(key, dir) {
+      var metric = metricById(key);
+      if (!metric) return;
+      var next = metric.value + dir;
+      if (next < 0) return;
+      metric.value = next;
+      save();
+      paintBoard();
+      paintChrome();
+    }
+
+    function addMoney() {
+      var raw = moneyInput.value.trim().replace(/[$,\s]/g, "");
+      var n = Number(raw);
+      if (!raw || !isFinite(n) || n === 0) {
+        shake(moneyInput);
+        showToast("Enter an amount.");
+        return;
+      }
+      state.board.booked = moneyNum(state.board.booked + n);
+      moneyInput.value = "";
+      save();
+      paintBoard();
+    }
+
+    function newWeek() {
+      for (var i = 0; i < state.board.metrics.length; i++) state.board.metrics[i].value = 0;
+      state.board.booked = 0;
+      state.board.weekStart = todayKey();
+      save();
+      paintBoard();
+      showToast("New week started.");
+    }
+
+    function looksLikeBackup(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+      return (Array.isArray(data.slots) && data.slots.length > 0) || (Array.isArray(data.lanes) && data.lanes.length > 0);
+    }
+
+    function showView(name) {
+      state.view = VIEWS.indexOf(name) === -1 ? "home" : name;
+      save();
+      paintChrome();
+      window.scrollTo(0, 0);
+    }
+
+    function saveReminder() {
+      var field = document.getElementById("remindText");
+      var text = field.value.trim();
+      if (!text) {
+        shake(field);
+        showToast("What should I remember?");
+        field.focus();
+        return;
+      }
+      var clock = document.getElementById("quickTime");
+      var at = null;
+      if (clock.value) {
+        var parts = clock.value.split(":");
+        var when = new Date();
+        when.setSeconds(0, 0);
+        when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
+        if (when.getTime() <= Date.now() + 15000) when.setDate(when.getDate() + 1);
+        at = when.getTime();
+      } else {
+        var mins = Number(pressedValue(document.getElementById("quickWhen"), "data-remind", "30")) || 30;
+        at = Date.now() + mins * 60 * 1000;
+      }
+      var lane = pressedValue(document.getElementById("remindLanes"), "data-lane", state.lanes[0].id);
+      var tone = pressedValue(toneChips, "data-tone", state.tone);
+      state.tone = tone;
+      var task = addCaptured(text.slice(0, 200), lane, "medium", at, null);
+      task.tone = tone;
+      field.value = "";
+      clock.value = "";
+      save();
+      paintAll();
+      showToast("Reminder saved.");
+    }
+
+    function addLane() {
+      var field = document.getElementById("newLaneName");
+      var name = field.value.trim();
+      if (!name) {
+        shake(field);
+        showToast("Name the category first.");
+        return;
+      }
+      if (state.lanes.length >= 8) {
+        showToast("That's plenty of categories.");
+        return;
+      }
+      var id = "lane" + uid();
+      state.lanes.push({ id: id, name: name.slice(0, 40), color: newLaneColor });
+      state.slots.push({ id: id, title: "", firstStep: "", energy: "green", done: false });
+      field.value = "";
+      slotSig = "";
+      save();
+      paintAll();
+      showToast("Category added.");
+    }
+
+    function removeLane(id) {
+      if (state.lanes.length <= 1) {
+        showToast("Keep at least one category.");
+        return;
+      }
+      var fallback = null;
+      for (var i = 0; i < state.lanes.length; i++) if (state.lanes[i].id !== id) { fallback = state.lanes[i]; break; }
+      var slot = null;
+      for (var s = 0; s < state.slots.length; s++) if (state.slots[s].id === id) slot = state.slots[s];
+      if (slot && (slot.title.trim() || slot.firstStep.trim())) {
+        var moved = slot.title.trim() || laneById(id).name;
+        if (slot.firstStep.trim()) moved += " — " + slot.firstStep.trim();
+        addCaptured(moved.slice(0, 500), fallback.id, "medium", null, null);
+      }
+      for (var t = 0; t < state.tasks.length; t++) if (state.tasks[t].lane === id) state.tasks[t].lane = fallback.id;
+      for (var n = 0; n < state.notes.length; n++) if (state.notes[n].lane === id) state.notes[n].lane = fallback.id;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      state.lanes = state.lanes.filter(function (lane) { return lane.id !== id; });
+      state.slots = state.slots.filter(function (item) { return item.id !== id; });
+      slotSig = "";
+      save();
+      paintAll();
+      showToast("Category removed. Its notes stayed.");
+    }
+
+    function wireArm(btn, onConfirm) {
+      var timer = 0;
+      btn.addEventListener("click", function () {
+        if (btn.dataset.armed === "1") {
+          clearTimeout(timer);
+          btn.dataset.armed = "";
+          btn.textContent = btn.dataset.label;
+          onConfirm();
+          return;
+        }
+        btn.dataset.armed = "1";
+        btn.textContent = "Confirm?";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.dataset.armed = "";
+          btn.textContent = btn.dataset.label;
+        }, 2800);
+      });
+    }
+
+    function loadRaw() {
+      try {
+        var text = localStorage.getItem(KEY);
+        var data = text ? JSON.parse(text) : null;
+        try {
+          var extra = localStorage.getItem("parkingLot");
+          if (extra) {
+            var parsed = JSON.parse(extra);
+            if (Array.isArray(parsed)) {
+              data = data && typeof data === "object" ? data : {};
+              data.parkingLot = (Array.isArray(data.parkingLot) ? data.parkingLot : []).concat(parsed);
+            }
+          }
+        } catch (err) {}
+        return data;
+      } catch (e) {
+        try {
+          var bad = localStorage.getItem(KEY);
+          if (bad) localStorage.setItem(KEY + ".unreadable", bad);
+        } catch (err) {}
+        return { corrupt: true };
+      }
+    }
+
+    document.addEventListener("pointerdown", unlock, { passive: true });
+
+    crumb.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        crumb.blur();
+      }
+    });
+    crumb.addEventListener("input", function () {
+      if (/[\r\n]/.test(crumb.value)) crumb.value = crumb.value.replace(/[\r\n]+/g, " ");
+      state.breadcrumb = crumb.value;
+      save();
+    });
+    crumb.addEventListener("blur", function () {
+      state.breadcrumb = crumb.value.trim();
+      crumb.value = state.breadcrumb;
+      save();
+    });
+
+    document.addEventListener("click", function (e) {
+      var go = e.target.closest("[data-go]");
+      if (go && go.dataset.go) {
+        showView(go.dataset.go);
+        return;
+      }
+      if (e.target.closest(".chime")) {
+        state.muted = !state.muted;
+        save();
+        paintChime();
+        if (!state.muted) blip();
+        setLive(state.muted ? "Chime off." : "Chime on.");
+      }
+    });
+    timerPill.addEventListener("click", function () { showView("timer"); });
+
+    document.querySelectorAll(".preset").forEach(function (btn) {
+      btn.addEventListener("click", function () { setPreset(Number(btn.dataset.min)); });
+    });
+    startBtn.addEventListener("click", startOrPause);
+    document.getElementById("resetBtn").addEventListener("click", resetTimer);
+
+    slotList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var card = btn.closest("[data-slot]");
+      if (!card) return;
+      var id = card.dataset.slot;
+      if (btn.dataset.energy) setEnergy(id, btn.dataset.energy);
+      if (btn.dataset.action === "focus") {
+        focusTask(id);
+        showView("timer");
+      }
+      if (btn.dataset.action === "done") toggleDone(id);
+    });
+    slotList.addEventListener("input", function (e) {
+      var input = e.target.closest("input[data-field]");
+      if (!input) return;
+      var id = input.closest("[data-slot]").dataset.slot;
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      if (!slot) return;
+      slot[input.dataset.field] = input.value;
+      save();
+      if (state.timer.taskId === id && !state.timer.queueTaskId) paintTimerFace();
+    });
+    slotList.addEventListener("focusout", function (e) {
+      var input = e.target.closest && e.target.closest("input[data-field]");
+      if (!input) return;
+      var id = input.closest("[data-slot]").dataset.slot;
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      if (!slot) return;
+      slot[input.dataset.field] = input.value.trim();
+      input.value = slot[input.dataset.field];
+      save();
+      if (state.timer.taskId === id && !state.timer.queueTaskId) paintTimerFace();
+    });
+    wireArm(document.getElementById("resetToday"), resetToday);
+
+    document.getElementById("saveTask").addEventListener("click", saveNote);
+    priorityChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-priority]");
+      if (!btn) return;
+      setPressed(priorityChips, "data-priority", btn.dataset.priority);
+    });
+    laneChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-lane]");
+      if (!btn) return;
+      setPressed(laneChips, "data-lane", btn.dataset.lane);
+    });
+    remindChips.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remind]");
+      if (!btn) return;
+      setPressed(remindChips, "data-remind", btn.dataset.remind);
+      if (btn.dataset.remind !== "clock") remindTime.value = "";
+    });
+    remindTime.addEventListener("input", function () {
+      if (!remindTime.value) {
+        setPressed(remindChips, "data-remind", "none");
+        return;
+      }
+      var buttons = remindChips.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
+    });
+    tabTasks.addEventListener("click", function () {
+      state.captureView = "tasks";
+      save();
+      paintTabs();
+    });
+    tabNotes.addEventListener("click", function () {
+      state.captureView = "notes";
+      save();
+      paintTabs();
+    });
+    noteSearch.addEventListener("input", function () {
+      noteQuery = noteSearch.value;
+      paintNotes();
+    });
+    noteFilter.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      noteLane = btn.dataset.filter;
+      setPressed(noteFilter, "data-filter", noteLane);
+      paintNotes();
+    });
+    function onToneClick(e) {
+      var btn = e.target.closest("[data-tone]");
+      if (!btn) return;
+      state.tone = btn.dataset.tone;
+      save();
+      paintTone();
+    }
+    toneChips.addEventListener("click", onToneClick);
+    document.getElementById("defaultTone").addEventListener("click", onToneClick);
+    document.getElementById("saveReminder").addEventListener("click", saveReminder);
+    document.getElementById("quickWhen").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remind]");
+      if (!btn) return;
+      setPressed(document.getElementById("quickWhen"), "data-remind", btn.dataset.remind);
+      document.getElementById("quickTime").value = "";
+    });
+    document.getElementById("quickTime").addEventListener("input", function () {
+      if (!document.getElementById("quickTime").value) return;
+      var buttons = document.getElementById("quickWhen").querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("addLane").addEventListener("click", addLane);
+    document.getElementById("newLaneColors").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-color]");
+      if (!btn) return;
+      newLaneColor = btn.dataset.color;
+      paintLanes();
+    });
+    laneEditor.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var id = row.dataset.id;
+      if (btn.dataset.action === "cycle") {
+        var lane = laneById(id);
+        var index = PALETTE.indexOf(lane.color);
+        lane.color = PALETTE[(index + 1) % PALETTE.length];
+        slotSig = "";
+        save();
+        paintAll();
+      }
+      if (btn.dataset.action === "remove") {
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.textContent = "Confirm?";
+          setTimeout(function () {
+            if (btn.isConnected && btn.dataset.armed === "1") {
+              btn.dataset.armed = "";
+              btn.textContent = "Remove";
+            }
+          }, 2800);
+          return;
+        }
+        removeLane(id);
+      }
+    });
+    laneEditor.addEventListener("input", function (e) {
+      var input = e.target.closest("input[data-action='rename']");
+      if (!input) return;
+      var id = input.closest("[data-id]").dataset.id;
+      var lane = laneById(id);
+      if (!lane) return;
+      lane.name = input.value.slice(0, 40);
+      save();
+      slotSig = "";
+      paintSlots();
+      paintLaneChoices();
+    });
+    document.getElementById("editBoard").addEventListener("click", function () {
+      boardEditing = !boardEditing;
+      paintBoard();
+    });
+    document.getElementById("boardTitleInput").addEventListener("input", function (e) {
+      state.board.title = e.target.value.slice(0, 40) || "Scoreboard";
+      document.getElementById("boardTitle").textContent = state.board.title;
+      save();
+    });
+    document.getElementById("moneyLabelInput").addEventListener("input", function (e) {
+      state.board.moneyLabel = e.target.value.slice(0, 40) || "$ Booked";
+      document.getElementById("moneyLabel").textContent = state.board.moneyLabel;
+      save();
+    });
+    document.getElementById("metricNames").addEventListener("input", function (e) {
+      var input = e.target.closest("[data-metric]");
+      if (!input) return;
+      var metric = metricById(input.dataset.metric);
+      if (!metric) return;
+      metric.name = input.value.slice(0, 40) || "Metric";
+      save();
+    });
+    document.getElementById("metricNames").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-drop-metric]");
+      if (!btn) return;
+      if (state.board.metrics.length <= 1) return;
+      state.board.metrics = state.board.metrics.filter(function (metric) { return metric.id !== btn.dataset.dropMetric; });
+      save();
+      paintBoard();
+    });
+    document.getElementById("addMetric").addEventListener("click", function () {
+      if (state.board.metrics.length >= 6) {
+        showToast("Six metrics is the cap.");
+        return;
+      }
+      state.board.metrics.push({ id: "m" + uid(), name: "New metric", value: 0 });
+      save();
+      paintBoard();
+    });
+    document.getElementById("testNudge").addEventListener("click", testNudge);
+    document.getElementById("bannerSnooze").addEventListener("click", snoozeBanner);
+    document.getElementById("bannerDone").addEventListener("click", doneFromBanner);
+    document.getElementById("bannerDismiss").addEventListener("click", closeBanner);
+    taskList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var task = taskById(row.dataset.id);
+      if (!task) return;
+      if (btn.dataset.action === "today") toToday(task);
+      if (btn.dataset.action === "focus") focusQueue(task);
+      if (btn.dataset.action === "done") completeQueueTask(task);
+      if (btn.dataset.action === "delete") deleteQueueTask(task);
+    });
+    noteList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn || btn.dataset.action !== "readd") return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var note = null;
+      for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === row.dataset.id) note = state.notes[i];
+      if (note) readdNote(note);
+    });
+
+    document.querySelector(".board").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-bump]");
+      if (!btn) return;
+      bump(btn.dataset.bump, Number(btn.dataset.dir));
+    });
+    document.getElementById("addMoney").addEventListener("click", addMoney);
+    moneyInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addMoney();
+      }
+    });
+    wireArm(document.getElementById("newWeek"), newWeek);
+
+    document.getElementById("copyBackup").addEventListener("click", function () {
+      var text = serialize();
+      backupText.value = text;
+      backupText.focus();
+      backupText.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast("Backup copied.");
+        }).catch(function () {
+          showToast("Backup selected. Hold to copy.");
+        });
+      } else {
+        showToast("Backup selected. Hold to copy.");
+      }
+    });
+    document.getElementById("downloadBackup").addEventListener("click", function () {
+      var text = serialize();
+      var blob = new Blob([text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "focus-hub-" + todayKey() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      showToast("Backup downloading.");
+    });
+    document.getElementById("backupFile").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      file.text().then(function (text) {
+        backupText.value = text;
+        showToast("File ready. Tap Import, then confirm.");
+      }).catch(function () {
+        showToast("Couldn't read that file.");
+      });
+    });
+    wireArm(document.getElementById("importBackup"), function () {
+      var text = backupText.value.trim();
+      if (!text) {
+        showToast("Paste a backup first.");
+        return;
+      }
+      var data;
+      try { data = JSON.parse(text); }
+      catch (e) {
+        showToast("That text isn't valid JSON.");
+        return;
+      }
+      if (!looksLikeBackup(data)) {
+        showToast("That isn't a Focus Hub backup.");
+        return;
+      }
+      boot(data, false);
+      showToast("Backup restored.");
+    });
+
+    window.addEventListener("pagehide", function () {
+      if (state && state.timer.running && state.timer.endsAt) {
+        state.timer.remainingSec = Math.max(0, (state.timer.endsAt - Date.now()) / 1000);
+      }
+      if (state) save();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!state || document.visibilityState !== "visible") return;
+      var rolled = rollDay();
+      var status = reconcileTimer(true);
+      if (rolled) {
+        save();
+        showToast("New day. Today's checks are clear.");
+      }
+      paintSlots();
+      paintTodayMeta();
+      paintTimerFace();
+      if (status === "run") ensureTicker();
+      else stopTicker();
+      if (status === "chime") {
+        setLive("Time's up.");
+        chime();
+      }
+      checkReminders();
+    });
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY || !e.newValue) return;
+      try { boot(JSON.parse(e.newValue), false); } catch (err) {}
+    });
+    setInterval(function () {
+      if (!state) return;
+      if (rollDay()) {
+        save();
+        paintSlots();
+        paintTodayMeta();
+        showToast("New day. Today's checks are clear.");
+      }
+      checkReminders();
+    }, 4000);
+
+    function registerWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    }
+    if (document.readyState === "complete") registerWorker();
+    else window.addEventListener("load", registerWorker);
+
+    var raw = loadRaw();
+    if (raw && raw.corrupt) {
+      boot(null, false);
+      backup.open = true;
+      backupMsg.textContent = "Saved data couldn't be read. Import a backup if you have one.";
+    } else {
+      boot(raw, true);
+    }
+  </script>
+</body>
+</html>
