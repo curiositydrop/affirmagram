@@ -590,7 +590,16 @@
     }
     .steps { list-style: none; margin: 8px 0 0; padding: 0; }
     .step-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-    .step-row .step-text { flex: 1; min-width: 0; }
+    .step-row .step-text {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--field);
+      color: var(--text);
+    }
     .step-row .step-text.is-done {
       text-decoration: line-through;
       text-decoration-thickness: 2px;

@@ -4,7 +4,7 @@
    A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v4";
+var CACHE = "focus-hub-v5";
 var ASSETS = [
   "./",
   "./index.html",
@@ -38,14 +38,53 @@ self.addEventListener("activate", function (event) {
   );
 });
 
+function isPageRequest(request, url) {
+  if (request.mode === "navigate") return true;
+  var path = url.pathname;
+  if (path === "/focus" || path === "/focus/") return true;
+  return /\.html$/i.test(path);
+}
+
+function isStaticAsset(url) {
+  return /\/(?:icon-192|icon-512|apple-touch-icon)\.png$/i.test(url.pathname) ||
+    /\/manifest\.json$/i.test(url.pathname);
+}
+
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
   var url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (isStaticAsset(url)) {
+    event.respondWith(
+      caches.match(event.request).then(function (cached) {
+        if (cached) return cached;
+        return fetch(event.request);
+      })
+    );
+    return;
+  }
+
+  if (!isPageRequest(event.request, url)) return;
+
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request);
+    fetch(event.request).then(function (response) {
+      if (!(response && response.status === 200)) return response;
+      var copy = response.clone();
+      return caches.open(CACHE).then(function (cache) {
+        return cache.put(event.request, copy);
+      }).then(function () {
+        return response;
+      }, function () {
+        return response;
+      });
+    }).catch(function () {
+      return caches.match(event.request).then(function (cached) {
+        if (cached) return cached;
+        return caches.match("./index.html").then(function (page) {
+          return page || caches.match("./");
+        });
+      });
     })
   );
 });
