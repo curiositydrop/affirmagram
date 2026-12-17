@@ -6,14 +6,14 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Focus Hub">
+  <meta name="apple-mobile-web-app-title" content="F*ck ADHD">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c0e12">
   <meta name="format-detection" content="telephone=no">
-  <title>Focus Hub</title>
+  <title>F*ck ADHD</title>
   <style>
     :root {
       --bg: #0c0e12;
@@ -51,8 +51,100 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
     }
+    .brand { margin: 0; font-size: 34px; font-weight: 760; letter-spacing: -0.045em; line-height: 1.05; }
+    .tagline { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+    .home-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+    .streak {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #1c212b;
+      color: var(--paper);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .tile {
+      min-height: 118px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tile strong { font-size: 18px; letter-spacing: -0.03em; line-height: 1.2; }
+    .tile-stat { color: var(--paper); font-size: 14px; font-weight: 700; }
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      background: #101319;
+      border-top: 1px solid var(--line);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    }
+    .tabbar button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tabbar button[aria-current="page"] { color: var(--text); background: #1c212b; }
+    .timer-pill {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      z-index: 6;
+      max-width: calc(100% - 32px);
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--text);
+      color: #14181f;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .view-title { margin: 2px 0 12px; font-size: 28px; letter-spacing: -0.04em; }
+    .hint-line { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .lane-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .lane-row input { flex: 1; min-width: 0; }
+    .swatch {
+      width: 28px;
+      height: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 0;
+      flex: 0 0 28px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .swatches button {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+    }
+    .swatches button[aria-pressed="true"] { border-color: #f3f0ea; }
+    .chips.wrap { flex-wrap: wrap; }
+    .chips.wrap button { flex: 1 1 30%; }
 
     .top {
       display: flex;
@@ -226,13 +318,7 @@
       border-radius: 4px;
       background: var(--lane, var(--muted));
     }
-    .slot[data-slot="newleaf"] { --lane: #3ecf8e; }
-    .slot[data-slot="bandtro"] { --lane: #c9a0ff; }
-    .slot[data-slot="life"] { --lane: #9ec9ef; }
-    .slot[data-slot="newleaf"] h2 { color: #c9f8e0; }
-    .slot[data-slot="bandtro"] h2 { color: #e6d4ff; }
-    .slot[data-slot="bandtro"]::before { background: linear-gradient(#c9a0ff, #e0a045); }
-    .slot[data-slot="life"] h2 { color: #d7ecff; }
+    .slot h2 { color: var(--ink, var(--text)); }
     .slot.is-loaded { border-color: var(--lane); }
     .slot.is-done input[data-field="title"] { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
 
@@ -561,16 +647,35 @@
 <body>
   <noscript><p class="noscript">Focus Hub keeps notes on this phone and needs JavaScript to do that.</p></noscript>
   <div class="app">
-    <header class="top">
-      <h1>Focus Hub</h1>
-      <button type="button" class="chime" id="chime" aria-pressed="true">Chime</button>
-    </header>
+    <section class="view" data-view="home">
+      <div class="home-row">
+        <h1 class="brand">F*ck ADHD</h1>
+        <button type="button" class="chime" id="chime" aria-pressed="true">Chime</button>
+      </div>
+      <p class="tagline">One screen at a time. No BS.</p>
+      <div class="home-row">
+        <span class="streak" id="streakBadge">No streak yet</span>
+      </div>
+      <label class="card crumb">
+        <span class="crumb-label">Note for Tomorrow</span>
+        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
+      </label>
+      <div class="tiles">
+        <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
+        <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
+        <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
+        <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
+        <button type="button" class="tile" data-go="board"><strong>Scoreboard</strong><span class="tile-stat" id="tileBoard">$0</span></button>
+        <button type="button" class="tile" data-go="settings"><strong>Edit Lanes &amp; Settings</strong><span class="tile-stat">Lanes, tone, backup</span></button>
+      </div>
+      <p class="foot">On this phone only.</p>
+    </section>
 
-    <label class="card crumb">
-      <span class="crumb-label">Note for Tomorrow Mike</span>
-      <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
-    </label>
-
+    <section class="view" data-view="timer" hidden>
+      <div class="home-row">
+        <h2 class="view-title">Visual Timer</h2>
+        <button type="button" class="chime" aria-pressed="true">Chime</button>
+      </div>
     <section class="card timer" id="timerCard" aria-labelledby="timerTitle">
       <p class="kicker" id="timerKicker">Timer</p>
       <p class="timer-title is-empty" id="timerTitle">Tap Focus on a task</p>
@@ -602,74 +707,18 @@
         <button type="button" class="btn" id="resetBtn">Reset</button>
       </div>
     </section>
-
-    <section aria-labelledby="todayTitle">
-      <div class="section-head">
-        <div>
-          <h2 id="todayTitle">Today's 3</h2>
-          <p class="meta" id="todayMeta">0 of 3 today</p>
-        </div>
-        <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
-      </div>
-
-      <article class="card slot" data-slot="newleaf">
-        <h2>New Leaf Painting</h2>
-        <label class="field"><span>Task title</span>
-          <input type="text" data-field="title" maxlength="120" placeholder="Today's painting task" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <label class="field"><span>2-Min First Step</span>
-          <input type="text" data-field="firstStep" maxlength="140" placeholder="Open the last quote" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <div class="energy" role="group" aria-label="Energy for New Leaf Painting">
-          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
-          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
-          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
-        </div>
-        <div class="slot-actions">
-          <button type="button" class="btn focus" data-action="focus">Focus</button>
-          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
-        </div>
-      </article>
-
-      <article class="card slot" data-slot="bandtro">
-        <h2>BANDtroductions</h2>
-        <label class="field"><span>Task title</span>
-          <input type="text" data-field="title" maxlength="120" placeholder="Today's band task" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <label class="field"><span>2-Min First Step</span>
-          <input type="text" data-field="firstStep" maxlength="140" placeholder="Open the thread" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <div class="energy" role="group" aria-label="Energy for BANDtroductions">
-          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
-          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
-          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
-        </div>
-        <div class="slot-actions">
-          <button type="button" class="btn focus" data-action="focus">Focus</button>
-          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
-        </div>
-      </article>
-
-      <article class="card slot" data-slot="life">
-        <h2>Home / Life</h2>
-        <label class="field"><span>Task title</span>
-          <input type="text" data-field="title" maxlength="120" placeholder="One home thing" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <label class="field"><span>2-Min First Step</span>
-          <input type="text" data-field="firstStep" maxlength="140" placeholder="Put it in front of you" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
-        </label>
-        <div class="energy" role="group" aria-label="Energy for Home / Life">
-          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
-          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
-          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
-        </div>
-        <div class="slot-actions">
-          <button type="button" class="btn focus" data-action="focus">Focus</button>
-          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
-        </div>
-      </article>
     </section>
 
+    <section class="view" data-view="focus" hidden>
+      <h2 class="view-title" id="todayTitle">Today's Focus</h2>
+      <div class="section-head">
+        <p class="meta" id="todayMeta">0 of 3 done</p>
+        <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
+      </div>
+      <div id="slotList"></div>
+    </section>
+
+    <section class="view" data-view="notes" hidden>
     <section aria-labelledby="captureTitle">
       <h2 class="block-title" id="captureTitle">Quick Notes</h2>
       <div class="card">
@@ -681,11 +730,7 @@
           <button type="button" data-priority="low" aria-pressed="false">Low</button>
         </div>
         <p class="field-label">Lane</p>
-        <div class="chips" id="laneChips" role="group" aria-label="Lane">
-          <button type="button" data-lane="newleaf" aria-pressed="false">New Leaf</button>
-          <button type="button" data-lane="bandtro" aria-pressed="false">BANDtro</button>
-          <button type="button" data-lane="life" aria-pressed="true">Home / Life</button>
-        </div>
+        <div class="chips wrap" id="laneChips" role="group" aria-label="Lane"></div>
         <p class="field-label">Reminder</p>
         <div class="chips" id="remindChips" role="group" aria-label="Reminder time">
           <button type="button" data-remind="none" aria-pressed="true">None</button>
@@ -704,56 +749,53 @@
       </div>
       <div id="notePane" role="tabpanel" hidden>
         <input id="noteSearch" type="search" maxlength="80" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
-        <div class="chips" id="noteFilter" role="group" aria-label="Filter notes">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="newleaf" aria-pressed="false">New Leaf</button>
-          <button type="button" data-filter="bandtro" aria-pressed="false">BANDtro</button>
-          <button type="button" data-filter="life" aria-pressed="false">Home / Life</button>
-        </div>
+        <div class="chips wrap" id="noteFilter" role="group" aria-label="Filter notes"></div>
         <ul class="park-list" id="noteList"></ul>
       </div>
     </section>
-
-    <section class="card tone-card" aria-labelledby="toneTitle">
-      <h2 id="toneTitle">Reminder Tone</h2>
-      <div class="chips" id="toneChips" role="group" aria-label="Reminder tone">
-        <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
-        <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
-        <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
-      </div>
-      <button type="button" class="btn wide" id="testNudge">Test Nudge</button>
     </section>
 
-    <section class="card board" aria-labelledby="boardTitle">
-      <h2 id="boardTitle">New Leaf Momentum</h2>
-      <p class="since" id="weekSince">Since</p>
-      <div class="stats">
-        <div class="stat">
-          <p class="stat-num" id="num-leads">0</p>
-          <p class="stat-label">Leads<br>Contacted</p>
-          <div class="stepper">
-            <button type="button" data-bump="leads" data-dir="-1" aria-label="Subtract one lead contacted">−</button>
-            <button type="button" data-bump="leads" data-dir="1" aria-label="Add one lead contacted">+</button>
-          </div>
+    <section class="view" data-view="remind" hidden>
+      <h2 class="view-title">Quick Reminder</h2>
+      <div class="card">
+        <textarea id="remindText" rows="2" maxlength="200" placeholder="What should I remember?" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
+        <p class="field-label">When</p>
+        <div class="chips" id="quickWhen" role="group" aria-label="Reminder time">
+          <button type="button" data-remind="15" aria-pressed="false">+15m</button>
+          <button type="button" data-remind="30" aria-pressed="true">+30m</button>
+          <button type="button" data-remind="60" aria-pressed="false">+1h</button>
         </div>
-        <div class="stat">
-          <p class="stat-num" id="num-quotes">0</p>
-          <p class="stat-label">Quotes<br>Sent</p>
-          <div class="stepper">
-            <button type="button" data-bump="quotes" data-dir="-1" aria-label="Subtract one quote sent">−</button>
-            <button type="button" data-bump="quotes" data-dir="1" aria-label="Add one quote sent">+</button>
-          </div>
+        <input id="quickTime" type="time" aria-label="Custom reminder time">
+        <p class="field-label">Lane</p>
+        <div class="chips wrap" id="remindLanes" role="group" aria-label="Reminder lane"></div>
+        <p class="field-label">Tone</p>
+        <div class="chips" id="toneChips" role="group" aria-label="Reminder tone">
+          <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
+          <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
+          <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
         </div>
-        <div class="stat">
-          <p class="stat-num" id="num-jobs">0</p>
-          <p class="stat-label">Jobs<br>Booked</p>
-          <div class="stepper">
-            <button type="button" data-bump="jobs" data-dir="-1" aria-label="Subtract one job booked">−</button>
-            <button type="button" data-bump="jobs" data-dir="1" aria-label="Add one job booked">+</button>
-          </div>
-        </div>
+        <button type="button" class="btn primary wide" id="saveReminder">Save reminder</button>
+        <button type="button" class="btn wide" id="testNudge">Test Nudge</button>
       </div>
-      <p class="money-label">$ Booked This Week</p>
+      <h2 class="block-title">Upcoming</h2>
+      <ul class="park-list" id="remindList"></ul>
+    </section>
+
+    <section class="view" data-view="board" hidden>
+    <section class="card board" aria-labelledby="boardTitle">
+      <div class="home-row">
+        <h2 id="boardTitle">New Leaf Momentum</h2>
+        <button type="button" class="btn" id="editBoard">Edit</button>
+      </div>
+      <div id="boardEdit" hidden>
+        <label class="field"><span>Tracker name</span><input id="boardTitleInput" maxlength="40" autocomplete="off"></label>
+        <div id="metricNames"></div>
+        <label class="field"><span>Money label</span><input id="moneyLabelInput" maxlength="40" autocomplete="off"></label>
+        <button type="button" class="btn wide" id="addMetric">Add metric</button>
+      </div>
+      <p class="since" id="weekSince">Since</p>
+      <div class="stats" id="stats"></div>
+      <p class="money-label" id="moneyLabel">$ Booked This Week</p>
       <p class="money" id="moneyTotal">$0</p>
       <div class="money-row">
         <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Add $" aria-label="Dollars to add">
@@ -762,7 +804,26 @@
       <p class="stale" id="weekStale" hidden>This is last week's board.</p>
       <button type="button" class="btn wide" id="newWeek" data-label="Start New Week">Start New Week</button>
     </section>
+    </section>
 
+    <section class="view" data-view="settings" hidden>
+      <h2 class="view-title">Lanes &amp; Settings</h2>
+      <p class="hint-line">3 lanes is the sweet spot, but make it yours.</p>
+      <div id="laneEditor"></div>
+      <div class="card" style="margin-top:12px">
+        <p class="field-label">New lane</p>
+        <input id="newLaneName" maxlength="40" placeholder="Lane name" autocomplete="off" aria-label="New lane name">
+        <div class="swatches" id="newLaneColors" role="group" aria-label="Lane color"></div>
+        <button type="button" class="btn primary wide" id="addLane">Add lane</button>
+      </div>
+      <section class="card tone-card" aria-labelledby="toneTitle">
+        <h2 id="toneTitle">Default reminder tone</h2>
+        <div class="chips" id="defaultTone" role="group" aria-label="Default reminder tone">
+          <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
+          <button type="button" data-tone="direct" aria-pressed="false">Direct</button>
+          <button type="button" data-tone="roast" aria-pressed="true">Roast Me</button>
+        </div>
+      </section>
     <details class="card backup" id="backup">
       <summary>Backup / Restore</summary>
       <div class="backup-body">
@@ -776,9 +837,16 @@
         <button type="button" class="btn primary" id="importBackup" data-label="Import">Import</button>
       </div>
     </details>
-
-    <p class="foot">On this phone only.</p>
+    </section>
   </div>
+  <button type="button" id="timerPill" class="timer-pill" hidden>Timer</button>
+  <nav class="tabbar" aria-label="Screens">
+    <button type="button" data-go="home" aria-current="page">Home</button>
+    <button type="button" data-go="focus">Focus</button>
+    <button type="button" data-go="timer">Timer</button>
+    <button type="button" data-go="notes">Notes</button>
+    <button type="button" data-go="remind">Remind</button>
+  </nav>
 
   <div id="toast" class="toast" hidden role="status">
     <span id="toastText"></span>
@@ -799,11 +867,13 @@
 
     var KEY = "focusHub.mike.v1";
     var PRESETS = [5, 15, 25, 45];
-    var LANES = [
-      { id: "newleaf", name: "New Leaf Painting", short: "New Leaf", pie: "#3ecf8e", ink: "#b6f5d4" },
-      { id: "bandtro", name: "BANDtroductions", short: "BANDtro", pie: "#c9a0ff", ink: "#e4d0ff" },
-      { id: "life", name: "Home / Life", short: "Life", pie: "#9ec9ef", ink: "#d5ebff" }
+    var DEFAULT_LANES = [
+      { id: "newleaf", name: "New Leaf Painting", color: "#3ecf8e" },
+      { id: "bandtro", name: "BANDtroductions", color: "#c9a0ff" },
+      { id: "life", name: "Home / Life", color: "#9ec9ef" }
     ];
+    var PALETTE = ["#3ecf8e", "#c9a0ff", "#e0a045", "#9ec9ef", "#f0a8a4", "#8fd0c6"];
+    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings"];
 
     var state;
     var ticker = 0;
@@ -811,7 +881,13 @@
     var audioCtx = null;
 
     var crumb = document.getElementById("crumb");
-    var chimeBtn = document.getElementById("chime");
+    var slotList = document.getElementById("slotList");
+    var laneEditor = document.getElementById("laneEditor");
+    var timerPill = document.getElementById("timerPill");
+    var streakBadge = document.getElementById("streakBadge");
+    var slotSig = "";
+    var newLaneColor = PALETTE[0];
+    var boardEditing = false;
     var timerCard = document.getElementById("timerCard");
     var timerKicker = document.getElementById("timerKicker");
     var timerTitle = document.getElementById("timerTitle");
@@ -856,8 +932,25 @@
     var toastBtn = document.getElementById("toastBtn");
     var live = document.getElementById("live");
 
+    function lanesNow() {
+      return state && state.lanes && state.lanes.length ? state.lanes : DEFAULT_LANES;
+    }
+
+    function inkFor(hex) {
+      var raw = String(hex || "#9ec9ef").replace("#", "");
+      if (raw.length === 3) raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+      var n = parseInt(raw, 16);
+      if (!isFinite(n)) n = 0x9ec9ef;
+      var r = (n >> 16) & 255;
+      var g = (n >> 8) & 255;
+      var b = n & 255;
+      var mix = function (c) { return Math.round(c + (255 - c) * 0.55); };
+      return "rgb(" + mix(r) + "," + mix(g) + "," + mix(b) + ")";
+    }
+
     function laneById(id) {
-      for (var i = 0; i < LANES.length; i++) if (LANES[i].id === id) return LANES[i];
+      var list = lanesNow();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
       return null;
     }
 
@@ -904,7 +997,9 @@
         breadcrumb: "",
         muted: false,
         tone: "roast",
+        view: "home",
         captureView: "tasks",
+        lanes: DEFAULT_LANES.map(function (lane) { return { id: lane.id, name: lane.name, color: lane.color }; }),
         day: todayKey(),
         earnedDays: [],
         timer: {
@@ -924,7 +1019,17 @@
         ],
         tasks: [],
         notes: [],
-        board: { weekStart: thisMonday(), leads: 0, quotes: 0, jobs: 0, booked: 0 }
+        board: {
+          weekStart: thisMonday(),
+          title: "New Leaf Momentum",
+          moneyLabel: "$ Booked This Week",
+          booked: 0,
+          metrics: [
+            { id: "leads", name: "Leads Contacted", value: 0 },
+            { id: "quotes", name: "Quotes Sent", value: 0 },
+            { id: "jobs", name: "Jobs Booked", value: 0 }
+          ]
+        }
       };
     }
 
@@ -959,19 +1064,21 @@
       }
       base.earnedDays = pruneDays(days);
 
+      base.lanes = normalizeLanes(raw.lanes);
+      base.view = VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home";
       var byId = {};
       if (Array.isArray(raw.slots)) {
         for (var s = 0; s < raw.slots.length; s++) {
           if (raw.slots[s] && raw.slots[s].id) byId[raw.slots[s].id] = raw.slots[s];
         }
       }
-      base.slots = base.slots.map(function (slot) {
-        var incoming = byId[slot.id] || {};
+      base.slots = base.lanes.map(function (lane) {
+        var incoming = byId[lane.id] || {};
         var energy = incoming.energy === "amber" || incoming.energy === "red" || incoming.energy === "green"
           ? incoming.energy
           : "green";
         return {
-          id: slot.id,
+          id: lane.id,
           title: clip(incoming.title, 120).trim(),
           firstStep: clip(incoming.firstStep, 140).trim(),
           energy: energy,
@@ -979,7 +1086,7 @@
         };
       });
 
-      var captured = normalizeCapture(raw);
+      var captured = normalizeCapture(raw, base.lanes);
       base.tasks = captured.tasks;
       base.notes = captured.notes;
       base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
@@ -987,7 +1094,8 @@
 
       var t = raw.timer || {};
       var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
-      var taskId = laneById(t.taskId) ? t.taskId : null;
+      var taskId = null;
+      for (var li = 0; li < base.lanes.length; li++) if (base.lanes[li].id === t.taskId) taskId = t.taskId;
       var queueTaskId = clip(t.queueTaskId, 40).trim();
       var knownTask = false;
       for (var q = 0; q < base.tasks.length; q++) if (base.tasks[q].id === queueTaskId) knownTask = true;
@@ -1010,12 +1118,29 @@
 
       var board = raw.board || {};
       var weekStart = /^\d{4}-\d{2}-\d{2}$/.test(board.weekStart) ? board.weekStart : base.board.weekStart;
+      var metrics = [];
+      if (Array.isArray(board.metrics) && board.metrics.length) {
+        for (var m = 0; m < board.metrics.length && metrics.length < 6; m++) {
+          var metric = board.metrics[m];
+          if (!metric || typeof metric !== "object") continue;
+          var mid = clip(metric.id, 40).trim() || uid();
+          var mname = clip(metric.name, 40).trim() || "Metric";
+          metrics.push({ id: mid, name: mname, value: whole(metric.value, 99999) });
+        }
+      }
+      if (!metrics.length) {
+        metrics = [
+          { id: "leads", name: "Leads Contacted", value: whole(board.leads, 99999) },
+          { id: "quotes", name: "Quotes Sent", value: whole(board.quotes, 99999) },
+          { id: "jobs", name: "Jobs Booked", value: whole(board.jobs, 99999) }
+        ];
+      }
       base.board = {
         weekStart: weekStart,
-        leads: whole(board.leads, 99999),
-        quotes: whole(board.quotes, 99999),
-        jobs: whole(board.jobs, 99999),
-        booked: moneyNum(board.booked)
+        title: clip(board.title, 40).trim() || "New Leaf Momentum",
+        moneyLabel: clip(board.moneyLabel, 40).trim() || "$ Booked This Week",
+        booked: moneyNum(board.booked),
+        metrics: metrics
       };
       return base;
     }
@@ -1046,8 +1171,34 @@
       return value === "high" || value === "low" ? value : "medium";
     }
 
-    function cleanLane(value) {
-      return laneById(value) ? value : "life";
+    function cleanLane(value, lanes) {
+      var list = lanes || lanesNow();
+      for (var i = 0; i < list.length; i++) if (list[i].id === value) return value;
+      return list[0] ? list[0].id : "life";
+    }
+
+    function cleanColor(value) {
+      return /^#[0-9a-fA-F]{6}$/.test(String(value || "")) ? String(value) : "#9ec9ef";
+    }
+
+    function normalizeLanes(raw) {
+      var lanes = [];
+      var seen = {};
+      if (Array.isArray(raw)) {
+        for (var i = 0; i < raw.length && lanes.length < 8; i++) {
+          var lane = raw[i];
+          if (!lane || typeof lane !== "object") continue;
+          var id = clip(lane.id, 40).trim();
+          var name = clip(lane.name, 40).trim();
+          if (!id || !name || seen[id]) continue;
+          seen[id] = true;
+          lanes.push({ id: id, name: name, color: cleanColor(lane.color) });
+        }
+      }
+      if (!lanes.length) {
+        return DEFAULT_LANES.map(function (lane) { return { id: lane.id, name: lane.name, color: lane.color }; });
+      }
+      return lanes;
     }
 
     function cleanTime(value) {
@@ -1055,7 +1206,7 @@
       return isFinite(n) && n > 0 ? n : null;
     }
 
-    function normalizeCapture(raw) {
+    function normalizeCapture(raw, lanes) {
       var tasks = [];
       var notes = [];
       var seenParking = {};
@@ -1069,7 +1220,7 @@
           notes.push({
             id: noteId,
             text: noteTextValue,
-            lane: cleanLane(note.lane || note.category),
+            lane: cleanLane(note.lane || note.category, lanes),
             priority: cleanPriority(note.priority),
             createdAt: isFinite(Number(note.createdAt)) ? Number(note.createdAt) : Date.now(),
             remindAt: cleanTime(note.remindAt),
@@ -1089,7 +1240,8 @@
           tasks.push({
             id: clip(task.id, 40).trim() || uid(),
             text: taskText,
-            lane: cleanLane(task.lane || task.category),
+            lane: cleanLane(task.lane || task.category, lanes),
+            tone: task.tone === "nice" || task.tone === "direct" || task.tone === "roast" ? task.tone : null,
             priority: cleanPriority(task.priority),
             createdAt: isFinite(Number(task.createdAt)) ? Number(task.createdAt) : Date.now(),
             remindAt: cleanTime(task.remindAt),
@@ -1114,7 +1266,7 @@
         if (!legacyId && notes.some(function (existing) { return existing.text === legacyText; })) continue;
         if (legacyId) seenParking[legacyId] = true;
         var createdAt = isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now();
-        var lane = cleanLane(item.category || item.lane);
+        var lane = cleanLane(item.category || item.lane, lanes);
         var priority = cleanPriority(item.priority);
         var taskId = uid();
         var noteId = uid();
@@ -1139,7 +1291,8 @@
           status: "open",
           doneAt: null,
           noteId: noteId,
-          fromParkingId: legacyId || null
+          fromParkingId: legacyId || null,
+          tone: null
         });
       }
       return { tasks: tasks, notes: notes };
@@ -1257,7 +1410,7 @@
       var slot = null;
       for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
       if (queued) {
-        var qLane = laneById(queued.lane) || LANES[2];
+        var qLane = laneById(queued.lane) || lanesNow()[0];
         timerKicker.textContent = qLane.name;
         timerKicker.style.color = qLane.ink;
         timerTitle.textContent = queued.text;
@@ -1296,6 +1449,7 @@
       for (var p = 0; p < presets.length; p++) {
         presets[p].setAttribute("aria-pressed", String(Number(presets[p].dataset.min) === t.presetMin));
       }
+      paintChrome();
     }
 
     function setField(input, value) {
@@ -1304,6 +1458,12 @@
     }
 
     function paintSlots() {
+      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|");
+      if (sig !== slotSig) {
+        slotSig = sig;
+        slotList.replaceChildren();
+        for (var i = 0; i < state.lanes.length; i++) slotList.appendChild(slotShell(state.lanes[i]));
+      }
       var cards = document.querySelectorAll(".slot");
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
@@ -1328,12 +1488,82 @@
       }
     }
 
+    function slotShell(lane) {
+      var article = document.createElement("article");
+      article.className = "card slot";
+      article.dataset.slot = lane.id;
+      article.style.setProperty("--lane", lane.color);
+      article.style.setProperty("--ink", inkFor(lane.color));
+      var title = document.createElement("h2");
+      title.textContent = lane.name;
+      var taskLabel = document.createElement("label");
+      taskLabel.className = "field";
+      var taskSpan = document.createElement("span");
+      taskSpan.textContent = "Task title";
+      var taskInput = document.createElement("input");
+      taskInput.type = "text";
+      taskInput.dataset.field = "title";
+      taskInput.maxLength = 120;
+      taskInput.placeholder = "Today's task";
+      taskInput.autocomplete = "off";
+      taskInput.setAttribute("enterkeyhint", "done");
+      taskLabel.appendChild(taskSpan);
+      taskLabel.appendChild(taskInput);
+      var stepLabel = document.createElement("label");
+      stepLabel.className = "field";
+      var stepSpan = document.createElement("span");
+      stepSpan.textContent = "2-Min First Step";
+      var stepInput = document.createElement("input");
+      stepInput.type = "text";
+      stepInput.dataset.field = "firstStep";
+      stepInput.maxLength = 140;
+      stepInput.placeholder = "The tiniest visible start";
+      stepInput.autocomplete = "off";
+      stepInput.setAttribute("enterkeyhint", "done");
+      stepLabel.appendChild(stepSpan);
+      stepLabel.appendChild(stepInput);
+      var energy = document.createElement("div");
+      energy.className = "energy";
+      energy.setAttribute("role", "group");
+      energy.setAttribute("aria-label", "Energy for " + lane.name);
+      [["green", "Green", "Easy"], ["amber", "Amber", "Medium"], ["red", "Red", "Heavy"]].forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.energy = item[0];
+        button.setAttribute("aria-label", item[1] + " (" + item[2] + ")");
+        var name = document.createElement("span");
+        name.textContent = item[1];
+        var small = document.createElement("small");
+        small.textContent = item[2];
+        button.appendChild(name);
+        button.appendChild(small);
+        energy.appendChild(button);
+      });
+      var actions = document.createElement("div");
+      actions.className = "slot-actions";
+      [["focus", "Focus"], ["done", "Done"]].forEach(function (item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn " + item[0];
+        button.dataset.action = item[0];
+        button.textContent = item[1];
+        actions.appendChild(button);
+      });
+      article.appendChild(title);
+      article.appendChild(taskLabel);
+      article.appendChild(stepLabel);
+      article.appendChild(energy);
+      article.appendChild(actions);
+      return article;
+    }
+
     function paintTodayMeta() {
       var n = state.slots.filter(function (slot) { return slot.done; }).length;
+      var total = state.slots.length;
       var streak = streakCount(state.earnedDays);
-      var parts = [n + " of 3 today"];
+      var parts = [n + " of " + total + " done"];
       if (streak > 0) parts.push(streak === 1 ? "1-day streak" : streak + "-day streak");
-      if (n === 3) parts.push("You can stop");
+      if (total > 0 && n === total) parts.push("You can stop");
       todayMeta.textContent = parts.join(" · ");
     }
 
@@ -1382,9 +1612,145 @@
     }
 
     function paintTone() {
-      var buttons = toneChips.querySelectorAll("button");
-      for (var i = 0; i < buttons.length; i++) {
-        buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.tone === state.tone));
+      var groups = [toneChips, document.getElementById("defaultTone")];
+      for (var g = 0; g < groups.length; g++) {
+        if (!groups[g]) continue;
+        var buttons = groups[g].querySelectorAll("button");
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", String(buttons[i].dataset.tone === state.tone));
+        }
+      }
+    }
+
+    function fillLaneGroup(group, selected) {
+      if (!group) return;
+      group.replaceChildren();
+      for (var i = 0; i < state.lanes.length; i++) {
+        var lane = state.lanes[i];
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.lane = lane.id;
+        button.textContent = lane.name;
+        button.setAttribute("aria-pressed", String(lane.id === selected));
+        group.appendChild(button);
+      }
+    }
+
+    function paintLaneChoices() {
+      var selected = pressedValue(laneChips, "data-lane", state.lanes[0] ? state.lanes[0].id : "");
+      if (!laneById(selected)) selected = state.lanes[0] ? state.lanes[0].id : "";
+      fillLaneGroup(laneChips, selected);
+      var remindSelected = pressedValue(document.getElementById("remindLanes"), "data-lane", selected);
+      if (!laneById(remindSelected)) remindSelected = selected;
+      fillLaneGroup(document.getElementById("remindLanes"), remindSelected);
+      noteFilter.replaceChildren();
+      var filters = [{ id: "all", name: "All" }].concat(state.lanes.map(function (lane) { return { id: lane.id, name: lane.name }; }));
+      if (noteLane !== "all" && !laneById(noteLane)) noteLane = "all";
+      for (var i = 0; i < filters.length; i++) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.dataset.filter = filters[i].id;
+        button.textContent = filters[i].name;
+        button.setAttribute("aria-pressed", String(filters[i].id === noteLane));
+        noteFilter.appendChild(button);
+      }
+    }
+
+    function paintLanes() {
+      laneEditor.replaceChildren();
+      for (var i = 0; i < state.lanes.length; i++) {
+        var lane = state.lanes[i];
+        var row = document.createElement("div");
+        row.className = "card lane-row";
+        row.dataset.id = lane.id;
+        var swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = "swatch";
+        swatch.dataset.action = "cycle";
+        swatch.style.background = lane.color;
+        swatch.setAttribute("aria-label", "Change color for " + lane.name);
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 40;
+        input.value = lane.name;
+        input.setAttribute("aria-label", "Lane name");
+        input.dataset.action = "rename";
+        var remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn";
+        remove.dataset.action = "remove";
+        remove.dataset.label = "Remove";
+        remove.textContent = "Remove";
+        row.appendChild(swatch);
+        row.appendChild(input);
+        row.appendChild(remove);
+        laneEditor.appendChild(row);
+      }
+      var colors = document.getElementById("newLaneColors");
+      colors.replaceChildren();
+      for (var c = 0; c < PALETTE.length; c++) {
+        var choice = document.createElement("button");
+        choice.type = "button";
+        choice.dataset.color = PALETTE[c];
+        choice.style.background = PALETTE[c];
+        choice.setAttribute("aria-label", "Color " + PALETTE[c]);
+        choice.setAttribute("aria-pressed", String(PALETTE[c] === newLaneColor));
+        colors.appendChild(choice);
+      }
+    }
+
+    function paintReminders() {
+      var list = document.getElementById("remindList");
+      var items = state.tasks.filter(function (task) {
+        return task.status !== "done" && task.remindAt;
+      }).sort(function (a, b) { return a.remindAt - b.remindAt; });
+      list.replaceChildren();
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "No reminders yet.";
+        list.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var task = items[i];
+        var lane = laneById(task.lane) || lanesNow()[0];
+        var li = document.createElement("li");
+        li.className = "card task-card";
+        li.dataset.id = task.id;
+        var cat = document.createElement("p");
+        cat.className = "park-cat";
+        cat.style.color = lane.color;
+        cat.textContent = formatTime(task.remindAt) + " · " + lane.name;
+        var text = document.createElement("p");
+        text.className = "park-text";
+        text.textContent = task.text;
+        li.appendChild(cat);
+        li.appendChild(text);
+        list.appendChild(li);
+      }
+    }
+
+    function paintChrome() {
+      if (!state) return;
+      var done = state.slots.filter(function (slot) { return slot.done; }).length;
+      document.getElementById("tileFocus").textContent = done + "/" + state.slots.length + " done";
+      document.getElementById("tileTimer").textContent = state.timer.running ? formatClock(state.timer.remainingSec) : document.getElementById("timerCaption").textContent;
+      document.getElementById("tileNotes").textContent = openTasks().length + " queued";
+      var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
+      document.getElementById("tileRemind").textContent = upcoming + " upcoming";
+      document.getElementById("tileBoard").textContent = formatMoney(state.board.booked);
+      var streak = streakCount(state.earnedDays);
+      streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
+      var showPill = !!state.timer.running && state.view !== "timer";
+      timerPill.hidden = !showPill;
+      if (showPill) timerPill.textContent = formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer");
+      var views = document.querySelectorAll(".view");
+      for (var i = 0; i < views.length; i++) views[i].hidden = views[i].dataset.view !== state.view;
+      var tabs = document.querySelectorAll(".tabbar button");
+      for (var t = 0; t < tabs.length; t++) {
+        if (tabs[t].dataset.go === state.view) tabs[t].setAttribute("aria-current", "page");
+        else tabs[t].removeAttribute("aria-current");
       }
     }
 
@@ -1404,7 +1770,7 @@
     }
 
     function taskCard(task) {
-      var lane = laneById(task.lane) || LANES[2];
+      var lane = laneById(task.lane) || lanesNow()[0];
       var li = document.createElement("li");
       li.className = "card task-card";
       li.dataset.id = task.id;
@@ -1462,14 +1828,14 @@
       }
       for (var i = 0; i < items.length; i++) {
         var note = items[i];
-        var lane = laneById(note.lane) || LANES[2];
+        var lane = laneById(note.lane) || lanesNow()[0];
         var li = document.createElement("li");
         li.className = "card task-card";
         li.dataset.id = note.id;
         var cat = document.createElement("p");
         cat.className = "park-cat";
         cat.style.color = lane.ink;
-        cat.textContent = lane.short;
+        cat.textContent = lane.name;
         var text = document.createElement("p");
         text.className = "park-text";
         text.textContent = note.text;
@@ -1488,32 +1854,97 @@
     }
 
     function paintCapture() {
+      paintLaneChoices();
       paintTabs();
       paintTone();
       paintTasks();
       paintNotes();
+      paintReminders();
+      paintLanes();
+    }
+
+    function metricById(id) {
+      for (var i = 0; i < state.board.metrics.length; i++) if (state.board.metrics[i].id === id) return state.board.metrics[i];
+      return null;
     }
 
     function paintBoard() {
-      document.getElementById("num-leads").textContent = String(state.board.leads);
-      document.getElementById("num-quotes").textContent = String(state.board.quotes);
-      document.getElementById("num-jobs").textContent = String(state.board.jobs);
+      document.getElementById("boardTitle").textContent = state.board.title;
+      document.getElementById("moneyLabel").textContent = state.board.moneyLabel;
+      setField(document.getElementById("boardTitleInput"), state.board.title);
+      setField(document.getElementById("moneyLabelInput"), state.board.moneyLabel);
+      document.getElementById("boardEdit").hidden = !boardEditing;
+      document.getElementById("editBoard").textContent = boardEditing ? "Done" : "Edit";
+      var names = document.getElementById("metricNames");
+      names.replaceChildren();
+      var stats = document.getElementById("stats");
+      stats.replaceChildren();
+      for (var i = 0; i < state.board.metrics.length; i++) {
+        var metric = state.board.metrics[i];
+        var field = document.createElement("label");
+        field.className = "field";
+        var span = document.createElement("span");
+        span.textContent = "Metric";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 40;
+        input.value = metric.name;
+        input.dataset.metric = metric.id;
+        input.setAttribute("aria-label", "Metric name");
+        field.appendChild(span);
+        field.appendChild(input);
+        if (state.board.metrics.length > 1) {
+          var drop = document.createElement("button");
+          drop.type = "button";
+          drop.className = "btn";
+          drop.dataset.dropMetric = metric.id;
+          drop.textContent = "Remove";
+          field.appendChild(drop);
+        }
+        names.appendChild(field);
+        var stat = document.createElement("div");
+        stat.className = "stat";
+        var num = document.createElement("p");
+        num.className = "stat-num";
+        num.textContent = String(metric.value);
+        var label = document.createElement("p");
+        label.className = "stat-label";
+        label.textContent = metric.name;
+        var stepper = document.createElement("div");
+        stepper.className = "stepper";
+        var minus = document.createElement("button");
+        minus.type = "button";
+        minus.dataset.bump = metric.id;
+        minus.dataset.dir = "-1";
+        minus.textContent = "−";
+        minus.disabled = metric.value <= 0;
+        minus.setAttribute("aria-label", "Subtract one " + metric.name);
+        var plus = document.createElement("button");
+        plus.type = "button";
+        plus.dataset.bump = metric.id;
+        plus.dataset.dir = "1";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Add one " + metric.name);
+        stepper.appendChild(minus);
+        stepper.appendChild(plus);
+        stat.appendChild(num);
+        stat.appendChild(label);
+        stat.appendChild(stepper);
+        stats.appendChild(stat);
+      }
       moneyTotal.textContent = formatMoney(state.board.booked);
       weekSince.textContent = "Since " + formatDay(state.board.weekStart);
-      var stale = state.board.weekStart < thisMonday();
-      weekStale.hidden = !stale;
-      var minus = document.querySelectorAll("[data-dir='-1']");
-      for (var i = 0; i < minus.length; i++) {
-        var key = minus[i].dataset.bump;
-        minus[i].disabled = state.board[key] <= 0;
-      }
+      weekStale.hidden = !(state.board.weekStart < thisMonday());
     }
 
     function paintChime() {
       var on = !state.muted;
-      chimeBtn.setAttribute("aria-pressed", String(on));
-      chimeBtn.textContent = on ? "Chime" : "Quiet";
-      chimeBtn.setAttribute("aria-label", on ? "Chime on. Tap to mute." : "Chime off. Tap to unmute.");
+      var buttons = document.querySelectorAll(".chime");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute("aria-pressed", String(on));
+        buttons[i].textContent = on ? "Chime" : "Quiet";
+        buttons[i].setAttribute("aria-label", on ? "Chime on. Tap to mute." : "Chime off. Tap to unmute.");
+      }
     }
 
     function paintAll() {
@@ -1524,6 +1955,7 @@
       paintTodayMeta();
       paintCapture();
       paintBoard();
+      paintChrome();
     }
 
     function setLive(text) {
@@ -1833,7 +2265,8 @@
         status: "open",
         doneAt: null,
         noteId: noteId,
-        fromParkingId: fromParkingId || null
+        fromParkingId: fromParkingId || null,
+        tone: null
       };
       state.tasks.unshift(task);
       return task;
@@ -1874,7 +2307,7 @@
       void timerCard.offsetWidth;
       timerCard.classList.add("flash");
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      timerCard.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      showView("timer");
       setLive(task.text + " loaded in the timer.");
     }
 
@@ -1900,7 +2333,7 @@
       paintTodayMeta();
       paintCapture();
       paintTimerFace();
-      showToast(displaced ? "In " + lane.short + ". Old task queued." : "In " + lane.short + ".");
+      showToast(displaced ? "In " + lane.name + ". Old task queued." : "In " + lane.name + ".");
     }
 
     function completeQueueTask(task) {
@@ -1963,18 +2396,19 @@
       showToast("Added to tasks.");
     }
 
-    function toneLine(text, at) {
+    function toneLine(text, at, tone) {
       var when = formatTime(at || Date.now());
       var name = text || "this";
-      if (state.tone === "nice") return "Friendly nudge — it's " + when + ", ready to check off " + name + "?";
-      if (state.tone === "direct") return when + " reminder: " + name + " is still open.";
+      var use = tone || state.tone;
+      if (use === "nice") return "Friendly nudge — it's " + when + ", ready to check off " + name + "?";
+      if (use === "direct") return when + " reminder: " + name + " is still open.";
       return "Hey dipshit, it's " + when + " — did you finish " + name + " yet?";
     }
 
     function openBanner(task, isTest) {
       bannerTest = !!isTest;
       bannerTaskId = !isTest && task ? task.id : null;
-      bannerText.textContent = toneLine(task ? task.text : "pick up milk", task && task.remindAt ? task.remindAt : Date.now());
+      bannerText.textContent = toneLine(task ? task.text : "pick up milk", task && task.remindAt ? task.remindAt : Date.now(), task && task.tone);
       banner.hidden = false;
       if (!state.muted) chime();
     }
@@ -2030,11 +2464,14 @@
     }
 
     function bump(key, dir) {
-      var next = state.board[key] + dir;
+      var metric = metricById(key);
+      if (!metric) return;
+      var next = metric.value + dir;
       if (next < 0) return;
-      state.board[key] = next;
+      metric.value = next;
       save();
       paintBoard();
+      paintChrome();
     }
 
     function addMoney() {
@@ -2052,9 +2489,7 @@
     }
 
     function newWeek() {
-      state.board.leads = 0;
-      state.board.quotes = 0;
-      state.board.jobs = 0;
+      for (var i = 0; i < state.board.metrics.length; i++) state.board.metrics[i].value = 0;
       state.board.booked = 0;
       state.board.weekStart = todayKey();
       save();
@@ -2063,9 +2498,96 @@
     }
 
     function looksLikeBackup(data) {
-      if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.slots)) return false;
-      var ids = data.slots.map(function (slot) { return slot && slot.id; });
-      return ["newleaf", "bandtro", "life"].every(function (id) { return ids.indexOf(id) !== -1; });
+      if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+      return (Array.isArray(data.slots) && data.slots.length > 0) || (Array.isArray(data.lanes) && data.lanes.length > 0);
+    }
+
+    function showView(name) {
+      state.view = VIEWS.indexOf(name) === -1 ? "home" : name;
+      save();
+      paintChrome();
+      window.scrollTo(0, 0);
+    }
+
+    function saveReminder() {
+      var field = document.getElementById("remindText");
+      var text = field.value.trim();
+      if (!text) {
+        shake(field);
+        showToast("What should I remember?");
+        field.focus();
+        return;
+      }
+      var clock = document.getElementById("quickTime");
+      var at = null;
+      if (clock.value) {
+        var parts = clock.value.split(":");
+        var when = new Date();
+        when.setSeconds(0, 0);
+        when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
+        if (when.getTime() <= Date.now() + 15000) when.setDate(when.getDate() + 1);
+        at = when.getTime();
+      } else {
+        var mins = Number(pressedValue(document.getElementById("quickWhen"), "data-remind", "30")) || 30;
+        at = Date.now() + mins * 60 * 1000;
+      }
+      var lane = pressedValue(document.getElementById("remindLanes"), "data-lane", state.lanes[0].id);
+      var tone = pressedValue(toneChips, "data-tone", state.tone);
+      state.tone = tone;
+      var task = addCaptured(text.slice(0, 200), lane, "medium", at, null);
+      task.tone = tone;
+      field.value = "";
+      clock.value = "";
+      save();
+      paintAll();
+      showToast("Reminder saved.");
+    }
+
+    function addLane() {
+      var field = document.getElementById("newLaneName");
+      var name = field.value.trim();
+      if (!name) {
+        shake(field);
+        showToast("Name the lane first.");
+        return;
+      }
+      if (state.lanes.length >= 8) {
+        showToast("That's plenty of lanes.");
+        return;
+      }
+      var id = "lane" + uid();
+      state.lanes.push({ id: id, name: name.slice(0, 40), color: newLaneColor });
+      state.slots.push({ id: id, title: "", firstStep: "", energy: "green", done: false });
+      field.value = "";
+      slotSig = "";
+      save();
+      paintAll();
+      showToast("Lane added.");
+    }
+
+    function removeLane(id) {
+      if (state.lanes.length <= 1) {
+        showToast("Keep at least one lane.");
+        return;
+      }
+      var fallback = null;
+      for (var i = 0; i < state.lanes.length; i++) if (state.lanes[i].id !== id) { fallback = state.lanes[i]; break; }
+      var slot = null;
+      for (var s = 0; s < state.slots.length; s++) if (state.slots[s].id === id) slot = state.slots[s];
+      if (slot && (slot.title.trim() || slot.firstStep.trim())) {
+        var moved = slot.title.trim() || laneById(id).name;
+        if (slot.firstStep.trim()) moved += " — " + slot.firstStep.trim();
+        addCaptured(moved.slice(0, 500), fallback.id, "medium", null, null);
+      }
+      for (var t = 0; t < state.tasks.length; t++) if (state.tasks[t].lane === id) state.tasks[t].lane = fallback.id;
+      for (var n = 0; n < state.notes.length; n++) if (state.notes[n].lane === id) state.notes[n].lane = fallback.id;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      state.lanes = state.lanes.filter(function (lane) { return lane.id !== id; });
+      state.slots = state.slots.filter(function (item) { return item.id !== id; });
+      slotSig = "";
+      save();
+      paintAll();
+      showToast("Lane removed. Its notes stayed.");
     }
 
     function wireArm(btn, onConfirm) {
@@ -2131,13 +2653,21 @@
       save();
     });
 
-    chimeBtn.addEventListener("click", function () {
-      state.muted = !state.muted;
-      save();
-      paintChime();
-      if (!state.muted) blip();
-      setLive(state.muted ? "Chime off." : "Chime on.");
+    document.addEventListener("click", function (e) {
+      var go = e.target.closest("[data-go]");
+      if (go && go.dataset.go) {
+        showView(go.dataset.go);
+        return;
+      }
+      if (e.target.closest(".chime")) {
+        state.muted = !state.muted;
+        save();
+        paintChime();
+        if (!state.muted) blip();
+        setLive(state.muted ? "Chime off." : "Chime on.");
+      }
     });
+    timerPill.addEventListener("click", function () { showView("timer"); });
 
     document.querySelectorAll(".preset").forEach(function (btn) {
       btn.addEventListener("click", function () { setPreset(Number(btn.dataset.min)); });
@@ -2145,32 +2675,39 @@
     startBtn.addEventListener("click", startOrPause);
     document.getElementById("resetBtn").addEventListener("click", resetTimer);
 
-    document.querySelector("[aria-labelledby='todayTitle']").addEventListener("click", function (e) {
+    slotList.addEventListener("click", function (e) {
       var btn = e.target.closest("button");
       if (!btn) return;
       var card = btn.closest("[data-slot]");
       if (!card) return;
       var id = card.dataset.slot;
       if (btn.dataset.energy) setEnergy(id, btn.dataset.energy);
-      if (btn.dataset.action === "focus") focusTask(id);
+      if (btn.dataset.action === "focus") {
+        focusTask(id);
+        showView("timer");
+      }
       if (btn.dataset.action === "done") toggleDone(id);
     });
-    document.querySelectorAll(".slot input").forEach(function (input) {
-      input.addEventListener("input", function () {
-        var id = input.closest("[data-slot]").dataset.slot;
-        var slot = state.slots.filter(function (s) { return s.id === id; })[0];
-        slot[input.dataset.field] = input.value;
-        save();
-        if (state.timer.taskId === id) paintTimerFace();
-      });
-      input.addEventListener("blur", function () {
-        var id = input.closest("[data-slot]").dataset.slot;
-        var slot = state.slots.filter(function (s) { return s.id === id; })[0];
-        slot[input.dataset.field] = input.value.trim();
-        input.value = slot[input.dataset.field];
-        save();
-        if (state.timer.taskId === id) paintTimerFace();
-      });
+    slotList.addEventListener("input", function (e) {
+      var input = e.target.closest("input[data-field]");
+      if (!input) return;
+      var id = input.closest("[data-slot]").dataset.slot;
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      if (!slot) return;
+      slot[input.dataset.field] = input.value;
+      save();
+      if (state.timer.taskId === id && !state.timer.queueTaskId) paintTimerFace();
+    });
+    slotList.addEventListener("focusout", function (e) {
+      var input = e.target.closest && e.target.closest("input[data-field]");
+      if (!input) return;
+      var id = input.closest("[data-slot]").dataset.slot;
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      if (!slot) return;
+      slot[input.dataset.field] = input.value.trim();
+      input.value = slot[input.dataset.field];
+      save();
+      if (state.timer.taskId === id && !state.timer.queueTaskId) paintTimerFace();
     });
     wireArm(document.getElementById("resetToday"), resetToday);
 
@@ -2220,12 +2757,113 @@
       setPressed(noteFilter, "data-filter", noteLane);
       paintNotes();
     });
-    toneChips.addEventListener("click", function (e) {
+    function onToneClick(e) {
       var btn = e.target.closest("[data-tone]");
       if (!btn) return;
       state.tone = btn.dataset.tone;
       save();
       paintTone();
+    }
+    toneChips.addEventListener("click", onToneClick);
+    document.getElementById("defaultTone").addEventListener("click", onToneClick);
+    document.getElementById("saveReminder").addEventListener("click", saveReminder);
+    document.getElementById("quickWhen").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remind]");
+      if (!btn) return;
+      setPressed(document.getElementById("quickWhen"), "data-remind", btn.dataset.remind);
+      document.getElementById("quickTime").value = "";
+    });
+    document.getElementById("quickTime").addEventListener("input", function () {
+      if (!document.getElementById("quickTime").value) return;
+      var buttons = document.getElementById("quickWhen").querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("addLane").addEventListener("click", addLane);
+    document.getElementById("newLaneColors").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-color]");
+      if (!btn) return;
+      newLaneColor = btn.dataset.color;
+      paintLanes();
+    });
+    laneEditor.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var id = row.dataset.id;
+      if (btn.dataset.action === "cycle") {
+        var lane = laneById(id);
+        var index = PALETTE.indexOf(lane.color);
+        lane.color = PALETTE[(index + 1) % PALETTE.length];
+        slotSig = "";
+        save();
+        paintAll();
+      }
+      if (btn.dataset.action === "remove") {
+        if (btn.dataset.armed !== "1") {
+          btn.dataset.armed = "1";
+          btn.textContent = "Confirm?";
+          setTimeout(function () {
+            if (btn.isConnected && btn.dataset.armed === "1") {
+              btn.dataset.armed = "";
+              btn.textContent = "Remove";
+            }
+          }, 2800);
+          return;
+        }
+        removeLane(id);
+      }
+    });
+    laneEditor.addEventListener("input", function (e) {
+      var input = e.target.closest("input[data-action='rename']");
+      if (!input) return;
+      var id = input.closest("[data-id]").dataset.id;
+      var lane = laneById(id);
+      if (!lane) return;
+      lane.name = input.value.slice(0, 40);
+      save();
+      slotSig = "";
+      paintSlots();
+      paintLaneChoices();
+    });
+    document.getElementById("editBoard").addEventListener("click", function () {
+      boardEditing = !boardEditing;
+      paintBoard();
+    });
+    document.getElementById("boardTitleInput").addEventListener("input", function (e) {
+      state.board.title = e.target.value.slice(0, 40) || "Scoreboard";
+      document.getElementById("boardTitle").textContent = state.board.title;
+      save();
+    });
+    document.getElementById("moneyLabelInput").addEventListener("input", function (e) {
+      state.board.moneyLabel = e.target.value.slice(0, 40) || "$ Booked";
+      document.getElementById("moneyLabel").textContent = state.board.moneyLabel;
+      save();
+    });
+    document.getElementById("metricNames").addEventListener("input", function (e) {
+      var input = e.target.closest("[data-metric]");
+      if (!input) return;
+      var metric = metricById(input.dataset.metric);
+      if (!metric) return;
+      metric.name = input.value.slice(0, 40) || "Metric";
+      save();
+    });
+    document.getElementById("metricNames").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-drop-metric]");
+      if (!btn) return;
+      if (state.board.metrics.length <= 1) return;
+      state.board.metrics = state.board.metrics.filter(function (metric) { return metric.id !== btn.dataset.dropMetric; });
+      save();
+      paintBoard();
+    });
+    document.getElementById("addMetric").addEventListener("click", function () {
+      if (state.board.metrics.length >= 6) {
+        showToast("Six metrics is the cap.");
+        return;
+      }
+      state.board.metrics.push({ id: "m" + uid(), name: "New metric", value: 0 });
+      save();
+      paintBoard();
     });
     document.getElementById("testNudge").addEventListener("click", testNudge);
     document.getElementById("bannerSnooze").addEventListener("click", snoozeBanner);

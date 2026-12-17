@@ -4,7 +4,7 @@
    Expected push payload: { title, body, url, taskId }. */
 "use strict";
 
-var CACHE = "focus-hub-v2";
+var CACHE = "focus-hub-v3";
 var ASSETS = [
   "./",
   "./index.html",
