@@ -4,14 +4,18 @@
    A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v6";
+var CACHE = "focus-hub-v7";
 var ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./manifest.json?v=7",
   "./icon-192.png",
+  "./icon-192.png?v=7",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./icon-512.png?v=7",
+  "./apple-touch-icon.png",
+  "./apple-touch-icon.png?v=7"
 ];
 
 self.addEventListener("install", function (event) {
@@ -98,12 +102,12 @@ self.addEventListener("push", function (event) {
       data = { body: event.data.text() };
     }
   }
-  var title = data.title == null ? "F*ck ADHD" : String(data.title);
+  var title = data.title == null || data.title === "" ? "ADHD Sidekick" : String(data.title);
   var body = data.body == null ? "" : String(data.body);
   var options = {
     body: body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./icon-192.png?v=7",
+    badge: "./icon-192.png?v=7",
     tag: data.taskId ? "focus-" + data.taskId : "focus-reminder",
     data: {
       url: "/focus/",

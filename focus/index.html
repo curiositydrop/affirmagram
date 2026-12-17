@@ -6,14 +6,17 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="F*ck ADHD">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="ADHD Sidekick">
+  <link rel="manifest" href="./manifest.json?v=7">
+  <link rel="icon" type="image/png" href="./icon-192.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
+  <meta property="og:title" content="ADHD Sidekick">
+  <meta property="og:description" content="One screen at a time. Your focus sidekick.">
+  <meta property="og:image" content="https://affirmagram.netlify.app/focus/icon-512.png?v=7">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c0e12">
   <meta name="format-detection" content="telephone=no">
-  <title>F*ck ADHD</title>
+  <title>ADHD Sidekick</title>
   <style>
     :root {
       --bg: #0c0e12;
@@ -53,8 +56,18 @@
       margin: 0 auto;
       padding: calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
     }
-    .brand { margin: 0; font-size: 34px; font-weight: 760; letter-spacing: -0.045em; line-height: 1.05; }
-    .tagline { margin: 6px 0 0; color: var(--muted); font-size: 16px; }
+    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex: none;
+      display: block;
+      object-fit: cover;
+    }
+    .brand-copy { min-width: 0; }
+    .brand { margin: 0; font-size: 22px; font-weight: 760; letter-spacing: -0.04em; line-height: 1.05; }
+    .tagline { margin: 2px 0 0; color: var(--muted); font-size: 14px; line-height: 1.25; }
     .home-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
     .streak {
       display: inline-flex;
@@ -799,10 +812,15 @@
   <div class="app">
     <section class="view" data-view="home">
       <div class="home-row">
-        <h1 class="brand">F*ck ADHD</h1>
+        <div class="brand-lockup">
+          <img class="brand-mark" src="./icon-192.png?v=7" width="44" height="44" alt="">
+          <div class="brand-copy">
+            <h1 class="brand">ADHD Sidekick</h1>
+            <p class="tagline">One screen at a time. No clutter.</p>
+          </div>
+        </div>
         <button type="button" class="chime" id="chime" aria-pressed="true">Chime</button>
       </div>
-      <p class="tagline">One screen at a time. No BS.</p>
       <div class="home-row">
         <span class="streak" id="streakBadge">No streak yet</span>
       </div>
@@ -931,7 +949,7 @@
       </div>
       <section class="card push-card" aria-labelledby="pushRemindTitle">
         <h2 id="pushRemindTitle">Enable Lock-Screen Alerts</h2>
-        <p>On iPhone, add F*ck ADHD to your Home Screen and open it from that icon before turning this on. A browser tab cannot allow lock-screen alerts.</p>
+        <p>On iPhone, add ADHD Sidekick to your Home Screen and open it from that icon before turning this on. A browser tab cannot allow lock-screen alerts.</p>
         <button type="button" class="btn primary wide" data-push-toggle aria-pressed="false">Enable Lock-Screen Alerts</button>
         <p class="push-status" data-push-status>In-app reminders work offline.</p>
       </section>
@@ -3753,7 +3771,7 @@
 
     function refreshPushStatus() {
       if (iosNeedsHomeScreen()) {
-        pushInfo.status = "Open F*ck ADHD from the Home Screen icon first. iPhone only allows lock-screen alerts for an installed app. In-app reminders already work.";
+        pushInfo.status = "Open ADHD Sidekick from the Home Screen icon first. iPhone only allows lock-screen alerts for an installed app. In-app reminders already work.";
         return;
       }
       if (!pushInfo.configured) {
