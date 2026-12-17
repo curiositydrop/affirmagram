@@ -666,7 +666,7 @@
         <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
         <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
         <button type="button" class="tile" data-go="board"><strong>Scoreboard</strong><span class="tile-stat" id="tileBoard">$0</span></button>
-        <button type="button" class="tile" data-go="settings"><strong>Edit Lanes &amp; Settings</strong><span class="tile-stat">Lanes, tone, backup</span></button>
+        <button type="button" class="tile" data-go="settings"><strong>Edit Categories &amp; Settings</strong><span class="tile-stat">Categories, tone, backup</span></button>
       </div>
       <p class="foot">On this phone only.</p>
     </section>
@@ -729,8 +729,8 @@
           <button type="button" data-priority="medium" aria-pressed="true">Medium</button>
           <button type="button" data-priority="low" aria-pressed="false">Low</button>
         </div>
-        <p class="field-label">Lane</p>
-        <div class="chips wrap" id="laneChips" role="group" aria-label="Lane"></div>
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="laneChips" role="group" aria-label="Category"></div>
         <p class="field-label">Reminder</p>
         <div class="chips" id="remindChips" role="group" aria-label="Reminder time">
           <button type="button" data-remind="none" aria-pressed="true">None</button>
@@ -766,8 +766,8 @@
           <button type="button" data-remind="60" aria-pressed="false">+1h</button>
         </div>
         <input id="quickTime" type="time" aria-label="Custom reminder time">
-        <p class="field-label">Lane</p>
-        <div class="chips wrap" id="remindLanes" role="group" aria-label="Reminder lane"></div>
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="remindLanes" role="group" aria-label="Reminder category"></div>
         <p class="field-label">Tone</p>
         <div class="chips" id="toneChips" role="group" aria-label="Reminder tone">
           <button type="button" data-tone="nice" aria-pressed="false">Nice</button>
@@ -807,14 +807,14 @@
     </section>
 
     <section class="view" data-view="settings" hidden>
-      <h2 class="view-title">Lanes &amp; Settings</h2>
-      <p class="hint-line">3 lanes is the sweet spot, but make it yours.</p>
+      <h2 class="view-title">Categories &amp; Settings</h2>
+      <p class="hint-line">3 categories is the sweet spot, but make it yours.</p>
       <div id="laneEditor"></div>
       <div class="card" style="margin-top:12px">
-        <p class="field-label">New lane</p>
-        <input id="newLaneName" maxlength="40" placeholder="Lane name" autocomplete="off" aria-label="New lane name">
-        <div class="swatches" id="newLaneColors" role="group" aria-label="Lane color"></div>
-        <button type="button" class="btn primary wide" id="addLane">Add lane</button>
+        <p class="field-label">New category</p>
+        <input id="newLaneName" maxlength="40" placeholder="Category name" autocomplete="off" aria-label="New category name">
+        <div class="swatches" id="newLaneColors" role="group" aria-label="Category color"></div>
+        <button type="button" class="btn primary wide" id="addLane">Add category</button>
       </div>
       <section class="card tone-card" aria-labelledby="toneTitle">
         <h2 id="toneTitle">Default reminder tone</h2>
@@ -1673,7 +1673,7 @@
         input.type = "text";
         input.maxLength = 40;
         input.value = lane.name;
-        input.setAttribute("aria-label", "Lane name");
+        input.setAttribute("aria-label", "Category name");
         input.dataset.action = "rename";
         var remove = document.createElement("button");
         remove.type = "button";
@@ -2548,11 +2548,11 @@
       var name = field.value.trim();
       if (!name) {
         shake(field);
-        showToast("Name the lane first.");
+        showToast("Name the category first.");
         return;
       }
       if (state.lanes.length >= 8) {
-        showToast("That's plenty of lanes.");
+        showToast("That's plenty of categories.");
         return;
       }
       var id = "lane" + uid();
@@ -2562,12 +2562,12 @@
       slotSig = "";
       save();
       paintAll();
-      showToast("Lane added.");
+      showToast("Category added.");
     }
 
     function removeLane(id) {
       if (state.lanes.length <= 1) {
-        showToast("Keep at least one lane.");
+        showToast("Keep at least one category.");
         return;
       }
       var fallback = null;
@@ -2587,7 +2587,7 @@
       slotSig = "";
       save();
       paintAll();
-      showToast("Lane removed. Its notes stayed.");
+      showToast("Category removed. Its notes stayed.");
     }
 
     function wireArm(btn, onConfirm) {
