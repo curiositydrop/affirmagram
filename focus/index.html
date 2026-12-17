@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Focus Hub">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e12'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23e6a24d'/%3E%3C/svg%3E">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0c0e12">
+  <meta name="format-detection" content="telephone=no">
+  <title>Focus Hub</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --card: #161a21;
+      --field: #0e1116;
+      --line: rgba(243, 240, 234, 0.12);
+      --text: #f3f0ea;
+      --muted: #c5ced8;
+      --faint: #9aa6b4;
+      --green: #3ecf8e;
+      --paper: #e7c48a;
+      --danger: #f0a8a4;
+      --tap: 48px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    ::selection { background: rgba(231, 196, 138, 0.35); }
+    :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .chime, .btn, .preset, .energy button, .stepper button, .file-btn {
+      min-height: var(--tap);
+      border-radius: 14px;
+    }
+    .chime {
+      min-width: 76px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-weight: 700;
+    }
+    .chime[aria-pressed="false"] { color: var(--faint); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .crumb { display: block; margin-top: 14px; background: #1a1713; border-color: rgba(231, 196, 138, 0.28); }
+    .crumb-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--paper);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--field);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.35;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    textarea { display: block; }
+    #crumb { resize: none; min-height: 72px; }
+    ::placeholder { color: var(--faint); }
+
+    .timer { margin-top: 14px; scroll-margin-top: 10px; }
+    .kicker {
+      margin: 0;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .timer-title {
+      margin: 4px 0 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .timer-title.is-empty { color: var(--muted); font-size: 17px; font-weight: 600; }
+    .timer-step {
+      margin: 6px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+    .disk-wrap {
+      width: 228px;
+      height: 228px;
+      margin: 12px auto 0;
+      border-radius: 50%;
+    }
+    .disk-wrap svg { display: block; width: 100%; height: 100%; }
+    .digits {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .caption {
+      margin: 6px 0 14px;
+      min-height: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .timer.is-up .caption { color: #f3c7bf; font-weight: 700; }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .preset {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .preset small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .preset[aria-pressed="true"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .preset[aria-pressed="true"] small { color: #3c4450; }
+
+    .transport { display: flex; gap: 8px; margin-top: 8px; }
+    .transport .btn { flex: 1; min-height: 52px; font-weight: 700; font-size: 17px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      padding: 0 14px;
+    }
+    .btn.primary { background: var(--text); color: #14181f; border-color: transparent; }
+    .btn.wide { width: 100%; margin-top: 12px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 22px 0 10px;
+    }
+    .meta { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+    #resetToday { white-space: nowrap; padding: 0 12px; font-weight: 650; }
+
+    .slot { position: relative; margin-top: 10px; padding: 14px 14px 14px 20px; }
+    .slot::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-radius: 4px;
+      background: var(--lane, var(--muted));
+    }
+    .slot[data-slot="newleaf"] { --lane: #3ecf8e; }
+    .slot[data-slot="bandtro"] { --lane: #c9a0ff; }
+    .slot[data-slot="life"] { --lane: #9ec9ef; }
+    .slot[data-slot="newleaf"] h2 { color: #c9f8e0; }
+    .slot[data-slot="bandtro"] h2 { color: #e6d4ff; }
+    .slot[data-slot="bandtro"]::before { background: linear-gradient(#c9a0ff, #e0a045); }
+    .slot[data-slot="life"] h2 { color: #d7ecff; }
+    .slot.is-loaded { border-color: var(--lane); }
+    .slot.is-done input[data-field="title"] { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+
+    .field { display: block; margin-top: 12px; }
+    .field span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .energy { display: flex; gap: 8px; margin-top: 12px; }
+    .energy button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .energy button small { display: block; margin-top: 2px; font-size: 11px; font-weight: 650; color: var(--faint); }
+    .energy button[aria-pressed="true"][data-energy="green"] { background: rgba(62, 207, 142, 0.2); color: #e5fff3; border-color: transparent; }
+    .energy button[aria-pressed="true"][data-energy="amber"] { background: rgba(224, 160, 69, 0.22); color: #ffe7c2; border-color: transparent; }
+    .energy button[aria-pressed="true"][data-energy="red"] { background: rgba(240, 128, 122, 0.22); color: #ffe1de; border-color: transparent; }
+    .energy button[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+
+    .slot-actions { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; margin-top: 12px; }
+    .slot-actions .btn { min-height: 52px; font-size: 17px; font-weight: 700; }
+    .btn.done { color: #e7fff4; border-color: rgba(62, 207, 142, 0.5); }
+    .btn.done[aria-pressed="true"] { background: #1f8f58; color: #f4fff9; border-color: transparent; }
+    .slot.is-loaded .focus { border-color: var(--lane); }
+
+    .block-title { margin: 22px 0 10px; }
+    .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      margin-left: 6px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #222833;
+      color: var(--muted);
+      font-size: 13px;
+      vertical-align: 2px;
+    }
+    .composer input { margin-bottom: 8px; }
+    .composer-row { display: flex; gap: 8px; }
+    .composer-row select {
+      flex: 1;
+      min-width: 0;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 32px;
+    }
+    #parkBtn {
+      min-width: 112px;
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 12px;
+      background: var(--text);
+      color: #14181f;
+      font-weight: 700;
+    }
+    .park-list { list-style: none; margin: 0; padding: 0; }
+    .empty { margin: 8px 2px 0; color: var(--muted); }
+    .park-item { margin-top: 10px; }
+    .park-cat {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .park-text { margin: 0 0 10px; overflow-wrap: anywhere; }
+    .park-actions { display: flex; gap: 8px; }
+    .park-actions .btn { flex: 1; font-weight: 700; }
+
+    .board { margin-top: 18px; border-top: 3px solid var(--green); }
+    .since { margin: 8px 0 12px; color: var(--muted); font-size: 14px; }
+    .stats { display: flex; flex-direction: column; gap: 12px; }
+    .stat {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 12px;
+      text-align: left;
+    }
+    .stat-num { grid-column: 1; grid-row: 1; }
+    .stat-label { grid-column: 1; grid-row: 2; margin: 0; text-align: left; }
+    .stepper { grid-column: 2; grid-row: 1 / span 2; }
+    .stat-num {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .stat-label { margin: 2px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .stepper { display: flex; justify-content: flex-end; gap: 8px; }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      background: var(--field);
+      font-size: 22px;
+      line-height: 1;
+    }
+    .stepper button:disabled { opacity: 0.35; }
+    .money-label { margin: 16px 0 2px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .money {
+      margin: 0 0 10px;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #e5fff3;
+    }
+    .money-row { display: flex; gap: 8px; }
+    .money-row input { flex: 1; min-width: 0; }
+    #addMoney {
+      min-width: 72px;
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 12px;
+      background: #1d4a34;
+      color: #e5fff3;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .stale { margin: 12px 0 0; color: var(--paper); font-size: 14px; font-weight: 700; }
+
+    .backup { margin-top: 18px; padding: 0; }
+    .backup summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+    }
+    .backup summary::-webkit-details-marker { display: none; }
+    .backup summary::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      border-right: 2px solid var(--muted);
+      border-bottom: 2px solid var(--muted);
+      transform: rotate(45deg);
+    }
+    .backup[open] summary::after { transform: rotate(225deg); margin-top: 6px; }
+    .backup-body { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+    .hint { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+    #backupText { min-height: 96px; font-size: 16px; }
+    .file-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 700;
+    }
+    .file-btn input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .backup-body .btn, .backup-body .file-btn { width: 100%; font-weight: 700; }
+
+    .foot { margin: 18px 0 0; text-align: center; color: var(--faint); font-size: 13px; }
+    .noscript { margin: 16px; color: var(--text); }
+
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 5;
+      display: flex;
+      pointer-events: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 448px;
+      min-height: 52px;
+      margin: 0 auto;
+      padding: 8px 8px 8px 16px;
+      border-radius: 14px;
+      background: var(--text);
+      color: #14181f;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .toast button {
+      pointer-events: auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #14181f;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes spark {
+      0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0); }
+      35% {
+        box-shadow:
+          0 -16px 0 0 rgba(232, 255, 244, 0.95),
+          16px -10px 0 0 rgba(62, 207, 142, 0.85),
+          -16px -10px 0 0 rgba(62, 207, 142, 0.85);
+      }
+      100% { box-shadow: 0 -26px 0 -4px rgba(62, 207, 142, 0); }
+    }
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(243, 199, 191, 0); }
+      50% { box-shadow: 0 0 0 8px rgba(243, 199, 191, 0.16); }
+    }
+    @keyframes flash {
+      0% { box-shadow: inset 0 0 0 0 rgba(231, 196, 138, 0); }
+      35% { box-shadow: inset 0 0 0 2px rgba(231, 196, 138, 0.9); }
+      100% { box-shadow: inset 0 0 0 0 rgba(231, 196, 138, 0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    .slot.pop { animation: pop 420ms ease; }
+    .slot.pop .done { animation: spark 650ms ease-out; }
+    .disk-wrap.is-up { animation: glow 1.4s ease-in-out 3; }
+    .timer.flash { animation: flash 700ms ease; }
+    .shake { animation: shake 180ms linear; }
+
+    @media (min-width: 380px) {
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat { display: block; text-align: center; }
+      .stat-num, .stat-label { display: block; }
+      .stat-label { margin: 2px 0 8px; text-align: center; }
+      .stepper { display: flex; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript">Focus Hub keeps notes on this phone and needs JavaScript to do that.</p></noscript>
+  <div class="app">
+    <header class="top">
+      <h1>Focus Hub</h1>
+      <button type="button" class="chime" id="chime" aria-pressed="true">Chime</button>
+    </header>
+
+    <label class="card crumb">
+      <span class="crumb-label">Note for Tomorrow Mike</span>
+      <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
+    </label>
+
+    <section class="card timer" id="timerCard" aria-labelledby="timerTitle">
+      <p class="kicker" id="timerKicker">Timer</p>
+      <p class="timer-title is-empty" id="timerTitle">Tap Focus on a task</p>
+      <p class="timer-step" id="timerStep" hidden></p>
+      <div class="disk-wrap" id="diskWrap">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="92" fill="#10141a"></circle>
+          <circle id="diskFull" cx="100" cy="100" r="92" fill="#e6a24d"></circle>
+          <path id="diskPie" fill="#e6a24d"></path>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(243,240,234,0.2)" stroke-width="2"></circle>
+          <g fill="none" stroke="#f3f0ea" stroke-width="2.5" stroke-linecap="round">
+            <path d="M100 8 V20"></path>
+            <path d="M180 100 H192" stroke-opacity="0.45"></path>
+            <path d="M100 180 V192" stroke-opacity="0.45"></path>
+            <path d="M8 100 H20" stroke-opacity="0.45"></path>
+          </g>
+        </svg>
+      </div>
+      <p class="digits" id="timerDigits" aria-hidden="true">25:00</p>
+      <p class="caption" id="timerCaption">Ready</p>
+      <div class="presets">
+        <button type="button" class="preset" data-min="5" aria-label="5m (Just Start)" aria-pressed="false"><span>5m</span><small>Just Start</small></button>
+        <button type="button" class="preset" data-min="15" aria-pressed="false">15m</button>
+        <button type="button" class="preset" data-min="25" aria-pressed="true">25m</button>
+        <button type="button" class="preset" data-min="45" aria-pressed="false">45m</button>
+      </div>
+      <div class="transport">
+        <button type="button" class="btn primary" id="startBtn">Start</button>
+        <button type="button" class="btn" id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="todayTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="todayTitle">Today's 3</h2>
+          <p class="meta" id="todayMeta">0 of 3 today</p>
+        </div>
+        <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
+      </div>
+
+      <article class="card slot" data-slot="newleaf">
+        <h2>New Leaf Painting</h2>
+        <label class="field"><span>Task title</span>
+          <input type="text" data-field="title" maxlength="120" placeholder="Today's painting task" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <label class="field"><span>2-Min First Step</span>
+          <input type="text" data-field="firstStep" maxlength="140" placeholder="Open the last quote" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <div class="energy" role="group" aria-label="Energy for New Leaf Painting">
+          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
+          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
+          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="btn focus" data-action="focus">Focus</button>
+          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
+        </div>
+      </article>
+
+      <article class="card slot" data-slot="bandtro">
+        <h2>BANDtroductions</h2>
+        <label class="field"><span>Task title</span>
+          <input type="text" data-field="title" maxlength="120" placeholder="Today's band task" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <label class="field"><span>2-Min First Step</span>
+          <input type="text" data-field="firstStep" maxlength="140" placeholder="Open the thread" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <div class="energy" role="group" aria-label="Energy for BANDtroductions">
+          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
+          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
+          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="btn focus" data-action="focus">Focus</button>
+          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
+        </div>
+      </article>
+
+      <article class="card slot" data-slot="life">
+        <h2>Home / Life</h2>
+        <label class="field"><span>Task title</span>
+          <input type="text" data-field="title" maxlength="120" placeholder="One home thing" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <label class="field"><span>2-Min First Step</span>
+          <input type="text" data-field="firstStep" maxlength="140" placeholder="Put it in front of you" autocomplete="off" autocapitalize="sentences" enterkeyhint="done">
+        </label>
+        <div class="energy" role="group" aria-label="Energy for Home / Life">
+          <button type="button" data-energy="green" aria-label="Green (Easy)"><span>Green</span><small>Easy</small></button>
+          <button type="button" data-energy="amber" aria-label="Amber (Medium)"><span>Amber</span><small>Medium</small></button>
+          <button type="button" data-energy="red" aria-label="Red (Heavy)"><span>Red</span><small>Heavy</small></button>
+        </div>
+        <div class="slot-actions">
+          <button type="button" class="btn focus" data-action="focus">Focus</button>
+          <button type="button" class="btn done" data-action="done" aria-pressed="false">Done</button>
+        </div>
+      </article>
+    </section>
+
+    <section aria-labelledby="parkTitle">
+      <h2 class="block-title" id="parkTitle">Parking Lot <span class="count" id="parkCount" hidden>0</span></h2>
+      <div class="card composer">
+        <input id="parkText" type="text" maxlength="280" placeholder="Park a stray idea" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Idea to park">
+        <div class="composer-row">
+          <select id="parkCat" aria-label="Category">
+            <option value="newleaf">New Leaf</option>
+            <option value="bandtro">BANDtro</option>
+            <option value="life">Life</option>
+          </select>
+          <button type="button" id="parkBtn">Park It</button>
+        </div>
+      </div>
+      <ul class="park-list" id="parkList"></ul>
+    </section>
+
+    <section class="card board" aria-labelledby="boardTitle">
+      <h2 id="boardTitle">New Leaf Momentum</h2>
+      <p class="since" id="weekSince">Since</p>
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-num" id="num-leads">0</p>
+          <p class="stat-label">Leads<br>Contacted</p>
+          <div class="stepper">
+            <button type="button" data-bump="leads" data-dir="-1" aria-label="Subtract one lead contacted">−</button>
+            <button type="button" data-bump="leads" data-dir="1" aria-label="Add one lead contacted">+</button>
+          </div>
+        </div>
+        <div class="stat">
+          <p class="stat-num" id="num-quotes">0</p>
+          <p class="stat-label">Quotes<br>Sent</p>
+          <div class="stepper">
+            <button type="button" data-bump="quotes" data-dir="-1" aria-label="Subtract one quote sent">−</button>
+            <button type="button" data-bump="quotes" data-dir="1" aria-label="Add one quote sent">+</button>
+          </div>
+        </div>
+        <div class="stat">
+          <p class="stat-num" id="num-jobs">0</p>
+          <p class="stat-label">Jobs<br>Booked</p>
+          <div class="stepper">
+            <button type="button" data-bump="jobs" data-dir="-1" aria-label="Subtract one job booked">−</button>
+            <button type="button" data-bump="jobs" data-dir="1" aria-label="Add one job booked">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="money-label">$ Booked This Week</p>
+      <p class="money" id="moneyTotal">$0</p>
+      <div class="money-row">
+        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Add $" aria-label="Dollars to add">
+        <button type="button" id="addMoney">+$</button>
+      </div>
+      <p class="stale" id="weekStale" hidden>This is last week's board.</p>
+      <button type="button" class="btn wide" id="newWeek" data-label="Start New Week">Start New Week</button>
+    </section>
+
+    <details class="card backup" id="backup">
+      <summary>Backup / Restore</summary>
+      <div class="backup-body">
+        <p class="hint" id="backupMsg">Notes stay in this browser. Copy a backup so clearing Safari does not take them too.</p>
+        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a backup here" aria-label="Backup JSON"></textarea>
+        <button type="button" class="btn" id="copyBackup">Copy backup</button>
+        <button type="button" class="btn" id="downloadBackup">Download</button>
+        <label class="btn file-btn">Choose file
+          <input id="backupFile" type="file" accept="application/json,.json">
+        </label>
+        <button type="button" class="btn primary" id="importBackup" data-label="Import">Import</button>
+      </div>
+    </details>
+
+    <p class="foot">On this phone only.</p>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status">
+    <span id="toastText"></span>
+    <button type="button" id="toastBtn" hidden>Undo</button>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <script>
+    "use strict";
+
+    var KEY = "focusHub.mike.v1";
+    var PRESETS = [5, 15, 25, 45];
+    var LANES = [
+      { id: "newleaf", name: "New Leaf Painting", short: "New Leaf", pie: "#3ecf8e", ink: "#b6f5d4" },
+      { id: "bandtro", name: "BANDtroductions", short: "BANDtro", pie: "#c9a0ff", ink: "#e4d0ff" },
+      { id: "life", name: "Home / Life", short: "Life", pie: "#9ec9ef", ink: "#d5ebff" }
+    ];
+
+    var state;
+    var ticker = 0;
+    var toastTimer = 0;
+    var audioCtx = null;
+
+    var crumb = document.getElementById("crumb");
+    var chimeBtn = document.getElementById("chime");
+    var timerCard = document.getElementById("timerCard");
+    var timerKicker = document.getElementById("timerKicker");
+    var timerTitle = document.getElementById("timerTitle");
+    var timerStep = document.getElementById("timerStep");
+    var diskWrap = document.getElementById("diskWrap");
+    var diskFull = document.getElementById("diskFull");
+    var diskPie = document.getElementById("diskPie");
+    var timerDigits = document.getElementById("timerDigits");
+    var timerCaption = document.getElementById("timerCaption");
+    var startBtn = document.getElementById("startBtn");
+    var todayMeta = document.getElementById("todayMeta");
+    var parkText = document.getElementById("parkText");
+    var parkCat = document.getElementById("parkCat");
+    var parkList = document.getElementById("parkList");
+    var parkCount = document.getElementById("parkCount");
+    var moneyInput = document.getElementById("moneyInput");
+    var moneyTotal = document.getElementById("moneyTotal");
+    var weekSince = document.getElementById("weekSince");
+    var weekStale = document.getElementById("weekStale");
+    var backup = document.getElementById("backup");
+    var backupMsg = document.getElementById("backupMsg");
+    var backupText = document.getElementById("backupText");
+    var toast = document.getElementById("toast");
+    var toastText = document.getElementById("toastText");
+    var toastBtn = document.getElementById("toastBtn");
+    var live = document.getElementById("live");
+
+    function laneById(id) {
+      for (var i = 0; i < LANES.length; i++) if (LANES[i].id === id) return LANES[i];
+      return null;
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayKey(d) {
+      var x = d || new Date();
+      var m = String(x.getMonth() + 1);
+      var day = String(x.getDate());
+      if (m.length < 2) m = "0" + m;
+      if (day.length < 2) day = "0" + day;
+      return x.getFullYear() + "-" + m + "-" + day;
+    }
+
+    function thisMonday(d) {
+      var now = d || new Date();
+      var x = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+      var day = x.getDay();
+      var diff = day === 0 ? -6 : 1 - day;
+      x.setDate(x.getDate() + diff);
+      return todayKey(x);
+    }
+
+    function formatDay(key) {
+      var parts = String(key || "").split("-");
+      if (parts.length !== 3) return key || "";
+      var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
+      try {
+        return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      } catch (e) {
+        return key;
+      }
+    }
+
+    function clip(value, max) {
+      return String(value == null ? "" : value).replace(/[\r\n]+/g, " ").slice(0, max);
+    }
+
+    function defaultState() {
+      return {
+        version: 1,
+        breadcrumb: "",
+        muted: false,
+        day: todayKey(),
+        earnedDays: [],
+        timer: {
+          presetMin: 25,
+          durationSec: 25 * 60,
+          remainingSec: 25 * 60,
+          running: false,
+          endsAt: null,
+          taskId: null,
+          chimed: false
+        },
+        slots: [
+          { id: "newleaf", title: "", firstStep: "", energy: "green", done: false },
+          { id: "bandtro", title: "", firstStep: "", energy: "green", done: false },
+          { id: "life", title: "", firstStep: "", energy: "green", done: false }
+        ],
+        parking: [],
+        board: { weekStart: thisMonday(), leads: 0, quotes: 0, jobs: 0, booked: 0 }
+      };
+    }
+
+    function whole(n, cap) {
+      n = Math.floor(Number(n));
+      if (!isFinite(n) || n < 0) return 0;
+      if (n > cap) return cap;
+      return n;
+    }
+
+    function moneyNum(n) {
+      n = Number(n);
+      if (!isFinite(n) || n < 0) return 0;
+      if (n > 10000000) n = 10000000;
+      return Math.round(n * 100) / 100;
+    }
+
+    function normalize(raw) {
+      var base = defaultState();
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+      base.breadcrumb = clip(raw.breadcrumb, 200).trim();
+      base.muted = !!raw.muted;
+      base.day = /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : base.day;
+
+      var days = [];
+      if (Array.isArray(raw.earnedDays)) {
+        for (var d = 0; d < raw.earnedDays.length; d++) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(raw.earnedDays[d]) && days.indexOf(raw.earnedDays[d]) === -1) {
+            days.push(raw.earnedDays[d]);
+          }
+        }
+      }
+      base.earnedDays = pruneDays(days);
+
+      var byId = {};
+      if (Array.isArray(raw.slots)) {
+        for (var s = 0; s < raw.slots.length; s++) {
+          if (raw.slots[s] && raw.slots[s].id) byId[raw.slots[s].id] = raw.slots[s];
+        }
+      }
+      base.slots = base.slots.map(function (slot) {
+        var incoming = byId[slot.id] || {};
+        var energy = incoming.energy === "amber" || incoming.energy === "red" || incoming.energy === "green"
+          ? incoming.energy
+          : "green";
+        return {
+          id: slot.id,
+          title: clip(incoming.title, 120).trim(),
+          firstStep: clip(incoming.firstStep, 140).trim(),
+          energy: energy,
+          done: !!incoming.done
+        };
+      });
+
+      var t = raw.timer || {};
+      var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
+      var taskId = laneById(t.taskId) ? t.taskId : null;
+      var endsAt = isFinite(Number(t.endsAt)) ? Number(t.endsAt) : null;
+      var remainingSec = Number(t.remainingSec);
+      var durationSec = presetMin * 60;
+      if (!isFinite(remainingSec) || remainingSec < 0) remainingSec = durationSec;
+      if (remainingSec > durationSec) remainingSec = durationSec;
+      base.timer = {
+        presetMin: presetMin,
+        durationSec: durationSec,
+        remainingSec: remainingSec,
+        running: !!t.running && !!endsAt,
+        endsAt: endsAt,
+        taskId: taskId,
+        chimed: !!t.chimed
+      };
+
+      var parking = [];
+      if (Array.isArray(raw.parking)) {
+        var limit = Math.min(raw.parking.length, 200);
+        for (var p = 0; p < limit; p++) {
+          var item = raw.parking[p];
+          if (!item || typeof item !== "object") continue;
+          var text = clip(item.text, 280).trim();
+          if (!text) continue;
+          parking.push({
+            id: clip(item.id, 40).trim() || uid(),
+            text: text,
+            category: laneById(item.category) ? item.category : "life",
+            createdAt: isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
+          });
+        }
+      }
+      base.parking = parking;
+
+      var board = raw.board || {};
+      var weekStart = /^\d{4}-\d{2}-\d{2}$/.test(board.weekStart) ? board.weekStart : base.board.weekStart;
+      base.board = {
+        weekStart: weekStart,
+        leads: whole(board.leads, 99999),
+        quotes: whole(board.quotes, 99999),
+        jobs: whole(board.jobs, 99999),
+        booked: moneyNum(board.booked)
+      };
+      return base;
+    }
+
+    function pruneDays(days) {
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 400);
+      var min = todayKey(cutoff);
+      return days.filter(function (day) { return day >= min; }).sort();
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Couldn't save on this phone.");
+      }
+    }
+
+    function serialize() {
+      return JSON.stringify(Object.assign({}, state, {
+        version: 1,
+        exportedAt: new Date().toISOString()
+      }), null, 2);
+    }
+
+    function rollDay() {
+      var today = todayKey();
+      if (state.day === today) return false;
+      state.slots.forEach(function (slot) { slot.done = false; });
+      state.day = today;
+      return true;
+    }
+
+    function streakCount(days) {
+      var set = {};
+      for (var i = 0; i < days.length; i++) set[days[i]] = true;
+      var cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      if (!set[todayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
+      var n = 0;
+      while (set[todayKey(cursor)]) {
+        n += 1;
+        cursor.setDate(cursor.getDate() - 1);
+        if (n > 400) break;
+      }
+      return n;
+    }
+
+    function formatClock(sec) {
+      var s = Math.ceil(Math.max(0, sec) - 1e-6);
+      if (s < 0) s = 0;
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    function formatMoney(n) {
+      var cents = Math.round(n * 100) % 100 !== 0;
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: cents ? 2 : 0,
+          maximumFractionDigits: 2
+        }).format(n);
+      } catch (e) {
+        return "$" + n;
+      }
+    }
+
+    /* Remaining wedge, eaten clockwise from 12, matching a Time Timer disk. */
+    function piePath(fraction) {
+      var cx = 100, cy = 100, r = 92;
+      var elapsed = 1 - fraction;
+      var a0 = -Math.PI / 2 + elapsed * Math.PI * 2;
+      var a1 = -Math.PI / 2 + Math.PI * 2;
+      var large = fraction > 0.5 ? 1 : 0;
+      var x0 = cx + r * Math.cos(a0);
+      var y0 = cy + r * Math.sin(a0);
+      var x1 = cx + r * Math.cos(a1);
+      var y1 = cy + r * Math.sin(a1);
+      return "M " + cx + " " + cy +
+        " L " + x0.toFixed(3) + " " + y0.toFixed(3) +
+        " A " + r + " " + r + " 0 " + large + " 1 " +
+        x1.toFixed(3) + " " + y1.toFixed(3) + " Z";
+    }
+
+    function timerPieColor() {
+      var t = state.timer;
+      var frac = t.durationSec ? t.remainingSec / t.durationSec : 0;
+      if (t.remainingSec > 0 && frac < 0.15) return "#f0a898";
+      var lane = laneById(t.taskId);
+      return lane ? lane.pie : "#e6a24d";
+    }
+
+    function paintDisk() {
+      var t = state.timer;
+      var frac = t.durationSec ? Math.max(0, Math.min(1, t.remainingSec / t.durationSec)) : 0;
+      var color = timerPieColor();
+      if (frac <= 0.0001) {
+        diskFull.setAttribute("display", "none");
+        diskPie.setAttribute("display", "none");
+        return;
+      }
+      if (frac >= 0.999) {
+        diskFull.setAttribute("fill", color);
+        diskFull.removeAttribute("display");
+        diskPie.setAttribute("display", "none");
+        return;
+      }
+      diskFull.setAttribute("display", "none");
+      diskPie.removeAttribute("display");
+      diskPie.setAttribute("fill", color);
+      diskPie.setAttribute("d", piePath(frac));
+    }
+
+    function paintTimerFace() {
+      var t = state.timer;
+      var lane = laneById(t.taskId);
+      var slot = null;
+      for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
+      if (!lane || !slot) {
+        timerKicker.textContent = "Timer";
+        timerKicker.style.color = "#f0d7b0";
+        timerTitle.textContent = "Tap Focus on a task";
+        timerTitle.classList.add("is-empty");
+        timerStep.hidden = true;
+        timerStep.textContent = "";
+      } else {
+        timerKicker.textContent = lane.name;
+        timerKicker.style.color = lane.ink;
+        var title = slot.title.trim();
+        timerTitle.textContent = title || lane.name;
+        timerTitle.classList.toggle("is-empty", !title);
+        var step = slot.firstStep.trim();
+        timerStep.hidden = !step;
+        timerStep.textContent = step ? "First step: " + step : "";
+      }
+      timerDigits.textContent = formatClock(t.remainingSec);
+      var up = !t.running && t.remainingSec <= 0 && t.chimed;
+      if (t.running) timerCaption.textContent = "Running";
+      else if (up) timerCaption.textContent = "Time's up";
+      else if (t.remainingSec < t.durationSec - 0.4) timerCaption.textContent = "Paused";
+      else timerCaption.textContent = "Ready";
+      timerCard.classList.toggle("is-up", up);
+      diskWrap.classList.toggle("is-up", up);
+      paintDisk();
+      startBtn.textContent = t.running ? "Pause" : "Start";
+      startBtn.setAttribute("aria-label", t.running ? "Pause timer" : "Start timer");
+      var presets = document.querySelectorAll(".preset");
+      for (var p = 0; p < presets.length; p++) {
+        presets[p].setAttribute("aria-pressed", String(Number(presets[p].dataset.min) === t.presetMin));
+      }
+    }
+
+    function setField(input, value) {
+      if (document.activeElement === input) return;
+      if (input.value !== value) input.value = value;
+    }
+
+    function paintSlots() {
+      var cards = document.querySelectorAll(".slot");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var slot = null;
+        for (var s = 0; s < state.slots.length; s++) if (state.slots[s].id === card.dataset.slot) slot = state.slots[s];
+        if (!slot) continue;
+        var inputs = card.querySelectorAll("input");
+        for (var n = 0; n < inputs.length; n++) setField(inputs[n], slot[inputs[n].dataset.field] || "");
+        var energies = card.querySelectorAll("[data-energy]");
+        for (var e = 0; e < energies.length; e++) {
+          energies[e].setAttribute("aria-pressed", String(energies[e].dataset.energy === slot.energy));
+        }
+        var focusBtn = card.querySelector("[data-action='focus']");
+        var doneBtn = card.querySelector("[data-action='done']");
+        var loaded = state.timer.taskId === slot.id;
+        focusBtn.textContent = loaded ? "In timer" : "Focus";
+        focusBtn.setAttribute("aria-pressed", String(loaded));
+        doneBtn.setAttribute("aria-pressed", String(slot.done));
+        doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        card.classList.toggle("is-done", slot.done);
+        card.classList.toggle("is-loaded", loaded);
+      }
+    }
+
+    function paintTodayMeta() {
+      var n = state.slots.filter(function (slot) { return slot.done; }).length;
+      var streak = streakCount(state.earnedDays);
+      var parts = [n + " of 3 today"];
+      if (streak > 0) parts.push(streak === 1 ? "1-day streak" : streak + "-day streak");
+      if (n === 3) parts.push("You can stop");
+      todayMeta.textContent = parts.join(" · ");
+    }
+
+    function paintParking() {
+      parkList.replaceChildren();
+      parkCount.hidden = state.parking.length === 0;
+      parkCount.textContent = String(state.parking.length);
+      if (!state.parking.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Nothing parked.";
+        parkList.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < state.parking.length; i++) {
+        var item = state.parking[i];
+        var lane = laneById(item.category) || LANES[2];
+        var li = document.createElement("li");
+        li.className = "card park-item";
+        li.dataset.id = item.id;
+        var cat = document.createElement("p");
+        cat.className = "park-cat";
+        cat.style.color = lane.ink;
+        cat.textContent = lane.short;
+        var text = document.createElement("p");
+        text.className = "park-text";
+        text.textContent = item.text;
+        var actions = document.createElement("div");
+        actions.className = "park-actions";
+        var promote = document.createElement("button");
+        promote.type = "button";
+        promote.className = "btn";
+        promote.dataset.action = "promote";
+        promote.textContent = "To today";
+        promote.setAttribute("aria-label", "Promote to " + lane.name);
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn";
+        del.dataset.action = "delete";
+        del.textContent = "Delete";
+        del.setAttribute("aria-label", "Delete parked idea");
+        actions.appendChild(promote);
+        actions.appendChild(del);
+        li.appendChild(cat);
+        li.appendChild(text);
+        li.appendChild(actions);
+        parkList.appendChild(li);
+      }
+    }
+
+    function paintBoard() {
+      document.getElementById("num-leads").textContent = String(state.board.leads);
+      document.getElementById("num-quotes").textContent = String(state.board.quotes);
+      document.getElementById("num-jobs").textContent = String(state.board.jobs);
+      moneyTotal.textContent = formatMoney(state.board.booked);
+      weekSince.textContent = "Since " + formatDay(state.board.weekStart);
+      var stale = state.board.weekStart < thisMonday();
+      weekStale.hidden = !stale;
+      var minus = document.querySelectorAll("[data-dir='-1']");
+      for (var i = 0; i < minus.length; i++) {
+        var key = minus[i].dataset.bump;
+        minus[i].disabled = state.board[key] <= 0;
+      }
+    }
+
+    function paintChime() {
+      var on = !state.muted;
+      chimeBtn.setAttribute("aria-pressed", String(on));
+      chimeBtn.textContent = on ? "Chime" : "Quiet";
+      chimeBtn.setAttribute("aria-label", on ? "Chime on. Tap to mute." : "Chime off. Tap to unmute.");
+    }
+
+    function paintAll() {
+      setField(crumb, state.breadcrumb);
+      paintChime();
+      paintTimerFace();
+      paintSlots();
+      paintTodayMeta();
+      paintParking();
+      paintBoard();
+    }
+
+    function setLive(text) {
+      live.textContent = "";
+      setTimeout(function () { live.textContent = text; }, 30);
+    }
+
+    function showToast(message, actionLabel, action) {
+      clearTimeout(toastTimer);
+      toast.hidden = false;
+      toastText.textContent = message;
+      if (actionLabel && action) {
+        toastBtn.hidden = false;
+        toastBtn.textContent = actionLabel;
+        toastBtn.onclick = function () {
+          hideToast();
+          action();
+        };
+      } else {
+        toastBtn.hidden = true;
+        toastBtn.onclick = null;
+      }
+      toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 2400);
+    }
+
+    function hideToast() {
+      toast.hidden = true;
+      toastBtn.onclick = null;
+    }
+
+    function shake(el) {
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+      setTimeout(function () { el.classList.remove("shake"); }, 220);
+    }
+
+    function reconcileTimer(chimeOnExpire) {
+      var t = state.timer;
+      if (!(t.running && t.endsAt)) {
+        if (t.running && !t.endsAt) t.running = false;
+        return "idle";
+      }
+      var ms = t.endsAt - Date.now();
+      if (ms <= 0) {
+        var ago = Date.now() - t.endsAt;
+        t.running = false;
+        t.endsAt = null;
+        t.remainingSec = 0;
+        var play = !!chimeOnExpire && ago < 120000 && !t.chimed && !state.muted;
+        t.chimed = true;
+        save();
+        return play ? "chime" : "finished";
+      }
+      t.remainingSec = ms / 1000;
+      return "run";
+    }
+
+    function stopTicker() {
+      clearInterval(ticker);
+      ticker = 0;
+    }
+
+    function ensureTicker() {
+      if (ticker) return;
+      ticker = setInterval(tick, 200);
+    }
+
+    function tick() {
+      if (rollDay()) {
+        save();
+        paintSlots();
+        paintTodayMeta();
+        showToast("New day. Today's checks are clear.");
+      }
+      var status = reconcileTimer(true);
+      if (status === "run") {
+        paintTimerFace();
+        return;
+      }
+      stopTicker();
+      paintTimerFace();
+      if (status === "chime" || status === "finished") setLive("Time's up.");
+      if (status === "chime") chime();
+    }
+
+    function boot(raw, chimeOnExpire) {
+      stopTicker();
+      state = normalize(raw);
+      rollDay();
+      var status = reconcileTimer(chimeOnExpire);
+      save();
+      paintAll();
+      if (status === "run") ensureTicker();
+      if (status === "chime") chime();
+    }
+
+    function getAudio() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      return audioCtx;
+    }
+
+    function playNotes(ctx, notes, gain) {
+      var now = ctx.currentTime;
+      notes.forEach(function (freq, i) {
+        var osc = ctx.createOscillator();
+        var amp = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        var t = now + i * 0.22;
+        amp.gain.setValueAtTime(0.0001, t);
+        amp.gain.exponentialRampToValueAtTime(gain, t + 0.04);
+        amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        osc.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      });
+    }
+
+    function withAudio(fn) {
+      var ctx = getAudio();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        ctx.resume().then(function () { fn(ctx); }).catch(function () {});
+        return;
+      }
+      fn(ctx);
+    }
+
+    function chime() {
+      if (state.muted) return;
+      withAudio(function (ctx) { playNotes(ctx, [392, 523.25], 0.05); });
+    }
+
+    function blip() {
+      withAudio(function (ctx) { playNotes(ctx, [523.25], 0.03); });
+    }
+
+    function unlock() {
+      var ctx = getAudio();
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+    }
+
+    function startOrPause() {
+      unlock();
+      var t = state.timer;
+      if (t.running) {
+        t.remainingSec = Math.max(0, (t.endsAt - Date.now()) / 1000);
+        t.running = false;
+        t.endsAt = null;
+        stopTicker();
+        save();
+        paintTimerFace();
+        setLive("Paused.");
+        return;
+      }
+      if (t.remainingSec <= 0.25) {
+        t.remainingSec = t.durationSec;
+        t.chimed = false;
+      }
+      t.running = true;
+      t.endsAt = Date.now() + t.remainingSec * 1000;
+      t.chimed = false;
+      save();
+      ensureTicker();
+      paintTimerFace();
+      setLive("Timer running.");
+    }
+
+    function resetTimer() {
+      var t = state.timer;
+      t.running = false;
+      t.endsAt = null;
+      t.remainingSec = t.durationSec;
+      t.chimed = false;
+      stopTicker();
+      save();
+      paintTimerFace();
+      setLive("Timer reset.");
+    }
+
+    function setPreset(min) {
+      var t = state.timer;
+      t.presetMin = min;
+      t.durationSec = min * 60;
+      t.remainingSec = t.durationSec;
+      t.running = false;
+      t.endsAt = null;
+      t.chimed = false;
+      stopTicker();
+      save();
+      paintTimerFace();
+      setLive(min + " minutes.");
+    }
+
+    function focusTask(id) {
+      state.timer.taskId = id;
+      save();
+      paintTimerFace();
+      paintSlots();
+      timerCard.classList.remove("flash");
+      void timerCard.offsetWidth;
+      timerCard.classList.add("flash");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      timerCard.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      var lane = laneById(id);
+      setLive(((slot && slot.title.trim()) || lane.name) + " loaded in the timer.");
+    }
+
+    function setEnergy(id, energy) {
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      slot.energy = energy;
+      save();
+      paintSlots();
+    }
+
+    function toggleDone(id) {
+      var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+      slot.done = !slot.done;
+      if (slot.done) {
+        var today = todayKey();
+        if (state.earnedDays.indexOf(today) === -1) state.earnedDays.push(today);
+        state.earnedDays = pruneDays(state.earnedDays);
+      }
+      save();
+      paintSlots();
+      paintTodayMeta();
+      if (!slot.done) return;
+      var card = document.querySelector('[data-slot="' + id + '"]');
+      card.classList.add("pop");
+      setTimeout(function () { card.classList.remove("pop"); }, 700);
+      var n = state.slots.filter(function (s) { return s.done; }).length;
+      showToast(n === 3 ? "All three. You can stop." : "Done. " + n + " of 3 today.");
+      if (navigator.vibrate) {
+        try { navigator.vibrate(12); } catch (e) {}
+      }
+    }
+
+    function resetToday() {
+      state.slots.forEach(function (slot) { slot.done = false; });
+      save();
+      paintSlots();
+      paintTodayMeta();
+      showToast("Checks cleared. Streak kept.");
+    }
+
+    function parkIdea() {
+      var text = parkText.value.trim();
+      if (!text) {
+        shake(parkText);
+        showToast("Add the idea first.");
+        parkText.focus();
+        return;
+      }
+      state.parking.unshift({
+        id: uid(),
+        text: text.slice(0, 280),
+        category: parkCat.value,
+        createdAt: Date.now()
+      });
+      parkText.value = "";
+      save();
+      paintParking();
+      showToast("Parked.");
+    }
+
+    function promote(item) {
+      var slot = state.slots.filter(function (s) { return s.id === item.category; })[0];
+      var lane = laneById(item.category);
+      var displaced = "";
+      if (slot.title && slot.title.trim() && slot.title.trim() !== item.text.trim()) {
+        displaced = slot.title.trim();
+        if (slot.firstStep && slot.firstStep.trim()) displaced += " — First step: " + slot.firstStep.trim();
+      }
+      slot.title = item.text;
+      slot.firstStep = "";
+      slot.done = false;
+      state.parking = state.parking.filter(function (p) { return p.id !== item.id; });
+      if (displaced) {
+        state.parking.unshift({
+          id: uid(),
+          text: displaced.slice(0, 280),
+          category: slot.id,
+          createdAt: Date.now()
+        });
+      }
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintParking();
+      paintTimerFace();
+      showToast(displaced ? "In " + lane.short + ". Old task parked." : "In " + lane.short + ".");
+    }
+
+    function removePark(item) {
+      var index = -1;
+      for (var i = 0; i < state.parking.length; i++) if (state.parking[i].id === item.id) index = i;
+      if (index < 0) return;
+      var copy = state.parking[index];
+      state.parking.splice(index, 1);
+      save();
+      paintParking();
+      showToast("Removed from parking.", "Undo", function () {
+        state.parking.splice(Math.min(index, state.parking.length), 0, copy);
+        save();
+        paintParking();
+      });
+    }
+
+    function bump(key, dir) {
+      var next = state.board[key] + dir;
+      if (next < 0) return;
+      state.board[key] = next;
+      save();
+      paintBoard();
+    }
+
+    function addMoney() {
+      var raw = moneyInput.value.trim().replace(/[$,\s]/g, "");
+      var n = Number(raw);
+      if (!raw || !isFinite(n) || n === 0) {
+        shake(moneyInput);
+        showToast("Enter an amount.");
+        return;
+      }
+      state.board.booked = moneyNum(state.board.booked + n);
+      moneyInput.value = "";
+      save();
+      paintBoard();
+    }
+
+    function newWeek() {
+      state.board.leads = 0;
+      state.board.quotes = 0;
+      state.board.jobs = 0;
+      state.board.booked = 0;
+      state.board.weekStart = todayKey();
+      save();
+      paintBoard();
+      showToast("New week started.");
+    }
+
+    function looksLikeBackup(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.slots)) return false;
+      var ids = data.slots.map(function (slot) { return slot && slot.id; });
+      return ["newleaf", "bandtro", "life"].every(function (id) { return ids.indexOf(id) !== -1; });
+    }
+
+    function wireArm(btn, onConfirm) {
+      var timer = 0;
+      btn.addEventListener("click", function () {
+        if (btn.dataset.armed === "1") {
+          clearTimeout(timer);
+          btn.dataset.armed = "";
+          btn.textContent = btn.dataset.label;
+          onConfirm();
+          return;
+        }
+        btn.dataset.armed = "1";
+        btn.textContent = "Confirm?";
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.dataset.armed = "";
+          btn.textContent = btn.dataset.label;
+        }, 2800);
+      });
+    }
+
+    function loadRaw() {
+      try {
+        var text = localStorage.getItem(KEY);
+        if (!text) return null;
+        return JSON.parse(text);
+      } catch (e) {
+        try {
+          var bad = localStorage.getItem(KEY);
+          if (bad) localStorage.setItem(KEY + ".unreadable", bad);
+        } catch (err) {}
+        return { corrupt: true };
+      }
+    }
+
+    document.addEventListener("pointerdown", unlock, { passive: true });
+
+    crumb.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        crumb.blur();
+      }
+    });
+    crumb.addEventListener("input", function () {
+      if (/[\r\n]/.test(crumb.value)) crumb.value = crumb.value.replace(/[\r\n]+/g, " ");
+      state.breadcrumb = crumb.value;
+      save();
+    });
+    crumb.addEventListener("blur", function () {
+      state.breadcrumb = crumb.value.trim();
+      crumb.value = state.breadcrumb;
+      save();
+    });
+
+    chimeBtn.addEventListener("click", function () {
+      state.muted = !state.muted;
+      save();
+      paintChime();
+      if (!state.muted) blip();
+      setLive(state.muted ? "Chime off." : "Chime on.");
+    });
+
+    document.querySelectorAll(".preset").forEach(function (btn) {
+      btn.addEventListener("click", function () { setPreset(Number(btn.dataset.min)); });
+    });
+    startBtn.addEventListener("click", startOrPause);
+    document.getElementById("resetBtn").addEventListener("click", resetTimer);
+
+    document.querySelector("[aria-labelledby='todayTitle']").addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var card = btn.closest("[data-slot]");
+      if (!card) return;
+      var id = card.dataset.slot;
+      if (btn.dataset.energy) setEnergy(id, btn.dataset.energy);
+      if (btn.dataset.action === "focus") focusTask(id);
+      if (btn.dataset.action === "done") toggleDone(id);
+    });
+    document.querySelectorAll(".slot input").forEach(function (input) {
+      input.addEventListener("input", function () {
+        var id = input.closest("[data-slot]").dataset.slot;
+        var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+        slot[input.dataset.field] = input.value;
+        save();
+        if (state.timer.taskId === id) paintTimerFace();
+      });
+      input.addEventListener("blur", function () {
+        var id = input.closest("[data-slot]").dataset.slot;
+        var slot = state.slots.filter(function (s) { return s.id === id; })[0];
+        slot[input.dataset.field] = input.value.trim();
+        input.value = slot[input.dataset.field];
+        save();
+        if (state.timer.taskId === id) paintTimerFace();
+      });
+    });
+    wireArm(document.getElementById("resetToday"), resetToday);
+
+    document.getElementById("parkBtn").addEventListener("click", parkIdea);
+    parkText.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        parkIdea();
+      }
+    });
+    parkList.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var row = btn.closest("[data-id]");
+      if (!row) return;
+      var item = null;
+      for (var i = 0; i < state.parking.length; i++) if (state.parking[i].id === row.dataset.id) item = state.parking[i];
+      if (!item) return;
+      if (btn.dataset.action === "promote") promote(item);
+      if (btn.dataset.action === "delete") removePark(item);
+    });
+
+    document.querySelector(".board").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-bump]");
+      if (!btn) return;
+      bump(btn.dataset.bump, Number(btn.dataset.dir));
+    });
+    document.getElementById("addMoney").addEventListener("click", addMoney);
+    moneyInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addMoney();
+      }
+    });
+    wireArm(document.getElementById("newWeek"), newWeek);
+
+    document.getElementById("copyBackup").addEventListener("click", function () {
+      var text = serialize();
+      backupText.value = text;
+      backupText.focus();
+      backupText.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast("Backup copied.");
+        }).catch(function () {
+          showToast("Backup selected. Hold to copy.");
+        });
+      } else {
+        showToast("Backup selected. Hold to copy.");
+      }
+    });
+    document.getElementById("downloadBackup").addEventListener("click", function () {
+      var text = serialize();
+      var blob = new Blob([text], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "focus-hub-" + todayKey() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      showToast("Backup downloading.");
+    });
+    document.getElementById("backupFile").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      file.text().then(function (text) {
+        backupText.value = text;
+        showToast("File ready. Tap Import, then confirm.");
+      }).catch(function () {
+        showToast("Couldn't read that file.");
+      });
+    });
+    wireArm(document.getElementById("importBackup"), function () {
+      var text = backupText.value.trim();
+      if (!text) {
+        showToast("Paste a backup first.");
+        return;
+      }
+      var data;
+      try { data = JSON.parse(text); }
+      catch (e) {
+        showToast("That text isn't valid JSON.");
+        return;
+      }
+      if (!looksLikeBackup(data)) {
+        showToast("That isn't a Focus Hub backup.");
+        return;
+      }
+      boot(data, false);
+      showToast("Backup restored.");
+    });
+
+    window.addEventListener("pagehide", function () {
+      if (state && state.timer.running && state.timer.endsAt) {
+        state.timer.remainingSec = Math.max(0, (state.timer.endsAt - Date.now()) / 1000);
+      }
+      if (state) save();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!state || document.visibilityState !== "visible") return;
+      var rolled = rollDay();
+      var status = reconcileTimer(true);
+      if (rolled) {
+        save();
+        showToast("New day. Today's checks are clear.");
+      }
+      paintSlots();
+      paintTodayMeta();
+      paintTimerFace();
+      if (status === "run") ensureTicker();
+      else stopTicker();
+      if (status === "chime") {
+        setLive("Time's up.");
+        chime();
+      }
+    });
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY || !e.newValue) return;
+      try { boot(JSON.parse(e.newValue), false); } catch (err) {}
+    });
+    setInterval(function () {
+      if (!state) return;
+      if (rollDay()) {
+        save();
+        paintSlots();
+        paintTodayMeta();
+        showToast("New day. Today's checks are clear.");
+      }
+    }, 30000);
+
+    var raw = loadRaw();
+    if (raw && raw.corrupt) {
+      boot(null, false);
+      backup.open = true;
+      backupMsg.textContent = "Saved data couldn't be read. Import a backup if you have one.";
+    } else {
+      boot(raw, true);
+    }
+  </script>
+</body>
+</html>
