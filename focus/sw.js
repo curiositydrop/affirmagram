@@ -4,7 +4,7 @@
    A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v7";
+var CACHE = "focus-hub-v8";
 var ASSETS = [
   "./",
   "./index.html",
