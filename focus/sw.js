@@ -4,12 +4,12 @@
    A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v8";
+var CACHE = "focus-hub-v9";
 var ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./manifest.json?v=7",
+  "./manifest.json?v=8",
   "./icon-192.png",
   "./icon-192.png?v=7",
   "./icon-512.png",
@@ -102,7 +102,7 @@ self.addEventListener("push", function (event) {
       data = { body: event.data.text() };
     }
   }
-  var title = data.title == null || data.title === "" ? "ADHD Sidekick" : String(data.title);
+  var title = data.title == null || data.title === "" ? "ADHD Buffer" : String(data.title);
   var body = data.body == null ? "" : String(data.body);
   var options = {
     body: body,

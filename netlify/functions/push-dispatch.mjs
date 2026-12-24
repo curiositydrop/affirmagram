@@ -49,7 +49,7 @@ export default async () => {
   for (const item of plan.send) {
     try {
       const payload = Object.assign({}, item.payload);
-      if (!payload.title) payload.title = "ADHD Sidekick";
+      if (!payload.title) payload.title = "ADHD Buffer";
       await webpush.sendNotification(item.subscription, JSON.stringify(payload));
       const current = await reminders.get(item.storageKey, { type: "json" });
       if (current) {
