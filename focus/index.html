@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ADHD Buffer">
-  <link rel="manifest" href="./manifest.json?v=8">
+  <link rel="manifest" href="./manifest.json?v=9">
   <link rel="icon" type="image/png" href="./icon-192.png?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
   <meta property="og:title" content="ADHD Buffer">
@@ -159,7 +159,7 @@
     }
     .swatches button[aria-pressed="true"] { border-color: #f3f0ea; }
     .chips.wrap { flex-wrap: wrap; }
-    .chips.wrap button { flex: 1 1 30%; }
+    .chips.wrap button { flex: 1 1 calc(50% - 8px); min-width: 0; }
 
     .top {
       display: flex;
@@ -335,7 +335,39 @@
     }
     .slot h2 { color: var(--ink, var(--text)); }
     .slot.is-loaded { border-color: var(--lane); }
-    .slot.is-done input[data-field="title"] { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+    .slot.is-done input[data-field="title"],
+    .slot.is-done .slot-title { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+    .slot-title {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .slot-cat { margin: 6px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .slot-step { margin: 8px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+    .slot-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .slot-tools .btn { min-height: 44px; font-weight: 700; }
+    #focusAddCard { margin-top: 14px; }
+    #focusAddTitle { margin-top: 4px; }
+    .ess-edit {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    .stuck-step-row { margin-top: 8px; }
+    .stuck-step-row .step-add { flex-wrap: wrap; }
+    .stuck-step-row .step-add input { flex: 1 1 100%; }
+    #focusAddLanes button,
+    .slot [data-slot-lanes] button { flex: 1 1 100%; }
 
     .field { display: block; margin-top: 12px; }
     .field span {
@@ -775,6 +807,7 @@
     .swipe-front {
       position: relative;
       z-index: 1;
+      width: 100%;
       transition: transform 160ms ease;
       background: var(--card);
     }
@@ -840,6 +873,11 @@
       color: #f4fff9;
     }
     .ess-row .check-tap { padding: 0; background: transparent; border: 0; }
+    .swipe-row .ess-row,
+    .swipe-row .step-add.swipe-front {
+      border-radius: 20px;
+      background: var(--card);
+    }
     .dump-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
     .dump-actions .btn { min-height: 44px; font-size: 14px; font-weight: 700; padding: 0 6px; }
     .starter-step {
@@ -1037,7 +1075,16 @@
         <p class="meta" id="todayMeta">0 of 3 done</p>
         <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
       </div>
+      <p class="hint-line">Up to 3 tasks. Tap a title or Edit to change it. Swipe left or tap Delete to remove it.</p>
       <div id="slotList"></div>
+      <p class="empty" id="focusEmpty" hidden>No tasks for today yet.</p>
+      <div class="card" id="focusAddCard">
+        <p class="field-label">Add a task</p>
+        <input id="focusAddTitle" maxlength="120" placeholder="What needs doing today?" autocomplete="off" aria-label="New Today's Focus task">
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="focusAddLanes" role="group" aria-label="Category for new task"></div>
+        <button type="button" class="btn primary wide" id="addFocusTask">Add task</button>
+      </div>
     </section>
 
     <section class="view" data-view="notes" hidden>
@@ -1300,6 +1347,15 @@
           <input id="stuckCustom" maxlength="80" placeholder="The smallest visible start" autocomplete="off">
         </label>
         <button type="button" class="btn wide" id="useStuckCustom">Use this step</button>
+      </div>
+      <h2 class="block-title">Starter steps</h2>
+      <p class="hint-line">Edit or delete any starter. Add your own tiny starts.</p>
+      <div id="stuckStepList"></div>
+      <div class="card" style="margin-top:12px">
+        <div class="step-add">
+          <input id="newStuckStep" maxlength="80" placeholder="Add a starter step" aria-label="New starter step" autocomplete="off">
+          <button type="button" class="btn" id="addStuckStep">Add</button>
+        </div>
       </div>
     </section>
   </div>
@@ -1573,6 +1629,7 @@
         },
         shutdown: { step: 0, drafts: ["", "", ""], noteId: null, laneId: null, done: false },
         stuckStep: "",
+        stuckSteps: STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; }),
         dumps: [],
         essentials: DEFAULT_ESSENTIALS.map(function (text, index) {
           return { id: "ess" + index, text: text, done: false };
@@ -1665,6 +1722,7 @@
       base.essentialsDay = /^\d{4}-\d{2}-\d{2}$/.test(raw.essentialsDay) ? raw.essentialsDay : base.essentialsDay;
       base.leave = normalizeLeave(raw.leave);
       base.stuckStep = clip(raw.stuckStep, 80).trim();
+      base.stuckSteps = normalizeStuckSteps(raw.stuckSteps);
 
       var t = raw.timer || {};
       var mode = t.mode === "break" || t.mode === "shutdown" || t.mode === "starter" ? t.mode : "focus";
@@ -1852,6 +1910,20 @@
         });
       }
       return dumps;
+    }
+
+    function normalizeStuckSteps(raw) {
+      if (!Array.isArray(raw) || !raw.length) {
+        return STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+      }
+      var items = [];
+      for (var i = 0; i < raw.length && items.length < 16; i++) {
+        var item = raw[i];
+        var text = typeof item === "string" ? clip(item, 80).trim() : clip(item && item.text, 80).trim();
+        if (!text) continue;
+        items.push({ id: clip(item && item.id, 40).trim() || uid(), text: text });
+      }
+      return items.length ? items : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
     }
 
     function normalizeEssentials(raw) {
@@ -2248,13 +2320,35 @@
       if (input.value !== value) input.value = value;
     }
 
+    var FOCUS_CAP = 3;
+    var editingSlotId = null;
+
+    function filledSlots() {
+      return state.slots.filter(function (slot) { return !!(slot.title && slot.title.trim()); });
+    }
+
+    function emptySlotFor(laneId) {
+      for (var i = 0; i < state.slots.length; i++) {
+        if (state.slots[i].id === laneId && !(state.slots[i].title && state.slots[i].title.trim())) return state.slots[i];
+      }
+      return null;
+    }
+
     function paintSlots() {
-      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|");
+      var filled = filledSlots();
+      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|") +
+        "||" + filled.map(function (slot) { return slot.id; }).join("|") +
+        "||" + (editingSlotId || "");
       if (sig !== slotSig) {
         slotSig = sig;
         slotList.replaceChildren();
-        for (var i = 0; i < state.lanes.length; i++) slotList.appendChild(slotShell(state.lanes[i]));
+        for (var i = 0; i < filled.length; i++) slotList.appendChild(slotShell(filled[i]));
       }
+      var empty = document.getElementById("focusEmpty");
+      if (empty) empty.hidden = filled.length > 0;
+      var addCard = document.getElementById("focusAddCard");
+      if (addCard) addCard.hidden = filled.length >= FOCUS_CAP;
+      paintFocusAddLanes();
       var cards = document.querySelectorAll(".slot");
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
@@ -2263,6 +2357,16 @@
         if (!slot) continue;
         var inputs = card.querySelectorAll("input[data-field]");
         for (var n = 0; n < inputs.length; n++) setField(inputs[n], slot[inputs[n].dataset.field] || "");
+        var titleBtn = card.querySelector(".slot-title");
+        if (titleBtn) titleBtn.textContent = slot.title;
+        var cat = card.querySelector(".slot-cat");
+        var lane = laneById(slot.id);
+        if (cat && lane) cat.textContent = lane.name;
+        var stepLine = card.querySelector(".slot-step");
+        if (stepLine) {
+          stepLine.hidden = !slot.firstStep;
+          stepLine.textContent = slot.firstStep ? "First step: " + slot.firstStep : "";
+        }
         var energies = card.querySelectorAll("[data-energy]");
         for (var e = 0; e < energies.length; e++) {
           energies[e].setAttribute("aria-pressed", String(energies[e].dataset.energy === slot.energy));
@@ -2270,55 +2374,108 @@
         var focusBtn = card.querySelector("[data-action='focus']");
         var doneBtn = card.querySelector("[data-action='done']");
         var loaded = !state.timer.queueTaskId && state.timer.taskId === slot.id;
-        focusBtn.textContent = loaded ? "In timer" : "Focus";
-        focusBtn.setAttribute("aria-pressed", String(loaded));
-        doneBtn.setAttribute("aria-pressed", String(slot.done));
-        doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        if (focusBtn) {
+          focusBtn.textContent = loaded ? "In timer" : "Focus";
+          focusBtn.setAttribute("aria-pressed", String(loaded));
+        }
+        if (doneBtn) {
+          doneBtn.setAttribute("aria-pressed", String(slot.done));
+          doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        }
         card.classList.toggle("is-done", slot.done);
         card.classList.toggle("is-loaded", loaded);
         var box = card.querySelector(".breakdown");
         if (box) fillBreakdown(box, slot);
+        var laneGroup = card.querySelector("[data-slot-lanes]");
+        if (laneGroup) fillLaneGroup(laneGroup, slot.id);
       }
     }
 
-    function slotShell(lane) {
+    function paintFocusAddLanes() {
+      var group = document.getElementById("focusAddLanes");
+      if (!group) return;
+      var selected = pressedValue(group, "data-lane", "");
+      var open = state.lanes.filter(function (lane) { return !!emptySlotFor(lane.id); });
+      if (!open.length) open = state.lanes.slice();
+      if (!open.some(function (lane) { return lane.id === selected; })) selected = open[0] ? open[0].id : "";
+      fillLaneGroup(group, selected);
+    }
+
+    function slotShell(slot) {
+      var lane = laneById(slot.id) || lanesNow()[0];
+      var wrap = document.createElement("div");
+      wrap.className = "swipe-row";
+      wrap.dataset.swipeKind = "slot";
+      wrap.dataset.swipeId = slot.id;
+      var delSwipe = document.createElement("button");
+      delSwipe.type = "button";
+      delSwipe.className = "swipe-del";
+      delSwipe.dataset.action = "swipe-delete";
+      delSwipe.textContent = "Delete";
       var article = document.createElement("article");
-      article.className = "card slot";
-      article.dataset.slot = lane.id;
+      article.className = "card slot swipe-front";
+      article.dataset.slot = slot.id;
       article.style.setProperty("--lane", lane.color);
       article.style.setProperty("--ink", inkFor(lane.color));
-      var title = document.createElement("h2");
-      title.textContent = lane.name;
-      var taskLabel = document.createElement("label");
-      taskLabel.className = "field";
-      var taskSpan = document.createElement("span");
-      taskSpan.textContent = "Task title";
-      var taskInput = document.createElement("input");
-      taskInput.type = "text";
-      taskInput.dataset.field = "title";
-      taskInput.maxLength = 120;
-      taskInput.placeholder = "Today's task";
-      taskInput.autocomplete = "off";
-      taskInput.setAttribute("enterkeyhint", "done");
-      taskLabel.appendChild(taskSpan);
-      taskLabel.appendChild(taskInput);
-      var stepLabel = document.createElement("label");
-      stepLabel.className = "field";
-      var stepSpan = document.createElement("span");
-      stepSpan.textContent = "2-Min First Step";
-      var stepInput = document.createElement("input");
-      stepInput.type = "text";
-      stepInput.dataset.field = "firstStep";
-      stepInput.maxLength = 140;
-      stepInput.placeholder = "The tiniest visible start";
-      stepInput.autocomplete = "off";
-      stepInput.setAttribute("enterkeyhint", "done");
-      stepLabel.appendChild(stepSpan);
-      stepLabel.appendChild(stepInput);
+      var editing = editingSlotId === slot.id;
+      if (editing) {
+        var taskLabel = document.createElement("label");
+        taskLabel.className = "field";
+        var taskSpan = document.createElement("span");
+        taskSpan.textContent = "Task title";
+        var taskInput = document.createElement("input");
+        taskInput.type = "text";
+        taskInput.dataset.field = "title";
+        taskInput.maxLength = 120;
+        taskInput.placeholder = "Today's task";
+        taskInput.autocomplete = "off";
+        taskInput.setAttribute("enterkeyhint", "done");
+        taskLabel.appendChild(taskSpan);
+        taskLabel.appendChild(taskInput);
+        var catLabel = document.createElement("p");
+        catLabel.className = "field-label";
+        catLabel.textContent = "Category";
+        var lanes = document.createElement("div");
+        lanes.className = "chips wrap";
+        lanes.dataset.slotLanes = slot.id;
+        lanes.setAttribute("role", "group");
+        lanes.setAttribute("aria-label", "Category");
+        var stepLabel = document.createElement("label");
+        stepLabel.className = "field";
+        var stepSpan = document.createElement("span");
+        stepSpan.textContent = "2-Min First Step";
+        var stepInput = document.createElement("input");
+        stepInput.type = "text";
+        stepInput.dataset.field = "firstStep";
+        stepInput.maxLength = 140;
+        stepInput.placeholder = "The tiniest visible start";
+        stepInput.autocomplete = "off";
+        stepInput.setAttribute("enterkeyhint", "done");
+        stepLabel.appendChild(stepSpan);
+        stepLabel.appendChild(stepInput);
+        article.appendChild(taskLabel);
+        article.appendChild(catLabel);
+        article.appendChild(lanes);
+        article.appendChild(stepLabel);
+      } else {
+        var titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "slot-title";
+        titleBtn.dataset.action = "edit";
+        titleBtn.textContent = slot.title;
+        var cat = document.createElement("p");
+        cat.className = "slot-cat";
+        cat.textContent = lane.name;
+        var stepLine = document.createElement("p");
+        stepLine.className = "slot-step";
+        article.appendChild(titleBtn);
+        article.appendChild(cat);
+        article.appendChild(stepLine);
+      }
       var energy = document.createElement("div");
       energy.className = "energy";
       energy.setAttribute("role", "group");
-      energy.setAttribute("aria-label", "Energy for " + lane.name);
+      energy.setAttribute("aria-label", "Energy for " + (slot.title || lane.name));
       [["green", "Green", "Easy"], ["amber", "Amber", "Medium"], ["red", "Red", "Heavy"]].forEach(function (item) {
         var button = document.createElement("button");
         button.type = "button";
@@ -2332,6 +2489,8 @@
         button.appendChild(small);
         energy.appendChild(button);
       });
+      var breakdown = document.createElement("div");
+      breakdown.className = "breakdown";
       var actions = document.createElement("div");
       actions.className = "slot-actions";
       [["focus", "Focus"], ["done", "Done"]].forEach(function (item) {
@@ -2342,22 +2501,36 @@
         button.textContent = item[1];
         actions.appendChild(button);
       });
-      var breakdown = document.createElement("div");
-      breakdown.className = "breakdown";
-      article.appendChild(title);
-      article.appendChild(taskLabel);
-      article.appendChild(stepLabel);
+      var tools = document.createElement("div");
+      tools.className = "slot-tools";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn";
+      editBtn.dataset.action = editing ? "save-edit" : "edit";
+      editBtn.textContent = editing ? "Save" : "Edit";
+      var deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn";
+      deleteBtn.dataset.action = "delete";
+      deleteBtn.textContent = "Delete";
+      tools.appendChild(editBtn);
+      tools.appendChild(deleteBtn);
       article.appendChild(breakdown);
       article.appendChild(energy);
       article.appendChild(actions);
-      return article;
+      article.appendChild(tools);
+      wrap.appendChild(delSwipe);
+      wrap.appendChild(article);
+      bindSwipe(wrap);
+      return wrap;
     }
 
     function paintTodayMeta() {
-      var n = state.slots.filter(function (slot) { return slot.done; }).length;
-      var total = state.slots.length;
+      var filled = filledSlots();
+      var n = filled.filter(function (slot) { return slot.done; }).length;
+      var total = filled.length;
       var streak = streakCount(state.earnedDays);
-      var parts = [n + " of " + total + " done"];
+      var parts = [n + " of " + (total || FOCUS_CAP) + " done"];
       if (streak > 0) parts.push(streak === 1 ? "1-day streak" : streak + "-day streak");
       if (total > 0 && n === total) parts.push("You can stop");
       todayMeta.textContent = parts.join(" · ");
@@ -2531,8 +2704,9 @@
 
     function paintChrome() {
       if (!state) return;
-      var done = state.slots.filter(function (slot) { return slot.done; }).length;
-      document.getElementById("tileFocus").textContent = done + "/" + state.slots.length + " done";
+      var filledNow = filledSlots();
+      var done = filledNow.filter(function (slot) { return slot.done; }).length;
+      document.getElementById("tileFocus").textContent = filledNow.length ? done + "/" + filledNow.length + " done" : "Add a task";
       document.getElementById("tileTimer").textContent = state.timer.running ? formatClock(state.timer.remainingSec) : document.getElementById("timerCaption").textContent;
       document.getElementById("tileNotes").textContent = openTasks().length + " queued";
       var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
@@ -2683,6 +2857,9 @@
         return;
       }
       if (kind === "note") deleteNote(id);
+      if (kind === "slot") clearSlotTask(id);
+      if (kind === "ess") deleteEssential(id);
+      if (kind === "stuck") deleteStuckStep(id);
     }
 
     function doneCard(task) {
@@ -3235,8 +3412,9 @@
       var card = document.querySelector('[data-slot="' + id + '"]');
       card.classList.add("pop");
       setTimeout(function () { card.classList.remove("pop"); }, 700);
-      var n = state.slots.filter(function (s) { return s.done; }).length;
-      showToast(n === 3 ? "All three. You can stop." : "Done. " + n + " of 3 today.");
+      var filled = filledSlots();
+      var n = filled.filter(function (s) { return s.done; }).length;
+      showToast(filled.length && n === filled.length ? "All done. You can stop." : "Done. " + n + " of " + filled.length + " today.");
       if (navigator.vibrate) {
         try { navigator.vibrate(12); } catch (e) {}
       }
@@ -3248,6 +3426,148 @@
       paintSlots();
       paintTodayMeta();
       showToast("Checks cleared. Streak kept.");
+    }
+
+    function startEditSlot(id) {
+      editingSlotId = id;
+      var slot = slotById(id);
+      if (slot) slot.stepsOpen = true;
+      slotSig = "";
+      save();
+      paintSlots();
+      var field = slotList.querySelector('[data-slot="' + id + '"] input[data-field="title"]');
+      if (field) field.focus();
+    }
+
+    function saveEditSlot(id) {
+      var card = slotList.querySelector('[data-slot="' + id + '"]');
+      var slot = slotById(id);
+      if (!slot) return;
+      if (card) {
+        var title = card.querySelector('input[data-field="title"]');
+        var step = card.querySelector('input[data-field="firstStep"]');
+        if (title) slot.title = title.value.trim().slice(0, 120);
+        if (step) slot.firstStep = step.value.trim().slice(0, 140);
+      }
+      if (!slot.title) {
+        showToast("Keep a title, or Delete the task.");
+        return;
+      }
+      if (!slot.steps.length) slot.stepsOpen = false;
+      editingSlotId = null;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintChrome();
+      showToast("Task saved.");
+    }
+
+    function moveSlotTask(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return;
+      var from = slotById(fromId);
+      var to = slotById(toId);
+      if (!from || !to) return;
+      var swap = {
+        title: to.title,
+        firstStep: to.firstStep,
+        energy: to.energy,
+        done: to.done,
+        steps: copySteps(to.steps),
+        stepsOpen: to.stepsOpen
+      };
+      to.title = from.title;
+      to.firstStep = from.firstStep;
+      to.energy = from.energy;
+      to.done = from.done;
+      to.steps = copySteps(from.steps);
+      to.stepsOpen = from.stepsOpen;
+      from.title = swap.title;
+      from.firstStep = swap.firstStep;
+      from.energy = swap.energy;
+      from.done = swap.done;
+      from.steps = swap.steps;
+      from.stepsOpen = swap.stepsOpen;
+      if (state.timer.taskId === fromId) state.timer.taskId = toId;
+      else if (state.timer.taskId === toId) state.timer.taskId = fromId;
+      editingSlotId = toId;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTimerFace();
+    }
+
+    function clearSlotTask(id) {
+      var slot = slotById(id);
+      if (!slot) return;
+      var copy = {
+        title: slot.title,
+        firstStep: slot.firstStep,
+        energy: slot.energy,
+        done: slot.done,
+        steps: copySteps(slot.steps),
+        stepsOpen: slot.stepsOpen
+      };
+      slot.title = "";
+      slot.firstStep = "";
+      slot.energy = "green";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      if (editingSlotId === id) editingSlotId = null;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintTimerFace();
+      paintChrome();
+      showToast("Task deleted.", "Undo", function () {
+        slot.title = copy.title;
+        slot.firstStep = copy.firstStep;
+        slot.energy = copy.energy;
+        slot.done = copy.done;
+        slot.steps = copy.steps;
+        slot.stepsOpen = copy.stepsOpen;
+        slotSig = "";
+        save();
+        paintSlots();
+        paintTodayMeta();
+        paintChrome();
+      });
+    }
+
+    function addFocusTask() {
+      var field = document.getElementById("focusAddTitle");
+      var title = clip(field.value, 120).trim();
+      if (!title) {
+        shake(field);
+        showToast("Name the task first.");
+        field.focus();
+        return;
+      }
+      if (filledSlots().length >= FOCUS_CAP) {
+        showToast("Three tasks is the cap.");
+        return;
+      }
+      var laneId = pressedValue(document.getElementById("focusAddLanes"), "data-lane", state.lanes[0].id);
+      var slot = emptySlotFor(laneId);
+      if (!slot) {
+        showToast("That category already has today's task. Edit it, or pick another category.");
+        return;
+      }
+      slot.title = title;
+      slot.firstStep = "";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      field.value = "";
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintChrome();
+      showToast("Added to Today's Focus.");
     }
 
     function pressedValue(group, attr, fallback) {
@@ -4980,26 +5300,87 @@
         tap.appendChild(mark);
         tap.appendChild(name);
         row.appendChild(tap);
-        if (state.essentialsEdit) {
-          var drop = document.createElement("button");
-          drop.type = "button";
-          drop.className = "row-delete";
-          drop.dataset.action = "delete-ess";
-          drop.textContent = "Remove";
-          row.appendChild(drop);
-        }
-        host.appendChild(row);
-        if (state.essentialsEdit) {
-          var edit = document.createElement("input");
-          edit.type = "text";
-          edit.maxLength = 40;
-          edit.value = item.text;
-          edit.dataset.action = "rename-ess";
-          edit.dataset.essId = item.id;
-          edit.setAttribute("aria-label", "Rename " + item.text);
-          host.appendChild(edit);
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "row-delete";
+        edit.dataset.action = "edit-ess";
+        edit.textContent = "Edit";
+        var drop = document.createElement("button");
+        drop.type = "button";
+        drop.className = "row-delete";
+        drop.dataset.action = "delete-ess";
+        drop.textContent = "Delete";
+        row.appendChild(edit);
+        row.appendChild(drop);
+        var swipe = document.createElement("div");
+        swipe.className = "swipe-row";
+        swipe.dataset.swipeKind = "ess";
+        swipe.dataset.swipeId = item.id;
+        var swipeDel = document.createElement("button");
+        swipeDel.type = "button";
+        swipeDel.className = "swipe-del";
+        swipeDel.dataset.action = "swipe-delete";
+        swipeDel.textContent = "Delete";
+        row.classList.add("swipe-front");
+        swipe.appendChild(swipeDel);
+        swipe.appendChild(row);
+        bindSwipe(swipe);
+        host.appendChild(swipe);
+        if (state.essentialsEdit === item.id || state.essentialsEdit === "*") {
+          var field = document.createElement("input");
+          field.type = "text";
+          field.className = "ess-edit";
+          field.maxLength = 40;
+          field.value = item.text;
+          field.dataset.action = "rename-ess";
+          field.dataset.essId = item.id;
+          field.setAttribute("aria-label", "Rename " + item.text);
+          host.appendChild(field);
         }
       }
+    }
+
+    function deleteEssential(id) {
+      var copy = null;
+      var index = -1;
+      for (var i = 0; i < state.essentials.length; i++) {
+        if (state.essentials[i].id === id) {
+          copy = state.essentials[i];
+          index = i;
+        }
+      }
+      if (!copy) return;
+      state.essentials = state.essentials.filter(function (item) { return item.id !== id; });
+      if (state.essentialsEdit === id) state.essentialsEdit = null;
+      save();
+      paintEssentials();
+      paintChrome();
+      showToast("Essential deleted.", "Undo", function () {
+        state.essentials.splice(Math.min(index, state.essentials.length), 0, copy);
+        save();
+        paintEssentials();
+        paintChrome();
+      });
+    }
+
+    function deleteStuckStep(id) {
+      var copy = null;
+      var index = -1;
+      for (var i = 0; i < state.stuckSteps.length; i++) {
+        if (state.stuckSteps[i].id === id) {
+          copy = state.stuckSteps[i];
+          index = i;
+        }
+      }
+      if (!copy) return;
+      state.stuckSteps = state.stuckSteps.filter(function (item) { return item.id !== id; });
+      save();
+      paintStuck();
+      showToast("Starter step deleted.", "Undo", function () {
+        state.stuckSteps.splice(Math.min(index, state.stuckSteps.length), 0, copy);
+        save();
+        paintStuck();
+      });
     }
 
     function currentStuckStep() {
@@ -5037,7 +5418,8 @@
         }
         return "Start: " + open.text;
       }
-      return STUCK_STEPS[stuckSpin % STUCK_STEPS.length];
+      var steps = state.stuckSteps && state.stuckSteps.length ? state.stuckSteps : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+      return steps[stuckSpin % steps.length].text;
     }
 
     function paintStuck() {
@@ -5054,6 +5436,59 @@
       if (state.timer.mode === "starter" && state.timer.running) start.textContent = "Running";
       else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) start.textContent = "Start another 2 minutes";
       else start.textContent = "Start 2 minutes";
+      paintStuckSteps();
+    }
+
+    function paintStuckSteps() {
+      var host = document.getElementById("stuckStepList");
+      if (!host || !state) return;
+      host.replaceChildren();
+      var items = state.stuckSteps || [];
+      if (!items.length) {
+        var empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No starter steps yet. Add one below.";
+        host.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var wrap = document.createElement("div");
+        wrap.className = "swipe-row stuck-step-row";
+        wrap.dataset.swipeKind = "stuck";
+        wrap.dataset.swipeId = item.id;
+        wrap.dataset.stuckId = item.id;
+        var swipeDel = document.createElement("button");
+        swipeDel.type = "button";
+        swipeDel.className = "swipe-del";
+        swipeDel.dataset.action = "swipe-delete";
+        swipeDel.textContent = "Delete";
+        var row = document.createElement("div");
+        row.className = "step-add swipe-front";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 80;
+        input.value = item.text;
+        input.dataset.action = "edit-stuck";
+        input.setAttribute("aria-label", "Edit starter step");
+        var use = document.createElement("button");
+        use.type = "button";
+        use.className = "btn";
+        use.dataset.action = "use-stuck";
+        use.textContent = "Use";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn";
+        del.dataset.action = "delete-stuck";
+        del.textContent = "Delete";
+        row.appendChild(input);
+        row.appendChild(use);
+        row.appendChild(del);
+        wrap.appendChild(swipeDel);
+        wrap.appendChild(row);
+        bindSwipe(wrap);
+        host.appendChild(wrap);
+      }
     }
 
     function saveDumpItem() {
@@ -5220,9 +5655,7 @@
 
     function nextStuckStep() {
       stuckSpin += 1;
-      state.stuckStep = STUCK_STEPS[stuckSpin % STUCK_STEPS.length];
-      var picked = pickStuckStep();
-      if (stuckSpin % 2 === 0) state.stuckStep = picked;
+      state.stuckStep = pickStuckStep();
       save();
       paintStuck();
     }
@@ -5271,10 +5704,11 @@
       document.getElementById("essList").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-action]");
         if (!btn) return;
-        var row = btn.closest("[data-ess-id]");
+        var row = btn.closest("[data-ess-id], [data-swipe-id]");
         if (!row) return;
+        var essId = row.dataset.essId || row.dataset.swipeId;
         var item = null;
-        for (var i = 0; i < state.essentials.length; i++) if (state.essentials[i].id === row.dataset.essId) item = state.essentials[i];
+        for (var i = 0; i < state.essentials.length; i++) if (state.essentials[i].id === essId) item = state.essentials[i];
         if (!item) return;
         if (btn.dataset.action === "toggle-ess") {
           item.done = !item.done;
@@ -5282,15 +5716,16 @@
           paintEssentials();
           paintChrome();
         }
-        if (btn.dataset.action === "delete-ess") {
-          state.essentials = state.essentials.filter(function (ess) { return ess.id !== item.id; });
-          save();
+        if (btn.dataset.action === "edit-ess") {
+          state.essentialsEdit = item.id;
           paintEssentials();
-          paintChrome();
+          var field = document.querySelector('[data-action="rename-ess"][data-ess-id="' + item.id + '"]');
+          if (field) field.focus();
         }
+        if (btn.dataset.action === "delete-ess" || btn.dataset.action === "swipe-delete") deleteEssential(item.id);
       });
       document.getElementById("editEssentials").addEventListener("click", function () {
-        state.essentialsEdit = !state.essentialsEdit;
+        state.essentialsEdit = state.essentialsEdit === "*" ? null : "*";
         document.getElementById("editEssentials").textContent = state.essentialsEdit ? "Done editing" : "Edit list";
         paintEssentials();
       });
@@ -5330,6 +5765,56 @@
       document.getElementById("startStuck").addEventListener("click", startStuck);
       document.getElementById("nextStuck").addEventListener("click", nextStuckStep);
       document.getElementById("useStuckCustom").addEventListener("click", useStuckCustom);
+      document.getElementById("addStuckStep").addEventListener("click", function () {
+        var field = document.getElementById("newStuckStep");
+        var text = clip(field.value, 80).trim();
+        if (!text) {
+          shake(field);
+          showToast("Name the starter step first.");
+          return;
+        }
+        if (!state.stuckSteps) state.stuckSteps = [];
+        if (state.stuckSteps.length >= 16) {
+          showToast("That's plenty of starter steps.");
+          return;
+        }
+        state.stuckSteps.push({ id: uid(), text: text });
+        field.value = "";
+        save();
+        paintStuck();
+      });
+      document.getElementById("stuckStepList").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-stuck-id], [data-swipe-id]");
+        if (!row) return;
+        var id = row.dataset.stuckId || row.dataset.swipeId;
+        if (btn.dataset.action === "delete-stuck" || btn.dataset.action === "swipe-delete") deleteStuckStep(id);
+        if (btn.dataset.action === "use-stuck") {
+          var item = null;
+          for (var i = 0; i < state.stuckSteps.length; i++) if (state.stuckSteps[i].id === id) item = state.stuckSteps[i];
+          if (!item) return;
+          state.stuckStep = item.text;
+          save();
+          paintStuck();
+        }
+      });
+      document.getElementById("stuckStepList").addEventListener("change", function (e) {
+        var input = e.target.closest("[data-action='edit-stuck']");
+        if (!input) return;
+        var row = input.closest("[data-stuck-id]");
+        if (!row) return;
+        var item = null;
+        for (var i = 0; i < state.stuckSteps.length; i++) if (state.stuckSteps[i].id === row.dataset.stuckId) item = state.stuckSteps[i];
+        if (!item) return;
+        var text = clip(input.value, 80).trim();
+        if (!text) {
+          input.value = item.text;
+          return;
+        }
+        item.text = text;
+        save();
+      });
       tabDone.addEventListener("click", function () {
         state.captureView = "done";
         save();
@@ -5634,8 +6119,19 @@
 
     slotList.addEventListener("click", function (e) {
       if (onStepsClick(e)) return;
+      var laneBtn = e.target.closest("[data-slot-lanes] [data-lane]");
+      if (laneBtn) {
+        var laneCard = laneBtn.closest("[data-slot]");
+        if (laneCard) moveSlotTask(laneCard.dataset.slot, laneBtn.dataset.lane);
+        return;
+      }
       var btn = e.target.closest("button");
       if (!btn) return;
+      if (btn.dataset.action === "swipe-delete") {
+        var swipe = btn.closest("[data-swipe-id]");
+        if (swipe) clearSlotTask(swipe.dataset.swipeId);
+        return;
+      }
       var card = btn.closest("[data-slot]");
       if (!card) return;
       var id = card.dataset.slot;
@@ -5645,6 +6141,21 @@
         showView("timer");
       }
       if (btn.dataset.action === "done") toggleDone(id);
+      if (btn.dataset.action === "edit") startEditSlot(id);
+      if (btn.dataset.action === "save-edit") saveEditSlot(id);
+      if (btn.dataset.action === "delete") clearSlotTask(id);
+    });
+    document.getElementById("addFocusTask").addEventListener("click", addFocusTask);
+    document.getElementById("focusAddTitle").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addFocusTask();
+      }
+    });
+    document.getElementById("focusAddLanes").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-lane]");
+      if (!btn) return;
+      setPressed(document.getElementById("focusAddLanes"), "data-lane", btn.dataset.lane);
     });
     slotList.addEventListener("input", function (e) {
       var input = e.target.closest("input[data-field]");

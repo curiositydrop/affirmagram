@@ -4,12 +4,12 @@
    A tap focuses /focus/. */
 "use strict";
 
-var CACHE = "focus-hub-v9";
+var CACHE = "focus-hub-v10";
 var ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./manifest.json?v=8",
+  "./manifest.json?v=9",
   "./icon-192.png",
   "./icon-192.png?v=7",
   "./icon-512.png",
