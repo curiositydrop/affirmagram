@@ -2908,10 +2908,11 @@
       meta.textContent = lane.name + (task.remindAt ? " · " + formatTime(task.remindAt) : "");
       var actions = document.createElement("div");
       actions.className = "queue-actions";
-      actions.appendChild(queueButton("today", "To today", "Move to " + lane.name));
-      var focusLabel = state.timer.queueTaskId === task.id ? "In timer" : "Focus";
-      var focusBtn = queueButton("focus", focusLabel, "Focus " + task.text);
-      focusBtn.setAttribute("aria-pressed", String(state.timer.queueTaskId === task.id));
+      actions.appendChild(queueButton("today", "Move to Today", "Move to Today"));
+      var inTimer = state.timer.queueTaskId === task.id;
+      var focusLabel = inTimer ? "In timer" : "Start Timer";
+      var focusBtn = queueButton("focus", focusLabel, inTimer ? "In timer: " + task.text : "Start Timer for " + task.text);
+      focusBtn.setAttribute("aria-pressed", String(inTimer));
       actions.appendChild(focusBtn);
       actions.appendChild(queueButton("done", "Mark Done", "Mark done"));
       actions.appendChild(queueButton("delete", "Delete", "Delete task"));
