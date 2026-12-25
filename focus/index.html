@@ -1325,7 +1325,7 @@
       </section>
       <section class="card tone-card" id="messageEditor" aria-labelledby="linesTitle">
         <h2 id="linesTitle">Edit Reminder Messages</h2>
-        <p class="hint">Just type what you want it to say — the task name gets added automatically. (Or type {task} anywhere you want it placed.) Roast Me rotates so it stays fresh.</p>
+        <p class="hint">Just type what you want it to say — the task name gets added automatically. Roast Me rotates so it stays fresh.</p>
         <div id="messageLines"></div>
         <button type="button" class="btn wide" id="resetLines">Reset to defaults</button>
         <button type="button" class="btn primary wide" id="testLines">Test Nudge</button>
@@ -1538,19 +1538,19 @@
     var TONES = ["nice", "direct", "roast"];
     var DEFAULT_LINES = {
       nice: [
-        "Friendly nudge — ready to check off {task}?",
-        "Hey, {task} can have two minutes when you're ready.",
-        "Quick check-in: {task} is still yours whenever you're ready."
+        "Friendly nudge, ready to check this off?",
+        "Hey, got two minutes for this?",
+        "Quick check-in, still yours whenever you're ready."
       ],
       direct: [
-        "Reminder: {task} is still open.",
-        "{task} is not done yet.",
-        "Finish {task} or move it on purpose."
+        "Reminder: still open.",
+        "Not done yet.",
+        "Finish this or move it on purpose."
       ],
       roast: [
-        "Hey dipshit, did you finish {task} yet?",
-        "{task} is still sitting there, genius.",
-        "Still untouched? {task} isn't going to do itself."
+        "Hey dipshit, did you do this yet?",
+        "Still sitting there, genius.",
+        "Untouched. It's not going to do itself."
       ]
     };
     var OLD_DEFAULT_LINES = {
@@ -1568,6 +1568,23 @@
         "Hey dipshit, it's {time} — did you finish {task} yet?",
         "{time}. {task} is still sitting there, genius.",
         "Wow, {time} already and {task} is untouched. Incredible."
+      ]
+    };
+    var PREV_DEFAULT_LINES = {
+      nice: [
+        "Friendly nudge — ready to check off {task}?",
+        "Hey, {task} can have two minutes when you're ready.",
+        "Quick check-in: {task} is still yours whenever you're ready."
+      ],
+      direct: [
+        "Reminder: {task} is still open.",
+        "{task} is not done yet.",
+        "Finish {task} or move it on purpose."
+      ],
+      roast: [
+        "Hey dipshit, did you finish {task} yet?",
+        "{task} is still sitting there, genius.",
+        "Still untouched? {task} isn't going to do itself."
       ]
     };
     var DEFAULT_BREAKS = [
@@ -2224,7 +2241,8 @@
       if (!base || !base.lines) return;
       for (var t = 0; t < TONES.length; t++) {
         var tone = TONES[t];
-        if (isOldDefaultLineSet(base.lines[tone], OLD_DEFAULT_LINES[tone])) {
+        if (isOldDefaultLineSet(base.lines[tone], OLD_DEFAULT_LINES[tone]) ||
+            isOldDefaultLineSet(base.lines[tone], PREV_DEFAULT_LINES[tone])) {
           base.lines[tone] = DEFAULT_LINES[tone].slice();
         }
       }
