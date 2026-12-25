@@ -2428,23 +2428,23 @@
         timerKicker.style.color = "#f0d7b0";
         timerTitle.textContent = t.label || (t.mode === "break" ? "Break" : t.mode === "starter" ? "Just start" : "Shutdown");
         timerTitle.classList.remove("is-empty");
-        timerStep.hidden = true;
-        timerStep.textContent = "";
+        setHidden(timerStep, true);
+        setText(timerStep, "");
       } else if (queued) {
         var qLane = laneById(queued.lane) || lanesNow()[0];
         timerKicker.textContent = qLane.name;
         timerKicker.style.color = qLane.ink;
         timerTitle.textContent = queued.text;
         timerTitle.classList.remove("is-empty");
-        timerStep.hidden = !queued.remindAt;
-        timerStep.textContent = queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "";
+        setHidden(timerStep, !queued.remindAt);
+        setText(timerStep, queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "");
       } else if (!lane || !slot) {
         timerKicker.textContent = "Timer";
         timerKicker.style.color = "#f0d7b0";
         timerTitle.textContent = "Tap Focus on a task";
         timerTitle.classList.add("is-empty");
-        timerStep.hidden = true;
-        timerStep.textContent = "";
+        setHidden(timerStep, true);
+        setText(timerStep, "");
       } else {
         timerKicker.textContent = lane.name;
         timerKicker.style.color = lane.ink;
@@ -2452,8 +2452,8 @@
         timerTitle.textContent = title || lane.name;
         timerTitle.classList.toggle("is-empty", !title);
         var step = slot.firstStep.trim();
-        timerStep.hidden = !step;
-        timerStep.textContent = step ? "First step: " + step : "";
+        setHidden(timerStep, !step);
+        setText(timerStep, step ? "First step: " + step : "");
       }
       timerDigits.textContent = formatClock(t.remainingSec);
       var up = !t.running && t.remainingSec <= 0 && t.chimed;
@@ -2872,34 +2872,49 @@
       }
     }
 
+    function setHidden(el, hidden) {
+      if (!el) return;
+      hidden = !!hidden;
+      if (el.hidden !== hidden) el.hidden = hidden;
+    }
+
+    function setText(el, text) {
+      if (!el) return;
+      text = text == null ? "" : String(text);
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function paintLeaveTile() {
+      var leaveTile = document.getElementById("tileLeave");
+      if (!leaveTile || !state) return;
+      var leaveLive = !!(state.leave && state.leave.readyAt);
+      setHidden(leaveTile, !leaveLive);
+      setText(leaveTile, leaveLive ? leaveTileText() : "");
+    }
+
     function paintChrome() {
       if (!state) return;
       var stuckTile = document.getElementById("tileStuck");
       if (stuckTile) {
         var starterOn = state.timer.mode === "starter" && state.timer.running;
-        stuckTile.hidden = !starterOn;
-        stuckTile.textContent = starterOn ? formatClock(state.timer.remainingSec) : "";
+        setHidden(stuckTile, !starterOn);
+        setText(stuckTile, starterOn ? formatClock(state.timer.remainingSec) : "");
       }
-      var leaveTile = document.getElementById("tileLeave");
-      if (leaveTile) {
-        var leaveLive = !!(state.leave && state.leave.readyAt);
-        leaveTile.hidden = !leaveLive;
-        leaveTile.textContent = leaveLive ? leaveTileText() : "";
-      }
+      paintLeaveTile();
       var essTile = document.getElementById("tileEssentials");
       if (essTile) {
         var essDone = (state.essentials || []).filter(function (item) { return item.done; }).length;
         var essTotal = (state.essentials || []).length;
-        essTile.hidden = false;
-        essTile.textContent = (essTotal ? essDone : 0) + " of " + (essTotal || 4);
+        setHidden(essTile, false);
+        setText(essTile, (essTotal ? essDone : 0) + " of " + (essTotal || 4));
       }
       var streak = streakCount(state.earnedDays);
-      streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
+      setText(streakBadge, streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet");
       var showPill = !!state.timer.running && state.view !== "timer";
-      timerPill.hidden = !showPill;
-      if (showPill) timerPill.textContent = formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer");
+      setHidden(timerPill, !showPill);
+      if (showPill) setText(timerPill, formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer"));
       var views = document.querySelectorAll(".view");
-      for (var i = 0; i < views.length; i++) views[i].hidden = views[i].dataset.view !== state.view;
+      for (var i = 0; i < views.length; i++) setHidden(views[i], views[i].dataset.view !== state.view);
       var tabs = document.querySelectorAll(".tabbar button");
       for (var t = 0; t < tabs.length; t++) {
         if (tabs[t].dataset.go === state.view) tabs[t].setAttribute("aria-current", "page");
@@ -3390,13 +3405,14 @@
         paintChrome();
         showToast("New day. Today's checks are clear.");
       }
-      paintLeave(false);
-      paintStuck();
+      paintLeaveCountdown();
       var status = reconcileTimer(true);
-      if (status === "run" || leaveStillLive()) {
+      if (state.timer.mode === "starter") paintStuckClock();
+      if (status === "run") {
         paintTimerFace();
         return;
       }
+      if (leaveStillLive()) return;
       stopTicker();
       paintTimerFace();
       settleFinishedTimerPush(status);
@@ -5412,9 +5428,9 @@
     function leaveTileText() {
       if (!state || !state.leave || !state.leave.readyAt) return "Set a time";
       var now = Date.now();
-      if (now < state.leave.readyAt) return "Ready " + formatLeaveTime(state.leave.readyAt);
-      if (now < state.leave.doorAt) return "Leave " + formatLeaveTime(state.leave.doorAt);
-      if (now < state.leave.arriveAt) return "Arrive " + formatLeaveTime(state.leave.arriveAt);
+      if (now < state.leave.readyAt) return "Ready in " + formatLeaveClock(state.leave.readyAt - now);
+      if (now < state.leave.doorAt) return "Leave in " + formatLeaveClock(state.leave.doorAt - now);
+      if (now < state.leave.arriveAt) return "Arrive in " + formatLeaveClock(state.leave.arriveAt - now);
       return "Arrived";
     }
 
@@ -5601,31 +5617,43 @@
       }
       var board = document.getElementById("leaveBoard");
       var live = !!(leave.arriveAt && leave.readyAt && leave.doorAt);
-      board.hidden = !live;
-      if (!live) return;
+      setHidden(board, !live);
+      if (!live) {
+        paintLeaveTile();
+        return;
+      }
+      document.getElementById("leaveReadyAt").textContent = formatLeaveTime(leave.readyAt);
+      document.getElementById("leaveDoorAt").textContent = formatLeaveTime(leave.doorAt);
+      document.getElementById("leaveArriveAt").textContent = formatLeaveTime(leave.arriveAt);
+      var pushBtn = document.getElementById("leavePush");
+      pushBtn.setAttribute("aria-pressed", String(!!leave.push));
+      pushBtn.textContent = leave.push ? "Lock-screen reminders on" : "Remind me on the lock screen";
+      paintLeaveCountdown();
+    }
+
+    function paintLeaveCountdown() {
+      if (!state || !state.leave) return;
+      var leave = state.leave;
+      paintLeaveTile();
+      if (!(leave.arriveAt && leave.readyAt && leave.doorAt)) return;
       var now = Date.now();
       var phase = leavePhase(leave, now);
       var hero = document.getElementById("leaveHero");
       var fill = document.getElementById("leaveProgressFill");
       var progress = document.getElementById("leaveProgress");
+      if (!hero || !fill || !progress) return;
       var pct = Math.max(0, Math.min(100, Math.round(phase.progress * 100)));
       hero.classList.toggle("is-door", phase.key === "door");
       hero.classList.toggle("is-late", phase.key === "late");
-      document.getElementById("leaveHeroLabel").textContent = phase.label;
-      document.getElementById("leaveHeroClock").textContent = phase.key === "late" ? "00:00" : formatLeaveClock(phase.remain);
-      fill.style.width = pct + "%";
-      progress.setAttribute("aria-valuenow", String(pct));
-      document.getElementById("leaveReadyAt").textContent = formatLeaveTime(leave.readyAt);
-      document.getElementById("leaveDoorAt").textContent = formatLeaveTime(leave.doorAt);
-      document.getElementById("leaveArriveAt").textContent = formatLeaveTime(leave.arriveAt);
-      document.getElementById("leaveReadyIn").textContent = now >= leave.readyAt ? "Start now" : "in " + formatRemain(leave.readyAt - now);
-      document.getElementById("leaveDoorIn").textContent = now >= leave.doorAt ? "Leave now" : "in " + formatRemain(leave.doorAt - now);
-      document.getElementById("leaveArriveIn").textContent = now >= leave.arriveAt ? "Arrival time" : "in " + formatRemain(leave.arriveAt - now);
+      setText(document.getElementById("leaveHeroLabel"), phase.label);
+      setText(document.getElementById("leaveHeroClock"), phase.key === "late" ? "00:00" : formatLeaveClock(phase.remain));
+      if (fill.style.width !== pct + "%") fill.style.width = pct + "%";
+      if (progress.getAttribute("aria-valuenow") !== String(pct)) progress.setAttribute("aria-valuenow", String(pct));
+      setText(document.getElementById("leaveReadyIn"), now >= leave.readyAt ? "Start now" : "in " + formatRemain(leave.readyAt - now));
+      setText(document.getElementById("leaveDoorIn"), now >= leave.doorAt ? "Leave now" : "in " + formatRemain(leave.doorAt - now));
+      setText(document.getElementById("leaveArriveIn"), now >= leave.arriveAt ? "Arrival time" : "in " + formatRemain(leave.arriveAt - now));
       document.getElementById("leaveReadyRow").classList.toggle("is-now", now >= leave.readyAt && now < leave.doorAt);
       document.getElementById("leaveDoorRow").classList.toggle("is-now", now >= leave.doorAt && now < leave.arriveAt);
-      var pushBtn = document.getElementById("leavePush");
-      pushBtn.setAttribute("aria-pressed", String(!!leave.push));
-      pushBtn.textContent = leave.push ? "Lock-screen reminders on" : "Remind me on the lock screen";
     }
 
     function paintEssentials() {
@@ -5783,12 +5811,24 @@
       var step = state.stuckStep || pickStuckStep();
       stepEl.textContent = step;
       var running = state.timer.mode === "starter" && (state.timer.running || (state.timer.remainingSec > 0 && state.timer.remainingSec < state.timer.durationSec));
-      clock.hidden = !running && !(state.timer.mode === "starter" && state.timer.chimed);
+      setHidden(clock, !running && !(state.timer.mode === "starter" && state.timer.chimed));
       if (state.timer.mode === "starter") clock.textContent = formatClock(state.timer.remainingSec);
       if (state.timer.mode === "starter" && state.timer.running) start.textContent = "Running";
       else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) start.textContent = "Start another 2 minutes";
       else start.textContent = "Start 2 minutes";
       paintStuckSteps();
+    }
+
+    function paintStuckClock() {
+      if (!state) return;
+      var clock = document.getElementById("stuckClock");
+      var start = document.getElementById("startStuck");
+      if (!clock || !start) return;
+      var running = state.timer.mode === "starter" && (state.timer.running || (state.timer.remainingSec > 0 && state.timer.remainingSec < state.timer.durationSec));
+      setHidden(clock, !running && !(state.timer.mode === "starter" && state.timer.chimed));
+      if (state.timer.mode === "starter") setText(clock, formatClock(state.timer.remainingSec));
+      if (state.timer.mode === "starter" && state.timer.running) setText(start, "Running");
+      else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) setText(start, "Start another 2 minutes");
     }
 
     function paintStuckSteps() {
@@ -6862,7 +6902,7 @@
         paintChrome();
         showToast("New day. Today's checks are clear.");
       }
-      paintLeave(false);
+      paintLeaveCountdown();
       checkReminders();
     }, 4000);
 
