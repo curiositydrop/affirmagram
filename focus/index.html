@@ -1325,7 +1325,7 @@
       </section>
       <section class="card tone-card" id="messageEditor" aria-labelledby="linesTitle">
         <h2 id="linesTitle">Edit Reminder Messages</h2>
-        <p class="hint">Use {time} and {task}. Roast Me rotates so it stays fresh. Test Nudge previews the line you just edited.</p>
+        <p class="hint">Just type what you want it to say — the task name gets added automatically. (Or type {task} anywhere you want it placed.) Roast Me rotates so it stays fresh.</p>
         <div id="messageLines"></div>
         <button type="button" class="btn wide" id="resetLines">Reset to defaults</button>
         <button type="button" class="btn primary wide" id="testLines">Test Nudge</button>
@@ -1537,6 +1537,23 @@
     ];
     var TONES = ["nice", "direct", "roast"];
     var DEFAULT_LINES = {
+      nice: [
+        "Friendly nudge — ready to check off {task}?",
+        "Hey, {task} can have two minutes when you're ready.",
+        "Quick check-in: {task} is still yours whenever you're ready."
+      ],
+      direct: [
+        "Reminder: {task} is still open.",
+        "{task} is not done yet.",
+        "Finish {task} or move it on purpose."
+      ],
+      roast: [
+        "Hey dipshit, did you finish {task} yet?",
+        "{task} is still sitting there, genius.",
+        "Still untouched? {task} isn't going to do itself."
+      ]
+    };
+    var OLD_DEFAULT_LINES = {
       nice: [
         "Friendly nudge — it's {time}, ready to check off {task}?",
         "Hey, it's {time}. {task} can have two minutes.",
@@ -1860,6 +1877,7 @@
       base.pushEnabled = !!raw.pushEnabled;
       base.pushIds = cleanIdList(raw.pushIds);
       base.lines = normalizeLines(raw.lines);
+      migrateLines(base);
       base.breaks = normalizeBreaks(raw.breaks);
       migrateBreaks(base);
       base.shutdown = normalizeShutdown(raw.shutdown, base.lanes);
@@ -2192,6 +2210,24 @@
         if (!lines[tone].length) lines[tone] = DEFAULT_LINES[tone].slice();
       }
       return lines;
+    }
+
+    function isOldDefaultLineSet(lines, oldLines) {
+      if (!Array.isArray(lines) || !Array.isArray(oldLines) || lines.length !== oldLines.length) return false;
+      for (var i = 0; i < oldLines.length; i++) {
+        if (lines[i] !== oldLines[i]) return false;
+      }
+      return true;
+    }
+
+    function migrateLines(base) {
+      if (!base || !base.lines) return;
+      for (var t = 0; t < TONES.length; t++) {
+        var tone = TONES[t];
+        if (isOldDefaultLineSet(base.lines[tone], OLD_DEFAULT_LINES[tone])) {
+          base.lines[tone] = DEFAULT_LINES[tone].slice();
+        }
+      }
     }
 
     function normalizeBreaks(raw) {
@@ -4152,9 +4188,13 @@
     }
 
     function renderLine(template, task, at) {
-      return String(template || "")
+      var source = String(template || "");
+      var name = task == null ? "" : String(task).trim();
+      var rendered = source
         .replace(/\{time\}/g, formatTime(at || Date.now()))
-        .replace(/\{task\}/g, task || "this");
+        .replace(/\{task\}/g, name || "this");
+      if (source.indexOf("{task}") === -1 && name) rendered += " — " + name;
+      return rendered;
     }
 
     function stableIndex(id, count) {
@@ -5099,6 +5139,7 @@
           input.type = "text";
           input.maxLength = 180;
           input.value = lines[i];
+          input.placeholder = "Type a reminder message — task name adds automatically";
           input.dataset.lineTone = tone;
           input.dataset.lineIndex = String(i);
           input.setAttribute("aria-label", labels[tone] + " line " + (i + 1));
