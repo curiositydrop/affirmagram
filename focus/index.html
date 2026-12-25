@@ -55,7 +55,10 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom) + var(--preview-bar));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom) + var(--preview-bar));
+    }
+    body.has-timer-pill .app {
+      padding-bottom: calc(176px + env(safe-area-inset-bottom) + var(--preview-bar));
     }
     .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-mark {
@@ -740,7 +743,7 @@
       font-weight: 700;
     }
     .chain-steps { display: flex; gap: 6px; margin: 12px 0 8px; }
-    .chain-steps span {
+    .chain-steps button {
       flex: 1;
       min-height: 40px;
       display: flex;
@@ -749,13 +752,14 @@
       text-align: center;
       border-radius: 10px;
       border: 1px solid var(--line);
+      background: transparent;
       color: var(--faint);
       font-size: 12px;
       font-weight: 700;
       padding: 4px;
     }
-    .chain-steps span[aria-current="step"] { background: var(--text); color: #14181f; border-color: transparent; }
-    .chain-steps span.is-done { color: var(--green); border-color: rgba(62, 207, 142, 0.45); }
+    .chain-steps button[aria-current="step"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .chain-steps button.is-done { color: var(--green); border-color: rgba(62, 207, 142, 0.45); }
     .chain-clock {
       margin: 0;
       text-align: center;
@@ -828,6 +832,7 @@
       overflow: hidden;
       margin-top: 10px;
       border-radius: 20px;
+      background: var(--card);
       touch-action: pan-y;
     }
     .swipe-row .card { margin-top: 0; }
@@ -837,6 +842,16 @@
       width: 100%;
       transition: transform 160ms ease;
       background: var(--card);
+      border-radius: 0;
+    }
+    .swipe-row .card,
+    .swipe-row .ess-row,
+    .swipe-row .step-add.swipe-front {
+      border-radius: 0;
+    }
+    .swipe-row .ess-row,
+    .swipe-row .step-add {
+      margin-top: 0;
     }
     .swipe-row.is-dragging .swipe-front { transition: none; }
     .swipe-del {
@@ -860,6 +875,54 @@
       font-weight: 700;
     }
     .leave-times { display: grid; gap: 10px; margin-top: 14px; }
+    .leave-hero {
+      text-align: center;
+      padding: 4px 0 8px;
+    }
+    .leave-hero-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .leave-hero.is-door .leave-hero-label,
+    .leave-hero.is-door .leave-hero-clock { color: var(--paper); }
+    .leave-hero.is-late .leave-hero-label,
+    .leave-hero.is-late .leave-hero-clock { color: var(--danger); }
+    .leave-hero-clock {
+      margin: 10px 0 0;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text);
+    }
+    .leave-progress {
+      margin: 16px 0 4px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(243, 240, 234, 0.1);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .leave-progress > span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #c9a15a, var(--paper));
+      transform-origin: left center;
+      transition: width 0.25s linear;
+    }
+    .leave-hero.is-door .leave-progress > span {
+      background: linear-gradient(90deg, #d7a24a, #f0d7a2);
+    }
+    .leave-hero.is-late .leave-progress > span {
+      width: 0 !important;
+      background: var(--danger);
+    }
     .leave-slot {
       display: flex;
       justify-content: space-between;
@@ -868,7 +931,6 @@
       padding: 12px 0;
       border-top: 1px solid var(--line);
     }
-    .leave-slot:first-child { border-top: 0; padding-top: 0; }
     .leave-slot strong {
       font-size: 20px;
       letter-spacing: -0.03em;
@@ -902,7 +964,6 @@
     .ess-row .check-tap { padding: 0; background: transparent; border: 0; }
     .swipe-row .ess-row,
     .swipe-row .step-add.swipe-front {
-      border-radius: 20px;
       background: var(--card);
     }
     .dump-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -1301,12 +1362,12 @@
         <p class="hint-line">Healthy 5-minute resets. Tap 5m and the visual timer starts, so a break does not turn into a scroll hole.</p>
         <div id="breakList"></div>
         <div class="step-add">
-          <input id="newBreak" maxlength="80" placeholder="Name a 5-minute break" aria-label="New break" autocomplete="off">
+          <input id="newBreak" maxlength="80" placeholder="Tap here to add a custom reset task (e.g. stretch, grab water)" aria-label="New break" autocomplete="off">
           <button type="button" class="btn" id="addBreak">Add</button>
         </div>
       </div>
       <div id="shutdownPane" role="tabpanel" hidden>
-        <p class="hint-line">Three short timers. Each step saves into the app before the next one starts.</p>
+        <p class="hint-line">A 10-minute end-of-day wind-down in 3 quick steps so your brain can clock out: 1) Brain Dump what's still buzzing (5m), 2) Pick tomorrow's top focus (3m), 3) Leave a note for tomorrow's you (2m). Tap Save &amp; next to keep each step.</p>
         <div class="chain-steps" id="chainMeter" aria-label="Shutdown steps"></div>
         <div class="card" id="chainCard">
           <p class="chain-clock" id="chainClock">5:00</p>
@@ -1335,6 +1396,13 @@
         <button type="button" class="btn wide" id="clearLeave">Clear</button>
       </div>
       <div class="card leave-times" id="leaveBoard" hidden>
+        <div class="leave-hero" id="leaveHero">
+          <p class="leave-hero-label" id="leaveHeroLabel">Start getting ready in</p>
+          <p class="leave-hero-clock" id="leaveHeroClock">00:00</p>
+          <div class="leave-progress" id="leaveProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Time remaining until the next Leave By step">
+            <span id="leaveProgressFill"></span>
+          </div>
+        </div>
         <div class="leave-slot" id="leaveReadyRow">
           <div>
             <span>Start getting ready</span>
@@ -1382,7 +1450,7 @@
       <p class="view-sub">One tiny step and a two-minute start.</p>
       <div class="card">
         <p class="field-label">This 2-minute start</p>
-        <p class="starter-step" id="stuckStep">Stand up and touch the thing.</p>
+        <p class="starter-step" id="stuckStep">Pick up 5 things in the room and put them away.</p>
         <p class="starter-clock" id="stuckClock" hidden>2:00</p>
         <button type="button" class="btn primary wide" id="startStuck">Start 2 minutes</button>
         <button type="button" class="btn wide" id="nextStuck">Another tiny step</button>
@@ -1454,6 +1522,13 @@
     var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings", "reset", "dump", "leave", "essentials", "stuck"];
     var DEFAULT_ESSENTIALS = ["Meds", "Water", "Keys & Wallet", "Dinner"];
     var STUCK_STEPS = [
+      "Pick up 5 things in the room and put them away.",
+      "Reply to one text or email you've been putting off.",
+      "Clear the dishes off the counter or out of the sink.",
+      "Open the bill, form, or message you're avoiding—just look at it.",
+      "Write down the next 3 tiny steps for the task you're stuck on."
+    ];
+    var OLD_STUCK_STEPS = [
       "Stand up and touch the thing.",
       "Open the app, tab, or drawer.",
       "Write the first ugly sentence.",
@@ -1479,6 +1554,13 @@
       ]
     };
     var DEFAULT_BREAKS = [
+      "Step outside for fresh air",
+      "Drink a glass of water",
+      "Stretch back & shoulders",
+      "Play 1 loud song",
+      "Walk around 5 mins"
+    ];
+    var OLD_DEFAULT_BREAKS = [
       "Step outside / smoke break",
       "Drink a glass of water",
       "Stretch back & shoulders",
@@ -1491,9 +1573,9 @@
       { id: "errand", label: "Tiny errand", steps: ["Stand up", "Do the one thing", "Mark it done"] }
     ];
     var CHAIN = [
-      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
-      { minutes: 3, title: "Pick Tomorrow's #1", hint: "One task. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
-      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off today", max: 200 }
+      { minutes: 5, tab: "Dump", title: "Brain Dump", hint: "Write down whatever is still buzzing so your brain can let it go. This saves to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
+      { minutes: 3, tab: "Plan", title: "Pick tomorrow's top focus", hint: "Choose the one task tomorrow should start with. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
+      { minutes: 2, tab: "Note", title: "Leave a note for tomorrow", hint: "Write a short note for tomorrow's you. It shows on the Home screen.", placeholder: "Where you left off today", max: 200 }
     ];
 
     var state;
@@ -1525,6 +1607,8 @@
     var laneChips = document.getElementById("laneChips");
     var remindChips = document.getElementById("remindChips");
     var remindTime = document.getElementById("remindTime");
+    var remindTimeDraft = "";
+    var quickTimeDraft = "";
     var taskList = document.getElementById("taskList");
     var noteList = document.getElementById("noteList");
     var taskCount = document.getElementById("taskCount");
@@ -1707,6 +1791,7 @@
         arriveAt: null,
         readyAt: null,
         doorAt: null,
+        startedAt: null,
         push: false
       };
     }
@@ -1776,6 +1861,7 @@
       base.pushIds = cleanIdList(raw.pushIds);
       base.lines = normalizeLines(raw.lines);
       base.breaks = normalizeBreaks(raw.breaks);
+      migrateBreaks(base);
       base.shutdown = normalizeShutdown(raw.shutdown, base.lanes);
       base.dumps = normalizeDumps(raw.dumps);
       base.essentials = normalizeEssentials(raw.essentials);
@@ -1783,6 +1869,7 @@
       base.leave = normalizeLeave(raw.leave);
       base.stuckStep = clip(raw.stuckStep, 80).trim();
       base.stuckSteps = normalizeStuckSteps(raw.stuckSteps);
+      migrateStuckSteps(base);
 
       var t = raw.timer || {};
       var mode = t.mode === "break" || t.mode === "shutdown" || t.mode === "starter" ? t.mode : "focus";
@@ -1990,6 +2077,34 @@
       return items.length ? items : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
     }
 
+    function stuckStepTexts(steps) {
+      var texts = [];
+      if (!Array.isArray(steps)) return texts;
+      for (var i = 0; i < steps.length; i++) {
+        var item = steps[i];
+        texts.push(typeof item === "string" ? item : (item && item.text) || "");
+      }
+      return texts;
+    }
+
+    function isOldDefaultStuckSteps(steps) {
+      var texts = stuckStepTexts(steps);
+      if (texts.length !== OLD_STUCK_STEPS.length) return false;
+      for (var i = 0; i < OLD_STUCK_STEPS.length; i++) {
+        if (texts[i] !== OLD_STUCK_STEPS[i]) return false;
+      }
+      return true;
+    }
+
+    function migrateStuckSteps(base) {
+      if (!base || !isOldDefaultStuckSteps(base.stuckSteps)) return;
+      base.stuckSteps = STUCK_STEPS.map(function (text, index) {
+        return { id: "stuck" + index, text: text };
+      });
+      var oldIndex = OLD_STUCK_STEPS.indexOf(base.stuckStep);
+      if (oldIndex !== -1) base.stuckStep = STUCK_STEPS[oldIndex];
+    }
+
     function normalizeEssentials(raw) {
       if (!Array.isArray(raw) || !raw.length) {
         return DEFAULT_ESSENTIALS.map(function (text, index) {
@@ -2012,7 +2127,7 @@
     function normalizeLeave(raw) {
       var base = emptyLeave();
       if (!raw || typeof raw !== "object") return base;
-      base.arrive = /^\d{2}:\d{2}$/.test(String(raw.arrive || "")) ? String(raw.arrive) : "";
+      base.arrive = normalizeArriveTime(raw.arrive);
       base.driveMin = whole(raw.driveMin, 240);
       base.prepMin = whole(raw.prepMin, 180);
       if (!base.driveMin && raw.driveMin !== 0) base.driveMin = 20;
@@ -2020,10 +2135,12 @@
       base.arriveAt = cleanTime(raw.arriveAt);
       base.readyAt = cleanTime(raw.readyAt);
       base.doorAt = cleanTime(raw.doorAt);
+      base.startedAt = cleanTime(raw.startedAt);
       base.push = !!raw.push;
       if (!base.arriveAt) {
         base.readyAt = null;
         base.doorAt = null;
+        base.startedAt = null;
         base.push = false;
       }
       return base;
@@ -2090,6 +2207,21 @@
         breaks.push({ id: clip(item.id, 40).trim() || uid(), text: text });
       }
       return breaks;
+    }
+
+    function isOldDefaultBreaks(breaks) {
+      if (!Array.isArray(breaks) || breaks.length !== OLD_DEFAULT_BREAKS.length) return false;
+      for (var i = 0; i < OLD_DEFAULT_BREAKS.length; i++) {
+        if (!breaks[i] || breaks[i].text !== OLD_DEFAULT_BREAKS[i]) return false;
+      }
+      return true;
+    }
+
+    function migrateBreaks(base) {
+      if (!base || !isOldDefaultBreaks(base.breaks)) return;
+      base.breaks = DEFAULT_BREAKS.map(function (text, index) {
+        return { id: "break" + index, text: text };
+      });
     }
 
     function normalizeShutdown(raw, lanes) {
@@ -2333,23 +2465,23 @@
         timerKicker.style.color = "#f0d7b0";
         timerTitle.textContent = t.label || (t.mode === "break" ? "Break" : t.mode === "starter" ? "Just start" : "Shutdown");
         timerTitle.classList.remove("is-empty");
-        timerStep.hidden = true;
-        timerStep.textContent = "";
+        setHidden(timerStep, true);
+        setText(timerStep, "");
       } else if (queued) {
         var qLane = laneById(queued.lane) || lanesNow()[0];
         timerKicker.textContent = qLane.name;
         timerKicker.style.color = qLane.ink;
         timerTitle.textContent = queued.text;
         timerTitle.classList.remove("is-empty");
-        timerStep.hidden = !queued.remindAt;
-        timerStep.textContent = queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "";
+        setHidden(timerStep, !queued.remindAt);
+        setText(timerStep, queued.remindAt ? "Reminder " + formatTime(queued.remindAt) : "");
       } else if (!lane || !slot) {
         timerKicker.textContent = "Timer";
         timerKicker.style.color = "#f0d7b0";
         timerTitle.textContent = "Tap Focus on a task";
         timerTitle.classList.add("is-empty");
-        timerStep.hidden = true;
-        timerStep.textContent = "";
+        setHidden(timerStep, true);
+        setText(timerStep, "");
       } else {
         timerKicker.textContent = lane.name;
         timerKicker.style.color = lane.ink;
@@ -2357,8 +2489,8 @@
         timerTitle.textContent = title || lane.name;
         timerTitle.classList.toggle("is-empty", !title);
         var step = slot.firstStep.trim();
-        timerStep.hidden = !step;
-        timerStep.textContent = step ? "First step: " + step : "";
+        setHidden(timerStep, !step);
+        setText(timerStep, step ? "First step: " + step : "");
       }
       timerDigits.textContent = formatClock(t.remainingSec);
       var up = !t.running && t.remainingSec <= 0 && t.chimed;
@@ -2777,34 +2909,51 @@
       }
     }
 
+    function setHidden(el, hidden) {
+      if (!el) return;
+      hidden = !!hidden;
+      if (el.hidden !== hidden) el.hidden = hidden;
+    }
+
+    function setText(el, text) {
+      if (!el) return;
+      text = text == null ? "" : String(text);
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function paintLeaveTile() {
+      var leaveTile = document.getElementById("tileLeave");
+      if (!leaveTile || !state) return;
+      var leaveLive = !!(state.leave && state.leave.readyAt);
+      setHidden(leaveTile, !leaveLive);
+      setText(leaveTile, leaveLive ? leaveTileText() : "");
+    }
+
     function paintChrome() {
       if (!state) return;
       var stuckTile = document.getElementById("tileStuck");
       if (stuckTile) {
         var starterOn = state.timer.mode === "starter" && state.timer.running;
-        stuckTile.hidden = !starterOn;
-        stuckTile.textContent = starterOn ? formatClock(state.timer.remainingSec) : "";
+        setHidden(stuckTile, !starterOn);
+        setText(stuckTile, starterOn ? formatClock(state.timer.remainingSec) : "");
       }
-      var leaveTile = document.getElementById("tileLeave");
-      if (leaveTile) {
-        var leaveLive = !!(state.leave && state.leave.readyAt);
-        leaveTile.hidden = !leaveLive;
-        leaveTile.textContent = leaveLive ? leaveTileText() : "";
-      }
+      paintLeaveTile();
       var essTile = document.getElementById("tileEssentials");
       if (essTile) {
         var essDone = (state.essentials || []).filter(function (item) { return item.done; }).length;
         var essTotal = (state.essentials || []).length;
-        essTile.hidden = false;
-        essTile.textContent = (essTotal ? essDone : 0) + " of " + (essTotal || 4);
+        setHidden(essTile, false);
+        setText(essTile, (essTotal ? essDone : 0) + " of " + (essTotal || 4));
       }
       var streak = streakCount(state.earnedDays);
-      streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
-      var showPill = !!state.timer.running && state.view !== "timer";
-      timerPill.hidden = !showPill;
-      if (showPill) timerPill.textContent = formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer");
+      setText(streakBadge, streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet");
+      var onShutdownChain = state.view === "reset" && state.resetTab === "shutdown" && state.timer.mode === "shutdown";
+      var showPill = !!state.timer.running && state.view !== "timer" && state.view !== "leave" && !onShutdownChain;
+      setHidden(timerPill, !showPill);
+      if (document.body.classList.contains("has-timer-pill") !== showPill) document.body.classList.toggle("has-timer-pill", showPill);
+      if (showPill) setText(timerPill, formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer"));
       var views = document.querySelectorAll(".view");
-      for (var i = 0; i < views.length; i++) views[i].hidden = views[i].dataset.view !== state.view;
+      for (var i = 0; i < views.length; i++) setHidden(views[i], views[i].dataset.view !== state.view);
       var tabs = document.querySelectorAll(".tabbar button");
       for (var t = 0; t < tabs.length; t++) {
         if (tabs[t].dataset.go === state.view) tabs[t].setAttribute("aria-current", "page");
@@ -3214,6 +3363,7 @@
       paintPush();
       paintDump();
       paintLeave();
+      restoreTimeDrafts();
       paintEssentials();
       paintStuck();
       paintChrome();
@@ -3280,6 +3430,11 @@
       ticker = 0;
     }
 
+    function haltTickerUnlessLeave() {
+      if (leaveStillLive()) ensureTicker();
+      else stopTicker();
+    }
+
     function ensureTicker() {
       if (ticker) return;
       ticker = setInterval(tick, 200);
@@ -3294,18 +3449,19 @@
         paintChrome();
         showToast("New day. Today's checks are clear.");
       }
-      paintLeave();
-      paintStuck();
+      paintLeaveCountdown();
       var status = reconcileTimer(true);
-      if (status === "run" || leaveStillLive()) {
+      if (state.timer.mode === "starter") paintStuckClock();
+      if (status === "run") {
         paintTimerFace();
         return;
       }
-      stopTicker();
       paintTimerFace();
       settleFinishedTimerPush(status);
       if (status === "chime" || status === "finished") setLive("Time's up.");
       if (status === "chime") chime();
+      if (leaveStillLive()) return;
+      stopTicker();
     }
 
     function boot(raw, chimeOnExpire) {
@@ -3380,7 +3536,7 @@
         t.remainingSec = Math.max(0, (t.endsAt - Date.now()) / 1000);
         t.running = false;
         t.endsAt = null;
-        stopTicker();
+        haltTickerUnlessLeave();
         save();
         paintTimerFace();
         if (pausedMode === "break") deleteTimerPush("dopamine-break");
@@ -3412,7 +3568,7 @@
       t.endsAt = null;
       t.remainingSec = t.durationSec;
       t.chimed = false;
-      stopTicker();
+      haltTickerUnlessLeave();
       save();
       paintTimerFace();
       if (mode === "break") deleteTimerPush("dopamine-break");
@@ -3432,7 +3588,7 @@
       t.running = false;
       t.endsAt = null;
       t.chimed = false;
-      stopTicker();
+      haltTickerUnlessLeave();
       save();
       paintTimerFace();
       if (previous === "break") deleteTimerPush("dopamine-break");
@@ -3714,8 +3870,9 @@
     }
 
     function chosenRemindAt() {
-      if (remindTime.value) {
-        var parts = remindTime.value.split(":");
+      var clock = normalizeArriveTime(remindTime.value || remindTimeDraft);
+      if (clock) {
+        var parts = clock.split(":");
         var when = new Date();
         when.setSeconds(0, 0);
         when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
@@ -3794,6 +3951,7 @@
       if (parsed) applyChecklist(task, parsed);
       noteText.value = "";
       remindTime.value = "";
+      remindTimeDraft = "";
       setPressed(remindChips, "data-remind", "none");
       state.captureView = "tasks";
       save();
@@ -4143,9 +4301,10 @@
         return;
       }
       var clock = document.getElementById("quickTime");
+      var clockValue = normalizeArriveTime(clock.value || quickTimeDraft);
       var at = null;
-      if (clock.value) {
-        var parts = clock.value.split(":");
+      if (clockValue) {
+        var parts = clockValue.split(":");
         var when = new Date();
         when.setSeconds(0, 0);
         when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
@@ -4162,6 +4321,7 @@
       task.tone = tone;
       field.value = "";
       clock.value = "";
+      quickTimeDraft = "";
       save();
       paintAll();
       syncPushReminders();
@@ -4639,6 +4799,7 @@
           input.type = "text";
           input.maxLength = 80;
           input.value = item.text;
+          input.placeholder = "Tap to edit this 5-min reset";
           input.setAttribute("aria-label", "Edit break");
           input.dataset.action = "edit-break";
           input.autocomplete = "off";
@@ -4677,51 +4838,62 @@
       var clock = document.getElementById("chainClock");
       if (!clock || !state || !state.shutdown || state.shutdown.step > 2) return;
       var spec = CHAIN[state.shutdown.step];
-      if (state.timer.mode === "shutdown") clock.textContent = formatClock(state.timer.remainingSec);
-      else clock.textContent = spec.minutes + ":00";
+      if (state.timer.mode === "shutdown") setText(clock, formatClock(state.timer.remainingSec));
+      else setText(clock, spec.minutes + ":00");
       var start = document.getElementById("chainStart");
       if (!start) return;
       var paused = state.timer.mode === "shutdown" && !state.timer.running && state.timer.remainingSec > 0.4 && state.timer.remainingSec < state.timer.durationSec - 0.4;
-      if (state.timer.mode === "shutdown" && state.timer.running) start.textContent = "Pause";
-      else if (paused) start.textContent = "Resume";
-      else start.textContent = "Start " + spec.minutes + "m";
+      if (state.timer.mode === "shutdown" && state.timer.running) setText(start, "Pause");
+      else if (paused) setText(start, "Resume");
+      else setText(start, "Start " + spec.minutes + "m");
     }
 
     function paintChain() {
       if (!state || !state.shutdown) return;
       var step = state.shutdown.step;
       var done = step >= 3 || !!state.shutdown.done;
-      document.getElementById("chainDone").hidden = !done;
-      document.getElementById("chainAgain").hidden = !done;
-      document.getElementById("chainField").hidden = done;
-      document.getElementById("chainHint").hidden = done;
-      document.getElementById("chainClock").hidden = done;
-      document.getElementById("chainStart").hidden = done;
-      document.getElementById("chainNext").hidden = done;
+      setHidden(document.getElementById("chainDone"), !done);
+      setHidden(document.getElementById("chainAgain"), !done);
+      setHidden(document.getElementById("chainField"), done);
+      setHidden(document.getElementById("chainHint"), done);
+      setHidden(document.getElementById("chainClock"), done);
+      setHidden(document.getElementById("chainStart"), done);
+      setHidden(document.getElementById("chainNext"), done);
       var showLanes = !done && step === 1;
-      document.getElementById("chainLaneLabel").hidden = !showLanes;
-      document.getElementById("chainLanes").hidden = !showLanes;
+      setHidden(document.getElementById("chainLaneLabel"), !showLanes);
+      setHidden(document.getElementById("chainLanes"), !showLanes);
       var meter = document.getElementById("chainMeter");
-      var meterSig = String(step);
+      var meterSig = String(step) + (done ? ":done" : "");
       if (meter.dataset.sig !== meterSig) {
         meter.dataset.sig = meterSig;
         meter.replaceChildren();
         for (var i = 0; i < CHAIN.length; i++) {
-          var span = document.createElement("span");
-          span.textContent = (i + 1) + " · " + CHAIN[i].minutes + "m";
-          if (!done && step === i) span.setAttribute("aria-current", "step");
-          if (step > i) span.className = "is-done";
-          meter.appendChild(span);
+          var pill = document.createElement("button");
+          pill.type = "button";
+          pill.dataset.chainStep = String(i);
+          pill.textContent = (i + 1) + " · " + CHAIN[i].tab + " " + CHAIN[i].minutes + "m";
+          if (!done && step === i) pill.setAttribute("aria-current", "step");
+          if (done || step > i) pill.className = "is-done";
+          meter.appendChild(pill);
         }
       }
-      if (done) return;
+      if (done) {
+        document.getElementById("chainInput").dataset.chainStep = "";
+        return;
+      }
       var spec = CHAIN[step];
-      document.getElementById("chainHint").textContent = spec.hint;
-      document.getElementById("chainLabel").textContent = spec.title;
+      setText(document.getElementById("chainHint"), spec.hint);
+      setText(document.getElementById("chainLabel"), spec.title);
       var input = document.getElementById("chainInput");
       input.maxLength = spec.max;
       input.placeholder = spec.placeholder;
-      setField(input, state.shutdown.drafts[step] || "");
+      var draft = state.shutdown.drafts[step] || "";
+      if (input.dataset.chainStep !== String(step)) {
+        input.dataset.chainStep = String(step);
+        input.value = draft;
+      } else {
+        setField(input, draft);
+      }
       if (showLanes) {
         var selected = state.shutdown.laneId && laneById(state.shutdown.laneId) ? state.shutdown.laneId : state.lanes[0].id;
         var lanes = document.getElementById("chainLanes");
@@ -4738,8 +4910,8 @@
       var shutdown = state.resetTab === "shutdown";
       document.getElementById("tabDopamine").setAttribute("aria-selected", String(!shutdown));
       document.getElementById("tabShutdown").setAttribute("aria-selected", String(shutdown));
-      document.getElementById("dopaminePane").hidden = shutdown;
-      document.getElementById("shutdownPane").hidden = !shutdown;
+      setHidden(document.getElementById("dopaminePane"), shutdown);
+      setHidden(document.getElementById("shutdownPane"), !shutdown);
     }
 
     function paintReset() {
@@ -4784,7 +4956,15 @@
       setLive(item.text.trim() + ". 5 minutes.");
     }
 
-    function startChainTimer() {
+    function stashChainDraft() {
+      var step = state.shutdown.step;
+      if (step > 2) return;
+      var input = document.getElementById("chainInput");
+      if (!input) return;
+      state.shutdown.drafts[step] = input.value.slice(0, CHAIN[step].max);
+    }
+
+    function startChainTimer(force) {
       var step = state.shutdown.step;
       if (step > 2) {
         state.shutdown.step = 0;
@@ -4792,6 +4972,11 @@
         step = 0;
       }
       document.getElementById("chainMeter").dataset.sig = "";
+      if (!force && state.timer.running && state.timer.mode !== "shutdown") {
+        paintReset();
+        paintChrome();
+        return;
+      }
       armTimer(CHAIN[step].minutes * 60, "shutdown", CHAIN[step].title);
     }
 
@@ -4849,6 +5034,7 @@
     function commitChain() {
       var step = state.shutdown.step;
       if (step > 2) return;
+      stashChainDraft();
       var text = (state.shutdown.drafts[step] || "").trim();
       if (!text) {
         shake(document.getElementById("chainInput"));
@@ -4862,9 +5048,12 @@
         state.breadcrumb = clip(text, 200).trim();
         state.shutdown.step = 3;
         state.shutdown.done = true;
-        state.timer.running = false;
-        state.timer.endsAt = null;
-        stopTicker();
+        if (state.timer.mode === "shutdown") {
+          state.timer.running = false;
+          state.timer.endsAt = null;
+        }
+        haltTickerUnlessLeave();
+        if (state.timer.running) ensureTicker();
         save();
         paintAll();
         showToast("Shutdown complete.");
@@ -4872,7 +5061,10 @@
       }
       state.shutdown.step = step + 1;
       document.getElementById("chainMeter").dataset.sig = "";
-      startChainTimer();
+      startChainTimer(false);
+      save();
+      paintReset();
+      paintChrome();
       showToast(CHAIN[step].title + " saved.");
     }
 
@@ -5312,9 +5504,9 @@
     function leaveTileText() {
       if (!state || !state.leave || !state.leave.readyAt) return "Set a time";
       var now = Date.now();
-      if (now < state.leave.readyAt) return "Ready " + formatLeaveTime(state.leave.readyAt);
-      if (now < state.leave.doorAt) return "Leave " + formatLeaveTime(state.leave.doorAt);
-      if (now < state.leave.arriveAt) return "Arrive " + formatLeaveTime(state.leave.arriveAt);
+      if (now < state.leave.readyAt) return "Ready in " + formatLeaveClock(state.leave.readyAt - now);
+      if (now < state.leave.doorAt) return "Leave in " + formatLeaveClock(state.leave.doorAt - now);
+      if (now < state.leave.arriveAt) return "Arrive in " + formatLeaveClock(state.leave.arriveAt - now);
       return "Arrived";
     }
 
@@ -5338,8 +5530,65 @@
       return s + "s";
     }
 
+    function formatLeaveClock(ms) {
+      var total = Math.max(0, Math.ceil(ms / 1000));
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      var mm = (m < 10 ? "0" : "") + m;
+      var ss = (s < 10 ? "0" : "") + s;
+      if (h > 0) return (h < 10 ? "0" : "") + h + ":" + mm + ":" + ss;
+      return mm + ":" + ss;
+    }
+
+    function leavePhase(leave, now) {
+      if (now >= leave.arriveAt) {
+        return { key: "late", label: "Time's up — arrive time passed", target: leave.arriveAt, start: leave.doorAt, remain: 0, progress: 0 };
+      }
+      if (now >= leave.doorAt) {
+        return {
+          key: "road",
+          label: "On the road — arrive in",
+          target: leave.arriveAt,
+          start: leave.doorAt,
+          remain: leave.arriveAt - now,
+          progress: (leave.arriveAt - now) / Math.max(1, leave.arriveAt - leave.doorAt)
+        };
+      }
+      if (now >= leave.readyAt) {
+        return {
+          key: "door",
+          label: "Walk out the door in",
+          target: leave.doorAt,
+          start: leave.readyAt,
+          remain: leave.doorAt - now,
+          progress: (leave.doorAt - now) / Math.max(1, leave.doorAt - leave.readyAt)
+        };
+      }
+      var start = leave.startedAt || Math.min(now, leave.readyAt);
+      return {
+        key: "ready",
+        label: "Start getting ready in",
+        target: leave.readyAt,
+        start: start,
+        remain: leave.readyAt - now,
+        progress: (leave.readyAt - now) / Math.max(1, leave.readyAt - start)
+      };
+    }
+
+    function normalizeArriveTime(value) {
+      var text = String(value == null ? "" : value).trim();
+      var match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+      if (!match) return "";
+      var hour = Number(match[1]);
+      var minute = Number(match[2]);
+      if (!isFinite(hour) || !isFinite(minute) || hour > 23 || minute > 59) return "";
+      return (hour < 10 ? "0" : "") + hour + ":" + match[2];
+    }
+
     function computeLeave(arrive, driveMin, prepMin) {
-      if (!/^\d{2}:\d{2}$/.test(arrive)) return null;
+      arrive = normalizeArriveTime(arrive);
+      if (!arrive) return null;
       var parts = arrive.split(":");
       var when = new Date();
       when.setSeconds(0, 0);
@@ -5389,28 +5638,98 @@
       }
     }
 
-    function paintLeave() {
+    function setTimeField(input, value) {
+      if (!input || document.activeElement === input) return;
+      var next = value || "";
+      if (normalizeArriveTime(input.value) === normalizeArriveTime(next) && (input.value || next)) return;
+      if (input.value !== next) input.value = next;
+    }
+
+    function restoreTimeDrafts() {
+      var quick = document.getElementById("quickTime");
+      if (remindTime && document.activeElement !== remindTime && !remindTime.value && remindTimeDraft) {
+        remindTime.value = remindTimeDraft;
+      }
+      if (quick && document.activeElement !== quick && !quick.value && quickTimeDraft) {
+        quick.value = quickTimeDraft;
+      }
+    }
+
+    function readLeaveDraft() {
+      var arriveInput = document.getElementById("leaveArrive");
+      var driveInput = document.getElementById("leaveDrive");
+      var prepInput = document.getElementById("leavePrep");
+      return {
+        arrive: normalizeArriveTime(arriveInput && arriveInput.value),
+        driveMin: whole(driveInput && driveInput.value, 240),
+        prepMin: whole(prepInput && prepInput.value, 180)
+      };
+    }
+
+    function stashLeaveDraft() {
+      if (!state || !state.leave) return;
+      var arriveInput = document.getElementById("leaveArrive");
+      var driveInput = document.getElementById("leaveDrive");
+      var prepInput = document.getElementById("leavePrep");
+      var liveArrive = normalizeArriveTime(arriveInput && arriveInput.value);
+      if (liveArrive) state.leave.arrive = liveArrive;
+      else if (!arriveInput || !arriveInput.value) state.leave.arrive = "";
+      if (driveInput && driveInput.value !== "") state.leave.driveMin = whole(driveInput.value, 240);
+      if (prepInput && prepInput.value !== "") state.leave.prepMin = whole(prepInput.value, 180);
+      save();
+    }
+
+    function paintLeave(syncFields) {
       if (!state || !state.leave) return;
       var leave = state.leave;
-      setField(document.getElementById("leaveArrive"), leave.arrive || "");
-      setField(document.getElementById("leaveDrive"), String(leave.driveMin));
-      setField(document.getElementById("leavePrep"), String(leave.prepMin));
+      if (syncFields !== false) {
+        var arriveInput = document.getElementById("leaveArrive");
+        var liveArrive = normalizeArriveTime(arriveInput && arriveInput.value);
+        if (liveArrive) leave.arrive = liveArrive;
+        else if (leave.arrive) setTimeField(arriveInput, leave.arrive);
+        else setTimeField(arriveInput, "");
+        setField(document.getElementById("leaveDrive"), String(leave.driveMin));
+        setField(document.getElementById("leavePrep"), String(leave.prepMin));
+      }
       var board = document.getElementById("leaveBoard");
       var live = !!(leave.arriveAt && leave.readyAt && leave.doorAt);
-      board.hidden = !live;
-      if (!live) return;
-      var now = Date.now();
+      setHidden(board, !live);
+      if (!live) {
+        paintLeaveTile();
+        return;
+      }
       document.getElementById("leaveReadyAt").textContent = formatLeaveTime(leave.readyAt);
       document.getElementById("leaveDoorAt").textContent = formatLeaveTime(leave.doorAt);
       document.getElementById("leaveArriveAt").textContent = formatLeaveTime(leave.arriveAt);
-      document.getElementById("leaveReadyIn").textContent = now >= leave.readyAt ? "Start now" : "in " + formatRemain(leave.readyAt - now);
-      document.getElementById("leaveDoorIn").textContent = now >= leave.doorAt ? "Leave now" : "in " + formatRemain(leave.doorAt - now);
-      document.getElementById("leaveArriveIn").textContent = now >= leave.arriveAt ? "Arrival time" : "in " + formatRemain(leave.arriveAt - now);
-      document.getElementById("leaveReadyRow").classList.toggle("is-now", now >= leave.readyAt && now < leave.doorAt);
-      document.getElementById("leaveDoorRow").classList.toggle("is-now", now >= leave.doorAt && now < leave.arriveAt);
       var pushBtn = document.getElementById("leavePush");
       pushBtn.setAttribute("aria-pressed", String(!!leave.push));
       pushBtn.textContent = leave.push ? "Lock-screen reminders on" : "Remind me on the lock screen";
+      paintLeaveCountdown();
+    }
+
+    function paintLeaveCountdown() {
+      if (!state || !state.leave) return;
+      var leave = state.leave;
+      paintLeaveTile();
+      if (!(leave.arriveAt && leave.readyAt && leave.doorAt)) return;
+      var now = Date.now();
+      var phase = leavePhase(leave, now);
+      var hero = document.getElementById("leaveHero");
+      var fill = document.getElementById("leaveProgressFill");
+      var progress = document.getElementById("leaveProgress");
+      if (!hero || !fill || !progress) return;
+      var pct = Math.max(0, Math.min(100, Math.round(phase.progress * 100)));
+      hero.classList.toggle("is-door", phase.key === "door");
+      hero.classList.toggle("is-late", phase.key === "late");
+      setText(document.getElementById("leaveHeroLabel"), phase.label);
+      setText(document.getElementById("leaveHeroClock"), phase.key === "late" ? "00:00" : formatLeaveClock(phase.remain));
+      if (fill.style.width !== pct + "%") fill.style.width = pct + "%";
+      if (progress.getAttribute("aria-valuenow") !== String(pct)) progress.setAttribute("aria-valuenow", String(pct));
+      setText(document.getElementById("leaveReadyIn"), now >= leave.readyAt ? "Start now" : "in " + formatRemain(leave.readyAt - now));
+      setText(document.getElementById("leaveDoorIn"), now >= leave.doorAt ? "Leave now" : "in " + formatRemain(leave.doorAt - now));
+      setText(document.getElementById("leaveArriveIn"), now >= leave.arriveAt ? "Arrival time" : "in " + formatRemain(leave.arriveAt - now));
+      document.getElementById("leaveReadyRow").classList.toggle("is-now", now >= leave.readyAt && now < leave.doorAt);
+      document.getElementById("leaveDoorRow").classList.toggle("is-now", now >= leave.doorAt && now < leave.arriveAt);
     }
 
     function paintEssentials() {
@@ -5568,12 +5887,24 @@
       var step = state.stuckStep || pickStuckStep();
       stepEl.textContent = step;
       var running = state.timer.mode === "starter" && (state.timer.running || (state.timer.remainingSec > 0 && state.timer.remainingSec < state.timer.durationSec));
-      clock.hidden = !running && !(state.timer.mode === "starter" && state.timer.chimed);
+      setHidden(clock, !running && !(state.timer.mode === "starter" && state.timer.chimed));
       if (state.timer.mode === "starter") clock.textContent = formatClock(state.timer.remainingSec);
       if (state.timer.mode === "starter" && state.timer.running) start.textContent = "Running";
       else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) start.textContent = "Start another 2 minutes";
       else start.textContent = "Start 2 minutes";
       paintStuckSteps();
+    }
+
+    function paintStuckClock() {
+      if (!state) return;
+      var clock = document.getElementById("stuckClock");
+      var start = document.getElementById("startStuck");
+      if (!clock || !start) return;
+      var running = state.timer.mode === "starter" && (state.timer.running || (state.timer.remainingSec > 0 && state.timer.remainingSec < state.timer.durationSec));
+      setHidden(clock, !running && !(state.timer.mode === "starter" && state.timer.chimed));
+      if (state.timer.mode === "starter") setText(clock, formatClock(state.timer.remainingSec));
+      if (state.timer.mode === "starter" && state.timer.running) setText(start, "Running");
+      else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) setText(start, "Start another 2 minutes");
     }
 
     function paintStuckSteps() {
@@ -5687,15 +6018,20 @@
     }
 
     function saveLeavePlan() {
-      var arrive = document.getElementById("leaveArrive").value;
-      var driveMin = whole(document.getElementById("leaveDrive").value, 240);
-      var prepMin = whole(document.getElementById("leavePrep").value, 180);
+      var arriveInput = document.getElementById("leaveArrive");
+      var draft = readLeaveDraft();
+      var arrive = normalizeArriveTime(arriveInput && arriveInput.value) || draft.arrive || normalizeArriveTime(state.leave && state.leave.arrive);
+      var driveMin = draft.driveMin;
+      var prepMin = draft.prepMin;
+      if (!driveMin && document.getElementById("leaveDrive").value !== "0") driveMin = (state.leave && state.leave.driveMin) || 20;
+      if (!prepMin && document.getElementById("leavePrep").value !== "0") prepMin = (state.leave && state.leave.prepMin) || 20;
       var times = computeLeave(arrive, driveMin, prepMin);
       if (!times) {
-        shake(document.getElementById("leaveArrive"));
+        shake(arriveInput);
         showToast("Set the arrival time.");
         return;
       }
+      if (arriveInput) arriveInput.value = arrive;
       var keepPush = !!(state.leave && state.leave.push);
       cancelLeavePushes();
       state.leave = {
@@ -5705,10 +6041,11 @@
         arriveAt: times.arriveAt,
         readyAt: times.readyAt,
         doorAt: times.doorAt,
+        startedAt: Date.now(),
         push: keepPush
       };
       save();
-      paintLeave();
+      paintLeave(true);
       paintChrome();
       if (state.leave.push) syncLeavePushes();
       if (leaveStillLive()) ensureTicker();
@@ -5720,7 +6057,7 @@
       state.leave = emptyLeave();
       document.getElementById("leaveArrive").value = "";
       save();
-      paintLeave();
+      paintLeave(true);
       paintChrome();
       showToast("Leave By cleared.");
     }
@@ -5837,6 +6174,12 @@
       });
       document.getElementById("saveLeave").addEventListener("click", saveLeavePlan);
       document.getElementById("clearLeave").addEventListener("click", clearLeavePlan);
+      ["leaveArrive", "leaveDrive", "leavePrep"].forEach(function (id) {
+        var field = document.getElementById(id);
+        field.addEventListener("input", stashLeaveDraft);
+        field.addEventListener("change", stashLeaveDraft);
+        field.addEventListener("blur", stashLeaveDraft);
+      });
       document.getElementById("leavePush").addEventListener("click", toggleLeavePush);
       document.getElementById("essList").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-action]");
@@ -6013,14 +6356,17 @@
       taskList.addEventListener("keydown", onStepKey);
 
       document.getElementById("tabDopamine").addEventListener("click", function () {
+        stashChainDraft();
         state.resetTab = "dopamine";
         save();
         paintReset();
+        paintChrome();
       });
       document.getElementById("tabShutdown").addEventListener("click", function () {
         state.resetTab = "shutdown";
         save();
         paintReset();
+        paintChrome();
       });
       document.getElementById("addBreak").addEventListener("click", function () {
         var field = document.getElementById("newBreak");
@@ -6099,10 +6445,28 @@
         paintChrome();
       });
       document.getElementById("chainInput").addEventListener("input", function () {
-        var step = state.shutdown.step;
-        if (step > 2) return;
-        state.shutdown.drafts[step] = document.getElementById("chainInput").value.slice(0, CHAIN[step].max);
+        stashChainDraft();
         save();
+      });
+      document.getElementById("chainInput").addEventListener("blur", function () {
+        stashChainDraft();
+        save();
+      });
+      document.getElementById("chainMeter").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-chain-step]");
+        if (!btn || !state.shutdown) return;
+        var target = Number(btn.dataset.chainStep);
+        if (state.shutdown.done || state.shutdown.step > 2) return;
+        stashChainDraft();
+        if (target === state.shutdown.step) return;
+        if (target > state.shutdown.step) {
+          showToast("Save this step first.");
+          return;
+        }
+        state.shutdown.step = target;
+        document.getElementById("chainMeter").dataset.sig = "";
+        save();
+        paintChain();
       });
       document.getElementById("chainLanes").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-lane]");
@@ -6123,15 +6487,16 @@
           paintChainClock();
           return;
         }
-        startChainTimer();
+        startChainTimer(true);
       });
       document.getElementById("chainNext").addEventListener("click", commitChain);
       document.getElementById("chainAgain").addEventListener("click", function () {
         state.shutdown.step = 0;
         state.shutdown.done = false;
         state.shutdown.noteId = null;
+        state.shutdown.drafts = ["", "", ""];
         document.getElementById("chainMeter").dataset.sig = "";
-        startChainTimer();
+        startChainTimer(true);
         showToast("Shutdown chain started.");
       });
       document.getElementById("editLinesLink").addEventListener("click", function () {
@@ -6333,16 +6698,23 @@
       var btn = e.target.closest("[data-remind]");
       if (!btn) return;
       setPressed(remindChips, "data-remind", btn.dataset.remind);
-      if (btn.dataset.remind !== "clock") remindTime.value = "";
+      if (btn.dataset.remind !== "clock") {
+        remindTime.value = "";
+        remindTimeDraft = "";
+      }
     });
-    remindTime.addEventListener("input", function () {
+    function persistRemindTime() {
+      remindTimeDraft = remindTime.value ? (normalizeArriveTime(remindTime.value) || remindTime.value) : "";
       if (!remindTime.value) {
         setPressed(remindChips, "data-remind", "none");
         return;
       }
       var buttons = remindChips.querySelectorAll("button");
       for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
-    });
+    }
+    remindTime.addEventListener("input", persistRemindTime);
+    remindTime.addEventListener("change", persistRemindTime);
+    remindTime.addEventListener("blur", persistRemindTime);
     tabTasks.addEventListener("click", function () {
       state.captureView = "tasks";
       save();
@@ -6385,12 +6757,18 @@
       if (!btn) return;
       setPressed(document.getElementById("quickWhen"), "data-remind", btn.dataset.remind);
       document.getElementById("quickTime").value = "";
+      quickTimeDraft = "";
     });
-    document.getElementById("quickTime").addEventListener("input", function () {
-      if (!document.getElementById("quickTime").value) return;
+    function persistQuickTime() {
+      var clock = document.getElementById("quickTime");
+      quickTimeDraft = clock.value ? (normalizeArriveTime(clock.value) || clock.value) : "";
+      if (!clock.value) return;
       var buttons = document.getElementById("quickWhen").querySelectorAll("button");
       for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", "false");
-    });
+    }
+    document.getElementById("quickTime").addEventListener("input", persistQuickTime);
+    document.getElementById("quickTime").addEventListener("change", persistQuickTime);
+    document.getElementById("quickTime").addEventListener("blur", persistQuickTime);
     document.getElementById("addLane").addEventListener("click", addLane);
     document.getElementById("newLaneColors").addEventListener("click", function (e) {
       var btn = e.target.closest("[data-color]");
@@ -6595,7 +6973,7 @@
       paintSlots();
       paintTodayMeta();
       paintTimerFace();
-      paintLeave();
+      paintLeave(false);
       paintEssentials();
       paintStuck();
       paintChrome();
@@ -6622,7 +7000,7 @@
         paintChrome();
         showToast("New day. Today's checks are clear.");
       }
-      paintLeave();
+      paintLeaveCountdown();
       checkReminders();
     }, 4000);
 
