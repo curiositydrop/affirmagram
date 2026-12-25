@@ -860,6 +860,54 @@
       font-weight: 700;
     }
     .leave-times { display: grid; gap: 10px; margin-top: 14px; }
+    .leave-hero {
+      text-align: center;
+      padding: 4px 0 8px;
+    }
+    .leave-hero-label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .leave-hero.is-door .leave-hero-label,
+    .leave-hero.is-door .leave-hero-clock { color: var(--paper); }
+    .leave-hero.is-late .leave-hero-label,
+    .leave-hero.is-late .leave-hero-clock { color: var(--danger); }
+    .leave-hero-clock {
+      margin: 10px 0 0;
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text);
+    }
+    .leave-progress {
+      margin: 16px 0 4px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(243, 240, 234, 0.1);
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .leave-progress > span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #c9a15a, var(--paper));
+      transform-origin: left center;
+      transition: width 0.25s linear;
+    }
+    .leave-hero.is-door .leave-progress > span {
+      background: linear-gradient(90deg, #d7a24a, #f0d7a2);
+    }
+    .leave-hero.is-late .leave-progress > span {
+      width: 0 !important;
+      background: var(--danger);
+    }
     .leave-slot {
       display: flex;
       justify-content: space-between;
@@ -868,7 +916,6 @@
       padding: 12px 0;
       border-top: 1px solid var(--line);
     }
-    .leave-slot:first-child { border-top: 0; padding-top: 0; }
     .leave-slot strong {
       font-size: 20px;
       letter-spacing: -0.03em;
@@ -1335,6 +1382,13 @@
         <button type="button" class="btn wide" id="clearLeave">Clear</button>
       </div>
       <div class="card leave-times" id="leaveBoard" hidden>
+        <div class="leave-hero" id="leaveHero">
+          <p class="leave-hero-label" id="leaveHeroLabel">Start getting ready in</p>
+          <p class="leave-hero-clock" id="leaveHeroClock">00:00</p>
+          <div class="leave-progress" id="leaveProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Time remaining until the next Leave By step">
+            <span id="leaveProgressFill"></span>
+          </div>
+        </div>
         <div class="leave-slot" id="leaveReadyRow">
           <div>
             <span>Start getting ready</span>
@@ -1716,6 +1770,7 @@
         arriveAt: null,
         readyAt: null,
         doorAt: null,
+        startedAt: null,
         push: false
       };
     }
@@ -2058,10 +2113,12 @@
       base.arriveAt = cleanTime(raw.arriveAt);
       base.readyAt = cleanTime(raw.readyAt);
       base.doorAt = cleanTime(raw.doorAt);
+      base.startedAt = cleanTime(raw.startedAt);
       base.push = !!raw.push;
       if (!base.arriveAt) {
         base.readyAt = null;
         base.doorAt = null;
+        base.startedAt = null;
         base.push = false;
       }
       return base;
@@ -5381,6 +5438,52 @@
       return s + "s";
     }
 
+    function formatLeaveClock(ms) {
+      var total = Math.max(0, Math.ceil(ms / 1000));
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      var mm = (m < 10 ? "0" : "") + m;
+      var ss = (s < 10 ? "0" : "") + s;
+      if (h > 0) return (h < 10 ? "0" : "") + h + ":" + mm + ":" + ss;
+      return mm + ":" + ss;
+    }
+
+    function leavePhase(leave, now) {
+      if (now >= leave.arriveAt) {
+        return { key: "late", label: "Time's up — arrive time passed", target: leave.arriveAt, start: leave.doorAt, remain: 0, progress: 0 };
+      }
+      if (now >= leave.doorAt) {
+        return {
+          key: "road",
+          label: "On the road — arrive in",
+          target: leave.arriveAt,
+          start: leave.doorAt,
+          remain: leave.arriveAt - now,
+          progress: (leave.arriveAt - now) / Math.max(1, leave.arriveAt - leave.doorAt)
+        };
+      }
+      if (now >= leave.readyAt) {
+        return {
+          key: "door",
+          label: "Walk out the door in",
+          target: leave.doorAt,
+          start: leave.readyAt,
+          remain: leave.doorAt - now,
+          progress: (leave.doorAt - now) / Math.max(1, leave.doorAt - leave.readyAt)
+        };
+      }
+      var start = leave.startedAt || Math.min(now, leave.readyAt);
+      return {
+        key: "ready",
+        label: "Start getting ready in",
+        target: leave.readyAt,
+        start: start,
+        remain: leave.readyAt - now,
+        progress: (leave.readyAt - now) / Math.max(1, leave.readyAt - start)
+      };
+    }
+
     function normalizeArriveTime(value) {
       var text = String(value == null ? "" : value).trim();
       var match = text.match(/^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
@@ -5501,6 +5604,17 @@
       board.hidden = !live;
       if (!live) return;
       var now = Date.now();
+      var phase = leavePhase(leave, now);
+      var hero = document.getElementById("leaveHero");
+      var fill = document.getElementById("leaveProgressFill");
+      var progress = document.getElementById("leaveProgress");
+      var pct = Math.max(0, Math.min(100, Math.round(phase.progress * 100)));
+      hero.classList.toggle("is-door", phase.key === "door");
+      hero.classList.toggle("is-late", phase.key === "late");
+      document.getElementById("leaveHeroLabel").textContent = phase.label;
+      document.getElementById("leaveHeroClock").textContent = phase.key === "late" ? "00:00" : formatLeaveClock(phase.remain);
+      fill.style.width = pct + "%";
+      progress.setAttribute("aria-valuenow", String(pct));
       document.getElementById("leaveReadyAt").textContent = formatLeaveTime(leave.readyAt);
       document.getElementById("leaveDoorAt").textContent = formatLeaveTime(leave.doorAt);
       document.getElementById("leaveArriveAt").textContent = formatLeaveTime(leave.arriveAt);
@@ -5811,6 +5925,7 @@
         arriveAt: times.arriveAt,
         readyAt: times.readyAt,
         doorAt: times.doorAt,
+        startedAt: Date.now(),
         push: keepPush
       };
       save();
