@@ -1382,7 +1382,7 @@
       <p class="view-sub">One tiny step and a two-minute start.</p>
       <div class="card">
         <p class="field-label">This 2-minute start</p>
-        <p class="starter-step" id="stuckStep">Stand up and touch the thing.</p>
+        <p class="starter-step" id="stuckStep">Pick up 5 things in the room and put them away.</p>
         <p class="starter-clock" id="stuckClock" hidden>2:00</p>
         <button type="button" class="btn primary wide" id="startStuck">Start 2 minutes</button>
         <button type="button" class="btn wide" id="nextStuck">Another tiny step</button>
@@ -1454,6 +1454,13 @@
     var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings", "reset", "dump", "leave", "essentials", "stuck"];
     var DEFAULT_ESSENTIALS = ["Meds", "Water", "Keys & Wallet", "Dinner"];
     var STUCK_STEPS = [
+      "Pick up 5 things in the room and put them away.",
+      "Reply to one text or email you've been putting off.",
+      "Clear the dishes off the counter or out of the sink.",
+      "Open the bill, form, or message you're avoiding—just look at it.",
+      "Write down the next 3 tiny steps for the task you're stuck on."
+    ];
+    var OLD_STUCK_STEPS = [
       "Stand up and touch the thing.",
       "Open the app, tab, or drawer.",
       "Write the first ugly sentence.",
@@ -1783,6 +1790,7 @@
       base.leave = normalizeLeave(raw.leave);
       base.stuckStep = clip(raw.stuckStep, 80).trim();
       base.stuckSteps = normalizeStuckSteps(raw.stuckSteps);
+      migrateStuckSteps(base);
 
       var t = raw.timer || {};
       var mode = t.mode === "break" || t.mode === "shutdown" || t.mode === "starter" ? t.mode : "focus";
@@ -1988,6 +1996,34 @@
         items.push({ id: clip(item && item.id, 40).trim() || uid(), text: text });
       }
       return items.length ? items : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+    }
+
+    function stuckStepTexts(steps) {
+      var texts = [];
+      if (!Array.isArray(steps)) return texts;
+      for (var i = 0; i < steps.length; i++) {
+        var item = steps[i];
+        texts.push(typeof item === "string" ? item : (item && item.text) || "");
+      }
+      return texts;
+    }
+
+    function isOldDefaultStuckSteps(steps) {
+      var texts = stuckStepTexts(steps);
+      if (texts.length !== OLD_STUCK_STEPS.length) return false;
+      for (var i = 0; i < OLD_STUCK_STEPS.length; i++) {
+        if (texts[i] !== OLD_STUCK_STEPS[i]) return false;
+      }
+      return true;
+    }
+
+    function migrateStuckSteps(base) {
+      if (!base || !isOldDefaultStuckSteps(base.stuckSteps)) return;
+      base.stuckSteps = STUCK_STEPS.map(function (text, index) {
+        return { id: "stuck" + index, text: text };
+      });
+      var oldIndex = OLD_STUCK_STEPS.indexOf(base.stuckStep);
+      if (oldIndex !== -1) base.stuckStep = STUCK_STEPS[oldIndex];
     }
 
     function normalizeEssentials(raw) {
