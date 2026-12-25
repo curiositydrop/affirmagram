@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ADHD Buffer">
-  <link rel="manifest" href="./manifest.json?v=10">
+  <link rel="manifest" href="./manifest.json?v=11">
   <link rel="icon" type="image/png" href="./icon-192.png?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
   <meta property="og:title" content="ADHD Buffer">
@@ -55,7 +55,7 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom) + var(--preview-bar));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom) + var(--preview-bar));
     }
     .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-mark {
@@ -104,28 +104,43 @@
       bottom: var(--preview-bar);
       z-index: 6;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 2px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: #101319;
       border-top: 1px solid var(--line);
-      padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     }
     .tabbar button {
-      min-height: 48px;
+      min-height: 56px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 14px;
       background: transparent;
       color: var(--faint);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 0 1px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .tabbar button svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .tabbar button[aria-current="page"] { color: var(--text); background: #1c212b; }
     .timer-pill {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(70px + env(safe-area-inset-bottom) + var(--preview-bar));
+      bottom: calc(78px + env(safe-area-inset-bottom) + var(--preview-bar));
       z-index: 6;
       max-width: calc(100% - 32px);
       min-height: 44px;
@@ -139,7 +154,14 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .view-title { margin: 2px 0 12px; font-size: 28px; letter-spacing: -0.04em; }
+    .view-title { margin: 2px 0 4px; font-size: 28px; letter-spacing: -0.04em; }
+    .view-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .slot-buffer { width: 100%; margin: 10px 0 4px; min-height: 48px; font-weight: 700; }
     .hint-line { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
     .lane-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
     .lane-row input { flex: 1; min-width: 0; }
@@ -1020,7 +1042,7 @@
         <button type="button" class="tile wide" data-go="reset"><strong>Reset &amp; Shutdown</strong><span class="tile-stat" id="tileReset">Breaks &amp; end of day</span></button>
         <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
         <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
-        <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
+        <button type="button" class="tile" data-go="notes"><strong>Notes &amp; Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
         <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
         <button type="button" class="tile" data-go="dump"><strong>Brain Dump</strong><span class="tile-stat" id="tileDump">Inbox empty</span></button>
         <button type="button" class="tile" data-go="stuck"><strong>Stuck?</strong><span class="tile-stat" id="tileStuck">2-minute start</span></button>
@@ -1037,6 +1059,7 @@
         <h2 class="view-title">Visual Timer</h2>
         <button type="button" class="chime" aria-pressed="true">Chime</button>
       </div>
+      <p class="view-sub">A shrinking disk for focused work time.</p>
     <section class="card timer" id="timerCard" aria-labelledby="timerTitle">
       <p class="kicker" id="timerKicker">Timer</p>
       <p class="timer-title is-empty" id="timerTitle">Tap Focus on a task</p>
@@ -1072,11 +1095,11 @@
 
     <section class="view" data-view="focus" hidden>
       <h2 class="view-title" id="todayTitle">Today's Focus</h2>
+      <p class="view-sub">Up to three tasks for today only.</p>
       <div class="section-head">
         <p class="meta" id="todayMeta">0 of 3 done</p>
         <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
       </div>
-      <p class="hint-line">Up to 3 tasks. Tap a title or Edit to change it. Swipe left or tap Delete to remove it.</p>
       <div id="slotList"></div>
       <p class="empty" id="focusEmpty" hidden>No tasks for today yet.</p>
       <div class="card" id="focusAddCard">
@@ -1090,7 +1113,8 @@
 
     <section class="view" data-view="notes" hidden>
     <section aria-labelledby="captureTitle">
-      <h2 class="block-title" id="captureTitle">Notes &amp; Tasks</h2>
+      <h2 class="view-title" id="captureTitle">Notes &amp; Tasks</h2>
+      <p class="view-sub">Capture notes, checklists, and queued tasks.</p>
       <div class="card">
         <textarea id="noteText" rows="3" maxlength="500" placeholder="Title - item 1, item 2 (commas make a checklist)" autocomplete="off" autocapitalize="sentences" aria-label="Notes and tasks"></textarea>
         <p class="hint">A heading plus a list becomes a tap-to-check list.</p>
@@ -1136,6 +1160,7 @@
 
     <section class="view" data-view="remind" hidden>
       <h2 class="view-title">Quick Reminder</h2>
+      <p class="view-sub">Set a nudge for something you might forget.</p>
       <div class="card">
         <textarea id="remindText" rows="2" maxlength="200" placeholder="What to remember, then pick a time" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
         <p class="field-label">When</p>
@@ -1170,7 +1195,7 @@
     <section class="view" data-view="board" hidden>
     <section class="card board" aria-labelledby="boardTitle">
       <div class="home-row">
-        <h2 id="boardTitle">New Leaf Momentum</h2>
+        <h2 id="boardTitle">Daily Momentum</h2>
         <button type="button" class="btn" id="editBoard">Edit</button>
       </div>
       <div id="boardEdit" hidden>
@@ -1194,7 +1219,7 @@
 
     <section class="view" data-view="settings" hidden>
       <h2 class="view-title">Categories &amp; Settings</h2>
-      <p class="hint-line">3 categories is the sweet spot, but make it yours.</p>
+      <p class="view-sub">Rename categories, reminder tone, and backups.</p>
       <div id="laneEditor"></div>
       <div class="card" style="margin-top:12px">
         <p class="field-label">New category</p>
@@ -1240,6 +1265,7 @@
 
     <section class="view" data-view="reset" hidden>
       <h2 class="view-title">Reset &amp; Shutdown</h2>
+      <p class="view-sub">Take a short break or close the day.</p>
       <div class="tabs" id="resetTabs" role="tablist" aria-label="Reset and shutdown">
         <button type="button" id="tabDopamine" role="tab" aria-selected="true">Dopamine Menu</button>
         <button type="button" id="tabShutdown" role="tab" aria-selected="false">Shutdown Chain</button>
@@ -1273,7 +1299,7 @@
 
     <section class="view" data-view="dump" hidden>
       <h2 class="view-title">Brain Dump</h2>
-      <p class="hint-line">Park a stray thought so it stops pulling at you. Sort it later in one tap.</p>
+      <p class="view-sub">Park stray thoughts so they stop pulling.</p>
       <div class="card">
         <textarea id="dumpText" rows="3" maxlength="500" placeholder="Park a stray thought, then tap Park it" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
         <button type="button" class="btn primary wide" id="saveDumpItem">Park it</button>
@@ -1284,7 +1310,7 @@
 
     <section class="view" data-view="leave" hidden>
       <h2 class="view-title">Leave By</h2>
-      <p class="hint-line">Time blindness helper. Enter when you need to arrive, then the drive and a prep buffer.</p>
+      <p class="view-sub">See when to get ready and leave.</p>
       <div class="card">
         <label class="field"><span>Need to arrive</span><input id="leaveArrive" type="time" aria-label="Arrival time" placeholder="Arrival time"></label>
         <label class="field"><span>Drive time (minutes)</span><input id="leaveDrive" type="number" inputmode="numeric" min="0" max="240" value="20" aria-label="Drive time in minutes" placeholder="Minutes of driving"></label>
@@ -1323,7 +1349,7 @@
 
     <section class="view" data-view="essentials" hidden>
       <h2 class="view-title">Daily Essentials</h2>
-      <p class="hint-line">One tap. A new day clears the checks with no guilt.</p>
+      <p class="view-sub">Tap daily basics. Checks reset each morning.</p>
       <button type="button" class="btn wide" id="editEssentials">Edit list</button>
       <div id="essList"></div>
       <div class="card" style="margin-top:12px">
@@ -1337,7 +1363,7 @@
 
     <section class="view" data-view="stuck" hidden>
       <h2 class="view-title">Stuck?</h2>
-      <p class="hint-line">One tiny step. Two minutes. Momentum first.</p>
+      <p class="view-sub">One tiny step and a two-minute start.</p>
       <div class="card">
         <p class="field-label">This 2-minute start</p>
         <p class="starter-step" id="stuckStep">Stand up and touch the thing.</p>
@@ -1362,12 +1388,26 @@
   </div>
   <button type="button" id="timerPill" class="timer-pill" hidden>Timer</button>
   <nav class="tabbar" aria-label="Screens">
-    <button type="button" data-go="home" aria-current="page">Home</button>
-    <button type="button" data-go="focus">Focus</button>
-    <button type="button" data-go="timer">Timer</button>
-    <button type="button" data-go="notes">Tasks</button>
-    <button type="button" data-go="remind">Remind</button>
-    <button type="button" data-go="reset">Reset</button>
+    <button type="button" data-go="home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"></path><path d="M7 10.5V20h10v-9.5"></path></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" data-go="focus">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>Focus</span>
+    </button>
+    <button type="button" data-go="notes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11"></path><path d="M8 12h11"></path><path d="M8 17h11"></path><path d="M4.5 7h.01"></path><path d="M4.5 12h.01"></path><path d="M4.5 17h.01"></path></svg>
+      <span>Tasks</span>
+    </button>
+    <button type="button" data-go="timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"></circle><path d="M12 13V9"></path><path d="M9 4h6"></path></svg>
+      <span>Timer</span>
+    </button>
+    <button type="button" data-go="remind">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16z"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
+      <span>Remind</span>
+    </button>
   </nav>
 
   <div id="toast" class="toast" hidden role="status">
@@ -1390,8 +1430,8 @@
     var KEY = "focusHub.mike.v1";
     var PRESETS = [5, 15, 25, 45];
     var DEFAULT_LANES = [
-      { id: "newleaf", name: "New Leaf Painting", color: "#3ecf8e" },
-      { id: "bandtro", name: "BANDtroductions", color: "#c9a0ff" },
+      { id: "newleaf", name: "Work", color: "#3ecf8e" },
+      { id: "bandtro", name: "Projects", color: "#c9a0ff" },
       { id: "life", name: "Home / Life", color: "#9ec9ef" }
     ];
     var PALETTE = ["#3ecf8e", "#c9a0ff", "#e0a045", "#9ec9ef", "#f0a8a4", "#8fd0c6"];
@@ -1613,7 +1653,7 @@
         notes: [],
         board: {
           weekStart: thisMonday(),
-          title: "New Leaf Momentum",
+          title: "Daily Momentum",
           moneyLabel: "$ Booked This Week",
           booked: 0,
           metrics: [
@@ -1777,7 +1817,11 @@
       }
       base.board = {
         weekStart: weekStart,
-        title: clip(board.title, 40).trim() || "New Leaf Momentum",
+        title: (function () {
+          var title = clip(board.title, 40).trim();
+          if (!title || title === "New Leaf Momentum") return "Daily Momentum";
+          return title;
+        })(),
         moneyLabel: clip(board.moneyLabel, 40).trim() || "$ Booked This Week",
         booked: moneyNum(board.booked),
         metrics: metrics
@@ -2516,6 +2560,13 @@
       deleteBtn.textContent = "Delete";
       tools.appendChild(editBtn);
       tools.appendChild(deleteBtn);
+      var bufferBtn = document.createElement("button");
+      bufferBtn.type = "button";
+      bufferBtn.className = "btn slot-buffer";
+      bufferBtn.dataset.action = "buffer";
+      bufferBtn.textContent = "Buffer It";
+      bufferBtn.setAttribute("aria-label", "Buffer " + slot.title + " for later");
+      article.appendChild(bufferBtn);
       article.appendChild(breakdown);
       article.appendChild(energy);
       article.appendChild(actions);
@@ -3534,6 +3585,62 @@
         save();
         paintSlots();
         paintTodayMeta();
+        paintChrome();
+      });
+    }
+
+    function bufferFocusTask(id) {
+      var slot = slotById(id);
+      if (!slot || !slot.title.trim()) return;
+      var copy = {
+        title: slot.title,
+        firstStep: slot.firstStep,
+        energy: slot.energy,
+        done: slot.done,
+        steps: copySteps(slot.steps),
+        stepsOpen: slot.stepsOpen
+      };
+      var steps = copySteps(slot.steps);
+      var first = clip(slot.firstStep, 120).trim();
+      if (first && !steps.some(function (step) { return step.text === first; })) {
+        steps.unshift({ id: uid(), text: first, done: false });
+      }
+      var task = addCaptured(slot.title.trim().slice(0, 500), slot.id, "medium", null, null);
+      task.steps = [];
+      task.stepsOpen = false;
+      task.checklist = steps.map(function (step) {
+        return { id: uid(), text: step.text, done: !!step.done };
+      });
+      slot.title = "";
+      slot.firstStep = "";
+      slot.energy = "green";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      if (editingSlotId === id) editingSlotId = null;
+      state.captureView = "tasks";
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintCapture();
+      paintTimerFace();
+      paintChrome();
+      showToast("Buffered for later — no guilt.", "Undo", function () {
+        slot.title = copy.title;
+        slot.firstStep = copy.firstStep;
+        slot.energy = copy.energy;
+        slot.done = copy.done;
+        slot.steps = copy.steps;
+        slot.stepsOpen = copy.stepsOpen;
+        state.tasks = state.tasks.filter(function (item) { return item.id !== task.id; });
+        state.notes = state.notes.filter(function (item) { return item.id !== task.noteId; });
+        slotSig = "";
+        save();
+        paintSlots();
+        paintTodayMeta();
+        paintCapture();
         paintChrome();
       });
     }
@@ -6145,6 +6252,7 @@
       if (btn.dataset.action === "edit") startEditSlot(id);
       if (btn.dataset.action === "save-edit") saveEditSlot(id);
       if (btn.dataset.action === "delete") clearSlotTask(id);
+      if (btn.dataset.action === "buffer") bufferFocusTask(id);
     });
     document.getElementById("addFocusTask").addEventListener("click", addFocusTask);
     document.getElementById("focusAddTitle").addEventListener("keydown", function (e) {
