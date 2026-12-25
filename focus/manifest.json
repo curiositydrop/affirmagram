@@ -1,7 +1,7 @@
 {
-  "name": "ADHD Sidekick",
-  "short_name": "ADHD Sidekick",
-  "description": "One screen at a time. Your focus sidekick.",
+  "name": "ADHD Buffer",
+  "short_name": "ADHD Buffer",
+  "description": "One screen at a time. A calm buffer for the day.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

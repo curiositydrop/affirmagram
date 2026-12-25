@@ -6,19 +6,20 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ADHD Sidekick">
-  <link rel="manifest" href="./manifest.json?v=7">
+  <meta name="apple-mobile-web-app-title" content="ADHD Buffer">
+  <link rel="manifest" href="./manifest.json?v=12">
   <link rel="icon" type="image/png" href="./icon-192.png?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
-  <meta property="og:title" content="ADHD Sidekick">
-  <meta property="og:description" content="One screen at a time. Your focus sidekick.">
+  <meta property="og:title" content="ADHD Buffer">
+  <meta property="og:description" content="One screen at a time. A calm buffer for the day.">
   <meta property="og:image" content="https://affirmagram.netlify.app/focus/icon-512.png?v=7">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0c0e12">
   <meta name="format-detection" content="telephone=no">
-  <title>ADHD Sidekick</title>
+  <title>ADHD Buffer</title>
   <style>
     :root {
+      --preview-bar: 0px;
       --bg: #0c0e12;
       --card: #161a21;
       --field: #0e1116;
@@ -54,7 +55,7 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom) + var(--preview-bar));
     }
     .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-mark {
@@ -80,51 +81,68 @@
       font-size: 14px;
       font-weight: 700;
     }
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .tiles { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
     .tile {
-      min-height: 118px;
-      padding: 14px;
+      min-height: 76px;
+      padding: 14px 16px;
       border-radius: 18px;
       border: 1px solid var(--line);
       background: var(--card);
       text-align: left;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 4px;
     }
-    .tile.wide { grid-column: 1 / -1; min-height: 88px; }
+    .tile-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
     .tile strong { font-size: 18px; letter-spacing: -0.03em; line-height: 1.2; }
-    .tile-stat { color: var(--paper); font-size: 14px; font-weight: 700; }
+    .tile-desc { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.35; }
+    .tile-badge { color: var(--paper); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .tile-badge[hidden] { display: none; }
     .tabbar {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: var(--preview-bar);
       z-index: 6;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 2px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: #101319;
       border-top: 1px solid var(--line);
-      padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     }
     .tabbar button {
-      min-height: 48px;
+      min-height: 56px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 14px;
       background: transparent;
       color: var(--faint);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 0 1px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .tabbar button svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .tabbar button[aria-current="page"] { color: var(--text); background: #1c212b; }
     .timer-pill {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(70px + env(safe-area-inset-bottom));
+      bottom: calc(78px + env(safe-area-inset-bottom) + var(--preview-bar));
       z-index: 6;
       max-width: calc(100% - 32px);
       min-height: 44px;
@@ -138,7 +156,14 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .view-title { margin: 2px 0 12px; font-size: 28px; letter-spacing: -0.04em; }
+    .view-title { margin: 2px 0 4px; font-size: 28px; letter-spacing: -0.04em; }
+    .view-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .slot-buffer { width: 100%; margin: 10px 0 4px; min-height: 48px; font-weight: 700; }
     .hint-line { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
     .lane-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
     .lane-row input { flex: 1; min-width: 0; }
@@ -159,7 +184,7 @@
     }
     .swatches button[aria-pressed="true"] { border-color: #f3f0ea; }
     .chips.wrap { flex-wrap: wrap; }
-    .chips.wrap button { flex: 1 1 30%; }
+    .chips.wrap button { flex: 1 1 calc(50% - 8px); min-width: 0; }
 
     .top {
       display: flex;
@@ -335,7 +360,39 @@
     }
     .slot h2 { color: var(--ink, var(--text)); }
     .slot.is-loaded { border-color: var(--lane); }
-    .slot.is-done input[data-field="title"] { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+    .slot.is-done input[data-field="title"],
+    .slot.is-done .slot-title { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+    .slot-title {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .slot-cat { margin: 6px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .slot-step { margin: 8px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+    .slot-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .slot-tools .btn { min-height: 44px; font-weight: 700; }
+    #focusAddCard { margin-top: 14px; }
+    #focusAddTitle { margin-top: 4px; }
+    .ess-edit {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+    .stuck-step-row { margin-top: 8px; }
+    .stuck-step-row .step-add { flex-wrap: wrap; }
+    .stuck-step-row .step-add input { flex: 1 1 100%; }
+    #focusAddLanes button,
+    .slot [data-slot-lanes] button { flex: 1 1 100%; }
 
     .field { display: block; margin-top: 12px; }
     .field span {
@@ -405,6 +462,10 @@
     #noteSearch { margin-top: 10px; }
     #saveTask { margin-top: 12px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+    .tabs.three { grid-template-columns: 1fr 1fr 1fr; }
+    .tabs.three button { font-size: 14px; padding: 0 4px; }
+    .tabs.four { grid-template-columns: 1fr 1fr; }
+    .tabs.four button { font-size: 15px; padding: 0 8px; }
     .tabs button {
       min-height: 48px;
       border-radius: 14px;
@@ -710,6 +771,159 @@
     .line-row input { flex: 1; min-width: 0; }
     .push-card p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
     .push-status { margin: 8px 0 0; color: var(--paper); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .check-list { list-style: none; margin: 10px 0 0; padding: 0; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 4px 0;
+    }
+    .check-row button.check-tap {
+      flex: 1;
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 4px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-weight: 650;
+    }
+    .check-box {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      border-radius: 8px;
+      border: 2px solid rgba(243, 240, 234, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .check-row.is-done .check-box {
+      background: #1f8f58;
+      border-color: transparent;
+      color: #f4fff9;
+    }
+    .check-row.is-done .check-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      color: var(--muted);
+    }
+    .check-text { overflow-wrap: anywhere; }
+    .check-add { display: flex; gap: 8px; margin-top: 8px; }
+    .check-add input { flex: 1; min-width: 0; }
+    .done-text {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      color: var(--muted);
+    }
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      margin-top: 10px;
+      border-radius: 20px;
+      touch-action: pan-y;
+    }
+    .swipe-row .card { margin-top: 0; }
+    .swipe-front {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      transition: transform 160ms ease;
+      background: var(--card);
+    }
+    .swipe-row.is-dragging .swipe-front { transition: none; }
+    .swipe-del {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 92px;
+      border: 0;
+      background: #5a2a28;
+      color: #ffe1de;
+      font-weight: 700;
+    }
+    .row-delete {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: var(--faint);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .leave-times { display: grid; gap: 10px; margin-top: 14px; }
+    .leave-slot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .leave-slot:first-child { border-top: 0; padding-top: 0; }
+    .leave-slot strong {
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .leave-slot span { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .leave-slot.is-now strong { color: var(--paper); }
+    .ess-row {
+      width: 100%;
+      min-height: 56px;
+      margin-top: 8px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .ess-row.is-done { color: var(--muted); }
+    .ess-row.is-done .ess-name { text-decoration: line-through; text-decoration-thickness: 2px; }
+    .ess-row.is-done .check-box {
+      background: #1f8f58;
+      border-color: transparent;
+      color: #f4fff9;
+    }
+    .ess-row .check-tap { padding: 0; background: transparent; border: 0; }
+    .swipe-row .ess-row,
+    .swipe-row .step-add.swipe-front {
+      border-radius: 20px;
+      background: var(--card);
+    }
+    .dump-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .dump-actions .btn { min-height: 44px; font-size: 14px; font-weight: 700; padding: 0 6px; }
+    .starter-step {
+      margin: 8px 0 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .starter-clock {
+      margin: 16px 0 0;
+      text-align: center;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
     .foot { margin: 18px 0 0; text-align: center; color: var(--faint); font-size: 13px; }
     .noscript { margin: 16px; color: var(--text); }
 
@@ -808,14 +1022,14 @@
   </style>
 </head>
 <body>
-  <noscript><p class="noscript">Focus Hub keeps notes on this phone and needs JavaScript to do that.</p></noscript>
+  <noscript><p class="noscript">ADHD Buffer keeps notes on this phone and needs JavaScript to do that.</p></noscript>
   <div class="app">
     <section class="view" data-view="home">
       <div class="home-row">
         <div class="brand-lockup">
           <img class="brand-mark" src="./icon-192.png?v=7" width="44" height="44" alt="">
           <div class="brand-copy">
-            <h1 class="brand">ADHD Sidekick</h1>
+            <h1 class="brand">ADHD Buffer</h1>
             <p class="tagline">One screen at a time. No clutter.</p>
           </div>
         </div>
@@ -826,16 +1040,29 @@
       </div>
       <label class="card crumb">
         <span class="crumb-label">Note for Tomorrow</span>
-        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
+        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where you left off for tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
       </label>
       <div class="tiles">
-        <button type="button" class="tile wide" data-go="reset"><strong>Reset &amp; Shutdown</strong><span class="tile-stat" id="tileReset">Breaks &amp; end of day</span></button>
-        <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
-        <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
-        <button type="button" class="tile" data-go="notes"><strong>Notes → Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
-        <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
-        <button type="button" class="tile" data-go="board"><strong>Scoreboard</strong><span class="tile-stat" id="tileBoard">$0</span></button>
-        <button type="button" class="tile" data-go="settings"><strong>Edit Categories &amp; Settings</strong><span class="tile-stat">Categories, tone, backup</span></button>
+        <button type="button" class="tile" data-go="stuck">
+          <span class="tile-top"><strong>Stuck?</strong><span class="tile-badge" id="tileStuck" hidden></span></span>
+          <span class="tile-desc">Pick one tiny 2-minute step to get moving.</span>
+        </button>
+        <button type="button" class="tile" data-go="leave">
+          <span class="tile-top"><strong>Leave By</strong><span class="tile-badge" id="tileLeave" hidden></span></span>
+          <span class="tile-desc">Countdown so you get out the door on time.</span>
+        </button>
+        <button type="button" class="tile" data-go="essentials">
+          <span class="tile-top"><strong>Daily Essentials</strong><span class="tile-badge" id="tileEssentials">0 of 4</span></span>
+          <span class="tile-desc">Daily basics like water, food, meds, and keys.</span>
+        </button>
+        <button type="button" class="tile" data-go="reset">
+          <span class="tile-top"><strong>Reset &amp; Shutdown</strong></span>
+          <span class="tile-desc">Take a quick breather or wrap up your day.</span>
+        </button>
+        <button type="button" class="tile" data-go="settings">
+          <span class="tile-top"><strong>Settings &amp; Categories</strong></span>
+          <span class="tile-desc">Edit categories, chime tone, and backup.</span>
+        </button>
       </div>
       <p class="foot">On this phone only.</p>
     </section>
@@ -845,6 +1072,7 @@
         <h2 class="view-title">Visual Timer</h2>
         <button type="button" class="chime" aria-pressed="true">Chime</button>
       </div>
+      <p class="view-sub">A shrinking disk for focused work time.</p>
     <section class="card timer" id="timerCard" aria-labelledby="timerTitle">
       <p class="kicker" id="timerKicker">Timer</p>
       <p class="timer-title is-empty" id="timerTitle">Tap Focus on a task</p>
@@ -880,18 +1108,29 @@
 
     <section class="view" data-view="focus" hidden>
       <h2 class="view-title" id="todayTitle">Today's Focus</h2>
+      <p class="view-sub">Up to three tasks for today only.</p>
       <div class="section-head">
         <p class="meta" id="todayMeta">0 of 3 done</p>
         <button type="button" class="btn" id="resetToday" data-label="Reset Today">Reset Today</button>
       </div>
       <div id="slotList"></div>
+      <p class="empty" id="focusEmpty" hidden>No tasks for today yet.</p>
+      <div class="card" id="focusAddCard">
+        <p class="field-label">Add a task</p>
+        <input id="focusAddTitle" maxlength="120" placeholder="Type a task, then tap Add task" autocomplete="off" aria-label="New Today's Focus task">
+        <p class="field-label">Category</p>
+        <div class="chips wrap" id="focusAddLanes" role="group" aria-label="Category for new task"></div>
+        <button type="button" class="btn primary wide" id="addFocusTask">Add task</button>
+      </div>
     </section>
 
     <section class="view" data-view="notes" hidden>
     <section aria-labelledby="captureTitle">
-      <h2 class="block-title" id="captureTitle">Quick Notes</h2>
-      <div class="card">
-        <textarea id="noteText" rows="2" maxlength="500" placeholder="Pick up milk, or dictate a note" autocomplete="off" autocapitalize="sentences" aria-label="Quick note"></textarea>
+      <h2 class="view-title" id="captureTitle">Notes &amp; Tasks</h2>
+      <p class="view-sub">Notes, tasks, and stray thoughts in one place.</p>
+      <div class="card" id="captureCard">
+        <textarea id="noteText" rows="3" maxlength="500" placeholder="Title - item 1, item 2 (commas make a checklist)" autocomplete="off" autocapitalize="sentences" aria-label="Notes and tasks"></textarea>
+        <p class="hint">A heading plus a list becomes a tap-to-check list.</p>
         <p class="field-label">Priority</p>
         <div class="chips" id="priorityChips" role="group" aria-label="Priority">
           <button type="button" data-priority="high" aria-pressed="false">High</button>
@@ -909,25 +1148,42 @@
         <input id="remindTime" type="time" aria-label="Reminder time of day">
         <button type="button" class="btn primary wide" id="saveTask">Save &amp; Add Task</button>
       </div>
-      <div class="tabs" role="tablist" aria-label="Notes and tasks">
-        <button type="button" id="tabTasks" role="tab" aria-selected="true" aria-controls="taskPane">Tasks Queue <span class="count" id="taskCount" hidden>0</span></button>
-        <button type="button" id="tabNotes" role="tab" aria-selected="false" aria-controls="notePane">Notes Log</button>
+      <div class="tabs four" role="tablist" aria-label="Notes and tasks">
+        <button type="button" id="tabTasks" role="tab" aria-selected="true" aria-controls="taskPane">Queue <span class="count" id="taskCount" hidden>0</span></button>
+        <button type="button" id="tabNotes" role="tab" aria-selected="false" aria-controls="notePane">Notes</button>
+        <button type="button" id="tabDone" role="tab" aria-selected="false" aria-controls="donePane">Done <span class="count" id="doneCount" hidden>0</span></button>
+        <button type="button" id="tabDump" role="tab" aria-selected="false" aria-controls="dumpPane">Brain Dump <span class="count" id="dumpCount" hidden>0</span></button>
       </div>
       <div id="taskPane" role="tabpanel">
         <ul class="park-list" id="taskList"></ul>
       </div>
       <div id="notePane" role="tabpanel" hidden>
-        <input id="noteSearch" type="search" maxlength="80" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        <input id="noteSearch" type="search" maxlength="80" placeholder="Search saved notes" aria-label="Search notes" autocomplete="off">
         <div class="chips wrap" id="noteFilter" role="group" aria-label="Filter notes"></div>
         <ul class="park-list" id="noteList"></ul>
+      </div>
+      <div id="donePane" role="tabpanel" hidden>
+        <div class="section-head">
+          <p class="meta" id="doneMeta">Completed tasks stay here until you clear them.</p>
+          <button type="button" class="btn" id="clearDone" data-label="Clear">Clear</button>
+        </div>
+        <ul class="park-list" id="doneList"></ul>
+      </div>
+      <div id="dumpPane" role="tabpanel" hidden>
+        <div class="card">
+          <textarea id="dumpText" rows="3" maxlength="500" placeholder="Park a stray thought, then tap Park it" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
+          <button type="button" class="btn primary wide" id="saveDumpItem">Park it</button>
+        </div>
+        <ul class="park-list" id="dumpList"></ul>
       </div>
     </section>
     </section>
 
     <section class="view" data-view="remind" hidden>
       <h2 class="view-title">Quick Reminder</h2>
+      <p class="view-sub">Set a nudge for something you might forget.</p>
       <div class="card">
-        <textarea id="remindText" rows="2" maxlength="200" placeholder="What should I remember?" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
+        <textarea id="remindText" rows="2" maxlength="200" placeholder="What to remember, then pick a time" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
         <p class="field-label">When</p>
         <div class="chips" id="quickWhen" role="group" aria-label="Reminder time">
           <button type="button" data-remind="15" aria-pressed="false">+15m</button>
@@ -949,7 +1205,7 @@
       </div>
       <section class="card push-card" aria-labelledby="pushRemindTitle">
         <h2 id="pushRemindTitle">Enable Lock-Screen Alerts</h2>
-        <p>On iPhone, add ADHD Sidekick to your Home Screen and open it from that icon before turning this on. A browser tab cannot allow lock-screen alerts.</p>
+        <p>On iPhone, add ADHD Buffer to your Home Screen and open it from that icon before turning this on. A browser tab cannot allow lock-screen alerts.</p>
         <button type="button" class="btn primary wide" data-push-toggle aria-pressed="false">Enable Lock-Screen Alerts</button>
         <p class="push-status" data-push-status>In-app reminders work offline.</p>
       </section>
@@ -958,9 +1214,10 @@
     </section>
 
     <section class="view" data-view="board" hidden>
+    <button type="button" class="btn" data-go="settings">Back to Settings</button>
     <section class="card board" aria-labelledby="boardTitle">
       <div class="home-row">
-        <h2 id="boardTitle">New Leaf Momentum</h2>
+        <h2 id="boardTitle">Daily Momentum</h2>
         <button type="button" class="btn" id="editBoard">Edit</button>
       </div>
       <div id="boardEdit" hidden>
@@ -974,7 +1231,7 @@
       <p class="money-label" id="moneyLabel">$ Booked This Week</p>
       <p class="money" id="moneyTotal">$0</p>
       <div class="money-row">
-        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Add $" aria-label="Dollars to add">
+        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Amount, then tap +$" aria-label="Dollars to add">
         <button type="button" id="addMoney">+$</button>
       </div>
       <p class="stale" id="weekStale" hidden>This is last week's board.</p>
@@ -983,12 +1240,17 @@
     </section>
 
     <section class="view" data-view="settings" hidden>
-      <h2 class="view-title">Categories &amp; Settings</h2>
-      <p class="hint-line">3 categories is the sweet spot, but make it yours.</p>
+      <h2 class="view-title">Settings &amp; Categories</h2>
+      <p class="view-sub">Rename categories, reminder tone, and backups.</p>
+      <section class="card" aria-labelledby="momentumTitle">
+        <h2 id="momentumTitle">Daily Momentum</h2>
+        <p class="hint">Optional weekly scoreboard. Open it when you want the numbers.</p>
+        <button type="button" class="btn wide" data-go="board">Open Daily Momentum</button>
+      </section>
       <div id="laneEditor"></div>
       <div class="card" style="margin-top:12px">
         <p class="field-label">New category</p>
-        <input id="newLaneName" maxlength="40" placeholder="Category name" autocomplete="off" aria-label="New category name">
+        <input id="newLaneName" maxlength="40" placeholder="Name a new category" autocomplete="off" aria-label="New category name">
         <div class="swatches" id="newLaneColors" role="group" aria-label="Category color"></div>
         <button type="button" class="btn primary wide" id="addLane">Add category</button>
       </div>
@@ -1017,7 +1279,7 @@
       <summary>Backup / Restore</summary>
       <div class="backup-body">
         <p class="hint" id="backupMsg">Notes stay in this browser. Copy a backup so clearing Safari does not take them too.</p>
-        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a backup here" aria-label="Backup JSON"></textarea>
+        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste backup text to restore" aria-label="Backup JSON"></textarea>
         <button type="button" class="btn" id="copyBackup">Copy backup</button>
         <button type="button" class="btn" id="downloadBackup">Download</button>
         <label class="btn file-btn">Choose file
@@ -1030,6 +1292,7 @@
 
     <section class="view" data-view="reset" hidden>
       <h2 class="view-title">Reset &amp; Shutdown</h2>
+      <p class="view-sub">Take a short break or close the day.</p>
       <div class="tabs" id="resetTabs" role="tablist" aria-label="Reset and shutdown">
         <button type="button" id="tabDopamine" role="tab" aria-selected="true">Dopamine Menu</button>
         <button type="button" id="tabShutdown" role="tab" aria-selected="false">Shutdown Chain</button>
@@ -1038,7 +1301,7 @@
         <p class="hint-line">Healthy 5-minute resets. Tap 5m and the visual timer starts, so a break does not turn into a scroll hole.</p>
         <div id="breakList"></div>
         <div class="step-add">
-          <input id="newBreak" maxlength="80" placeholder="Add a 5-minute break" aria-label="New break" autocomplete="off">
+          <input id="newBreak" maxlength="80" placeholder="Name a 5-minute break" aria-label="New break" autocomplete="off">
           <button type="button" class="btn" id="addBreak">Add</button>
         </div>
       </div>
@@ -1060,15 +1323,107 @@
         </div>
       </div>
     </section>
+
+    <section class="view" data-view="leave" hidden>
+      <h2 class="view-title">Leave By</h2>
+      <p class="view-sub">See when to get ready and leave.</p>
+      <div class="card">
+        <label class="field"><span>Need to arrive</span><input id="leaveArrive" type="time" aria-label="Arrival time" placeholder="Arrival time"></label>
+        <label class="field"><span>Drive time (minutes)</span><input id="leaveDrive" type="number" inputmode="numeric" min="0" max="240" value="20" aria-label="Drive time in minutes" placeholder="Minutes of driving"></label>
+        <label class="field"><span>Prep buffer (minutes)</span><input id="leavePrep" type="number" inputmode="numeric" min="0" max="180" value="20" aria-label="Prep buffer in minutes" placeholder="Minutes to get ready"></label>
+        <button type="button" class="btn primary wide" id="saveLeave">Start countdown</button>
+        <button type="button" class="btn wide" id="clearLeave">Clear</button>
+      </div>
+      <div class="card leave-times" id="leaveBoard" hidden>
+        <div class="leave-slot" id="leaveReadyRow">
+          <div>
+            <span>Start getting ready</span>
+            <p class="hint" id="leaveReadyIn">—</p>
+          </div>
+          <strong id="leaveReadyAt">—</strong>
+        </div>
+        <div class="leave-slot" id="leaveDoorRow">
+          <div>
+            <span>Walk out the door</span>
+            <p class="hint" id="leaveDoorIn">—</p>
+          </div>
+          <strong id="leaveDoorAt">—</strong>
+        </div>
+        <div class="leave-slot">
+          <div>
+            <span>Arrive</span>
+            <p class="hint" id="leaveArriveIn">—</p>
+          </div>
+          <strong id="leaveArriveAt">—</strong>
+        </div>
+        <label class="field" style="margin-top:8px">
+          <span>Lock-screen reminders</span>
+        </label>
+        <button type="button" class="btn wide" id="leavePush" aria-pressed="false">Remind me on the lock screen</button>
+      </div>
+    </section>
+
+    <section class="view" data-view="essentials" hidden>
+      <h2 class="view-title">Daily Essentials</h2>
+      <p class="view-sub">Tap daily basics. Checks reset each morning.</p>
+      <button type="button" class="btn wide" id="editEssentials">Edit list</button>
+      <div id="essList"></div>
+      <div class="card" style="margin-top:12px">
+        <p class="field-label">Edit the list</p>
+        <div class="step-add">
+          <input id="newEssential" maxlength="40" placeholder="Name a daily essential" aria-label="New essential" autocomplete="off">
+          <button type="button" class="btn" id="addEssential">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-view="stuck" hidden>
+      <h2 class="view-title">Stuck?</h2>
+      <p class="view-sub">One tiny step and a two-minute start.</p>
+      <div class="card">
+        <p class="field-label">This 2-minute start</p>
+        <p class="starter-step" id="stuckStep">Stand up and touch the thing.</p>
+        <p class="starter-clock" id="stuckClock" hidden>2:00</p>
+        <button type="button" class="btn primary wide" id="startStuck">Start 2 minutes</button>
+        <button type="button" class="btn wide" id="nextStuck">Another tiny step</button>
+        <label class="field"><span>Or write your own</span>
+          <input id="stuckCustom" maxlength="80" placeholder="Your own 2-minute start" autocomplete="off">
+        </label>
+        <button type="button" class="btn wide" id="useStuckCustom">Use this step</button>
+      </div>
+      <h2 class="block-title">Starter steps</h2>
+      <p class="hint-line">Edit or delete any starter. Add your own tiny starts.</p>
+      <div id="stuckStepList"></div>
+      <div class="card" style="margin-top:12px">
+        <div class="step-add">
+          <input id="newStuckStep" maxlength="80" placeholder="Add a starter step" aria-label="New starter step" autocomplete="off">
+          <button type="button" class="btn" id="addStuckStep">Add</button>
+        </div>
+      </div>
+    </section>
   </div>
   <button type="button" id="timerPill" class="timer-pill" hidden>Timer</button>
   <nav class="tabbar" aria-label="Screens">
-    <button type="button" data-go="home" aria-current="page">Home</button>
-    <button type="button" data-go="focus">Focus</button>
-    <button type="button" data-go="timer">Timer</button>
-    <button type="button" data-go="notes">Notes</button>
-    <button type="button" data-go="remind">Remind</button>
-    <button type="button" data-go="reset">Reset</button>
+    <button type="button" data-go="home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"></path><path d="M7 10.5V20h10v-9.5"></path></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" data-go="focus">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>Focus</span>
+    </button>
+    <button type="button" data-go="notes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11"></path><path d="M8 12h11"></path><path d="M8 17h11"></path><path d="M4.5 7h.01"></path><path d="M4.5 12h.01"></path><path d="M4.5 17h.01"></path></svg>
+      <span>Tasks</span>
+    </button>
+    <button type="button" data-go="timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"></circle><path d="M12 13V9"></path><path d="M9 4h6"></path></svg>
+      <span>Timer</span>
+    </button>
+    <button type="button" data-go="remind">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2H4.5L6 16z"></path><path d="M10 19a2 2 0 0 0 4 0"></path></svg>
+      <span>Remind</span>
+    </button>
   </nav>
 
   <div id="toast" class="toast" hidden role="status">
@@ -1091,12 +1446,20 @@
     var KEY = "focusHub.mike.v1";
     var PRESETS = [5, 15, 25, 45];
     var DEFAULT_LANES = [
-      { id: "newleaf", name: "New Leaf Painting", color: "#3ecf8e" },
-      { id: "bandtro", name: "BANDtroductions", color: "#c9a0ff" },
+      { id: "newleaf", name: "Work", color: "#3ecf8e" },
+      { id: "bandtro", name: "Projects", color: "#c9a0ff" },
       { id: "life", name: "Home / Life", color: "#9ec9ef" }
     ];
     var PALETTE = ["#3ecf8e", "#c9a0ff", "#e0a045", "#9ec9ef", "#f0a8a4", "#8fd0c6"];
-    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings", "reset"];
+    var VIEWS = ["home", "focus", "timer", "notes", "remind", "board", "settings", "reset", "dump", "leave", "essentials", "stuck"];
+    var DEFAULT_ESSENTIALS = ["Meds", "Water", "Keys & Wallet", "Dinner"];
+    var STUCK_STEPS = [
+      "Stand up and touch the thing.",
+      "Open the app, tab, or drawer.",
+      "Write the first ugly sentence.",
+      "Put one item where it belongs.",
+      "Set a 2-minute timer and begin."
+    ];
     var TONES = ["nice", "direct", "roast"];
     var DEFAULT_LINES = {
       nice: [
@@ -1128,9 +1491,9 @@
       { id: "errand", label: "Tiny errand", steps: ["Stand up", "Do the one thing", "Mark it done"] }
     ];
     var CHAIN = [
-      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "What's still in your head?", max: 500 },
+      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
       { minutes: 3, title: "Pick Tomorrow's #1", hint: "One task. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
-      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off", max: 200 }
+      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off today", max: 200 }
     ];
 
     var state;
@@ -1169,6 +1532,16 @@
     var notePane = document.getElementById("notePane");
     var tabTasks = document.getElementById("tabTasks");
     var tabNotes = document.getElementById("tabNotes");
+    var tabDone = document.getElementById("tabDone");
+    var tabDump = document.getElementById("tabDump");
+    var dumpPane = document.getElementById("dumpPane");
+    var dumpCount = document.getElementById("dumpCount");
+    var doneList = document.getElementById("doneList");
+    var donePane = document.getElementById("donePane");
+    var doneCount = document.getElementById("doneCount");
+    var dumpList = document.getElementById("dumpList");
+    var leaveTicker = 0;
+    var stuckSpin = 0;
     var noteSearch = document.getElementById("noteSearch");
     var noteFilter = document.getElementById("noteFilter");
     var toneChips = document.getElementById("toneChips");
@@ -1260,9 +1633,13 @@
       return String(value == null ? "" : value).replace(/[\r\n]+/g, " ").slice(0, max);
     }
 
+    function clipKeep(value, max) {
+      return String(value == null ? "" : value).replace(/\r\n/g, "\n").slice(0, max);
+    }
+
     function defaultState() {
       return {
-        version: 3,
+        version: 4,
         breadcrumb: "",
         muted: false,
         tone: "roast",
@@ -1295,7 +1672,7 @@
         notes: [],
         board: {
           weekStart: thisMonday(),
-          title: "New Leaf Momentum",
+          title: "Daily Momentum",
           moneyLabel: "$ Booked This Week",
           booked: 0,
           metrics: [
@@ -1310,7 +1687,27 @@
           direct: DEFAULT_LINES.direct.slice(),
           roast: DEFAULT_LINES.roast.slice()
         },
-        shutdown: { step: 0, drafts: ["", "", ""], noteId: null, laneId: null, done: false }
+        shutdown: { step: 0, drafts: ["", "", ""], noteId: null, laneId: null, done: false },
+        stuckStep: "",
+        stuckSteps: STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; }),
+        dumps: [],
+        essentials: DEFAULT_ESSENTIALS.map(function (text, index) {
+          return { id: "ess" + index, text: text, done: false };
+        }),
+        essentialsDay: todayKey(),
+        leave: emptyLeave()
+      };
+    }
+
+    function emptyLeave() {
+      return {
+        arrive: "",
+        driveMin: 20,
+        prepMin: 20,
+        arriveAt: null,
+        readyAt: null,
+        doorAt: null,
+        push: false
       };
     }
 
@@ -1346,7 +1743,7 @@
       base.earnedDays = pruneDays(days);
 
       base.lanes = normalizeLanes(raw.lanes);
-      base.view = VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home";
+      base.view = raw.view === "dump" ? "notes" : (VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home");
       var byId = {};
       if (Array.isArray(raw.slots)) {
         for (var s = 0; s < raw.slots.length; s++) {
@@ -1373,16 +1770,22 @@
       base.tasks = captured.tasks;
       base.notes = captured.notes;
       base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
-      base.captureView = raw.captureView === "notes" ? "notes" : "tasks";
+      base.captureView = raw.view === "dump" || raw.captureView === "dump" ? "dump" : (raw.captureView === "notes" || raw.captureView === "done" ? raw.captureView : "tasks");
       base.resetTab = raw.resetTab === "shutdown" ? "shutdown" : "dopamine";
       base.pushEnabled = !!raw.pushEnabled;
       base.pushIds = cleanIdList(raw.pushIds);
       base.lines = normalizeLines(raw.lines);
       base.breaks = normalizeBreaks(raw.breaks);
       base.shutdown = normalizeShutdown(raw.shutdown, base.lanes);
+      base.dumps = normalizeDumps(raw.dumps);
+      base.essentials = normalizeEssentials(raw.essentials);
+      base.essentialsDay = /^\d{4}-\d{2}-\d{2}$/.test(raw.essentialsDay) ? raw.essentialsDay : base.essentialsDay;
+      base.leave = normalizeLeave(raw.leave);
+      base.stuckStep = clip(raw.stuckStep, 80).trim();
+      base.stuckSteps = normalizeStuckSteps(raw.stuckSteps);
 
       var t = raw.timer || {};
-      var mode = t.mode === "break" || t.mode === "shutdown" ? t.mode : "focus";
+      var mode = t.mode === "break" || t.mode === "shutdown" || t.mode === "starter" ? t.mode : "focus";
       var presetMin = PRESETS.indexOf(Number(t.presetMin)) !== -1 ? Number(t.presetMin) : 25;
       var taskId = null;
       for (var li = 0; li < base.lanes.length; li++) if (base.lanes[li].id === t.taskId) taskId = t.taskId;
@@ -1433,7 +1836,11 @@
       }
       base.board = {
         weekStart: weekStart,
-        title: clip(board.title, 40).trim() || "New Leaf Momentum",
+        title: (function () {
+          var title = clip(board.title, 40).trim();
+          if (!title || title === "New Leaf Momentum") return "Daily Momentum";
+          return title;
+        })(),
         moneyLabel: clip(board.moneyLabel, 40).trim() || "$ Booked This Week",
         booked: moneyNum(board.booked),
         metrics: metrics
@@ -1458,7 +1865,7 @@
 
     function serialize() {
       return JSON.stringify(Object.assign({}, state, {
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString()
       }), null, 2);
     }
@@ -1500,6 +1907,126 @@
     function cleanTime(value) {
       var n = Number(value);
       return isFinite(n) && n > 0 ? n : null;
+    }
+
+    function cleanChecklist(raw) {
+      var items = [];
+      if (!Array.isArray(raw)) return items;
+      for (var i = 0; i < raw.length && items.length < 40; i++) {
+        var item = raw[i];
+        if (!item || typeof item !== "object") continue;
+        var text = clip(item.text, 80).trim();
+        if (!text) continue;
+        items.push({ id: clip(item.id, 40).trim() || uid(), text: text, done: !!item.done });
+      }
+      return items;
+    }
+
+    function splitListItems(chunk) {
+      return String(chunk || "").split(/\s*(?:,|;|\band\b)\s*/i).map(function (part) {
+        return clip(part.replace(/^[-*•\d.)]+\s*/, ""), 80).trim();
+      }).filter(Boolean);
+    }
+
+    function parseChecklist(raw) {
+      var text = clipKeep(raw, 500).trim();
+      if (!text) return null;
+      var lines = text.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+      if (lines.length >= 2) {
+        var heading = clip(lines[0].replace(/[:\-–—]\s*$/, ""), 120).trim();
+        var items = [];
+        for (var i = 1; i < lines.length && items.length < 40; i++) {
+          var line = lines[i].replace(/^[-*•\d.)]+\s*/, "").trim();
+          if (!line) continue;
+          if (/[,;]/.test(line)) items = items.concat(splitListItems(line));
+          else items.push(clip(line, 80).trim());
+        }
+        items = items.filter(Boolean);
+        if (heading && items.length) return { heading: heading, items: items };
+      }
+      var match = text.match(/^(.{1,80}?)\s*[-–—:]\s+(.+)$/);
+      if (!match) return null;
+      var rest = match[2].trim();
+      var parsed = splitListItems(rest);
+      if (parsed.length < 2 && !/[,;]/.test(rest)) return null;
+      if (!parsed.length) return null;
+      return { heading: clip(match[1], 120).trim(), items: parsed.slice(0, 40) };
+    }
+
+    function checklistFromItems(items) {
+      return (items || []).map(function (text) {
+        return { id: uid(), text: clip(text, 80).trim(), done: false };
+      }).filter(function (item) { return item.text; });
+    }
+
+    function normalizeDumps(raw) {
+      var dumps = [];
+      if (!Array.isArray(raw)) return dumps;
+      for (var i = 0; i < raw.length && dumps.length < 200; i++) {
+        var item = raw[i];
+        if (!item || typeof item !== "object") continue;
+        var text = clipKeep(item.text, 500).trim();
+        if (!text) continue;
+        dumps.push({
+          id: clip(item.id, 40).trim() || uid(),
+          text: text,
+          createdAt: isFinite(Number(item.createdAt)) ? Number(item.createdAt) : Date.now()
+        });
+      }
+      return dumps;
+    }
+
+    function normalizeStuckSteps(raw) {
+      if (!Array.isArray(raw) || !raw.length) {
+        return STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+      }
+      var items = [];
+      for (var i = 0; i < raw.length && items.length < 16; i++) {
+        var item = raw[i];
+        var text = typeof item === "string" ? clip(item, 80).trim() : clip(item && item.text, 80).trim();
+        if (!text) continue;
+        items.push({ id: clip(item && item.id, 40).trim() || uid(), text: text });
+      }
+      return items.length ? items : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+    }
+
+    function normalizeEssentials(raw) {
+      if (!Array.isArray(raw) || !raw.length) {
+        return DEFAULT_ESSENTIALS.map(function (text, index) {
+          return { id: "ess" + index, text: text, done: false };
+        });
+      }
+      var items = [];
+      for (var i = 0; i < raw.length && items.length < 16; i++) {
+        var item = raw[i];
+        if (!item || typeof item !== "object") continue;
+        var text = clip(item.text, 40).trim();
+        if (!text) continue;
+        items.push({ id: clip(item.id, 40).trim() || uid(), text: text, done: !!item.done });
+      }
+      return items.length ? items : DEFAULT_ESSENTIALS.map(function (text, index) {
+        return { id: "ess" + index, text: text, done: false };
+      });
+    }
+
+    function normalizeLeave(raw) {
+      var base = emptyLeave();
+      if (!raw || typeof raw !== "object") return base;
+      base.arrive = /^\d{2}:\d{2}$/.test(String(raw.arrive || "")) ? String(raw.arrive) : "";
+      base.driveMin = whole(raw.driveMin, 240);
+      base.prepMin = whole(raw.prepMin, 180);
+      if (!base.driveMin && raw.driveMin !== 0) base.driveMin = 20;
+      if (!base.prepMin && raw.prepMin !== 0) base.prepMin = 20;
+      base.arriveAt = cleanTime(raw.arriveAt);
+      base.readyAt = cleanTime(raw.readyAt);
+      base.doorAt = cleanTime(raw.doorAt);
+      base.push = !!raw.push;
+      if (!base.arriveAt) {
+        base.readyAt = null;
+        base.doorAt = null;
+        base.push = false;
+      }
+      return base;
     }
 
     function cleanSteps(raw) {
@@ -1592,7 +2119,7 @@
         for (var n = 0; n < raw.notes.length && notes.length < 500; n++) {
           var note = raw.notes[n];
           if (!note || typeof note !== "object") continue;
-          var noteTextValue = clip(note.text, 500).trim();
+          var noteTextValue = clipKeep(note.text, 500).trim();
           if (!noteTextValue) continue;
           var noteId = clip(note.id, 40).trim() || uid();
           notes.push({
@@ -1612,7 +2139,7 @@
         for (var i = 0; i < raw.tasks.length && tasks.length < 300; i++) {
           var task = raw.tasks[i];
           if (!task || typeof task !== "object") continue;
-          var taskText = clip(task.text, 500).trim();
+          var taskText = clipKeep(task.text, 500).trim();
           if (!taskText) continue;
           var fromId = clip(task.fromParkingId, 40).trim() || null;
           tasks.push({
@@ -1629,7 +2156,8 @@
             noteId: clip(task.noteId, 40).trim() || null,
             fromParkingId: fromId,
             steps: cleanSteps(task.steps),
-            stepsOpen: !!task.stepsOpen
+            stepsOpen: !!task.stepsOpen,
+            checklist: cleanChecklist(task.checklist)
           });
           if (fromId) seenParking[fromId] = true;
         }
@@ -1674,7 +2202,8 @@
           fromParkingId: legacyId || null,
           tone: null,
           steps: [],
-          stepsOpen: false
+          stepsOpen: false,
+          checklist: []
         });
       }
       return { tasks: tasks, notes: notes };
@@ -1682,10 +2211,18 @@
 
     function rollDay() {
       var today = todayKey();
-      if (state.day === today) return false;
-      state.slots.forEach(function (slot) { slot.done = false; });
-      state.day = today;
-      return true;
+      var changed = false;
+      if (state.day !== today) {
+        state.slots.forEach(function (slot) { slot.done = false; });
+        state.day = today;
+        changed = true;
+      }
+      if (state.essentialsDay !== today) {
+        (state.essentials || []).forEach(function (item) { item.done = false; });
+        state.essentialsDay = today;
+        changed = true;
+      }
+      return changed;
     }
 
     function streakCount(days) {
@@ -1791,10 +2328,10 @@
       var lane = laneById(t.taskId);
       var slot = null;
       for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === t.taskId) slot = state.slots[i];
-      if (t.mode === "break" || t.mode === "shutdown") {
-        timerKicker.textContent = t.mode === "break" ? "5-minute reset" : "Shutdown";
+      if (t.mode === "break" || t.mode === "shutdown" || t.mode === "starter") {
+        timerKicker.textContent = t.mode === "break" ? "5-minute reset" : t.mode === "starter" ? "2-minute start" : "Shutdown";
         timerKicker.style.color = "#f0d7b0";
-        timerTitle.textContent = t.label || (t.mode === "break" ? "Break" : "Shutdown");
+        timerTitle.textContent = t.label || (t.mode === "break" ? "Break" : t.mode === "starter" ? "Just start" : "Shutdown");
         timerTitle.classList.remove("is-empty");
         timerStep.hidden = true;
         timerStep.textContent = "";
@@ -1836,7 +2373,7 @@
       startBtn.setAttribute("aria-label", t.running ? "Pause timer" : "Start timer");
       var presets = document.querySelectorAll(".preset");
       for (var p = 0; p < presets.length; p++) {
-        presets[p].setAttribute("aria-pressed", String(t.mode !== "break" && t.mode !== "shutdown" && Number(presets[p].dataset.min) === t.presetMin));
+        presets[p].setAttribute("aria-pressed", String(t.mode !== "break" && t.mode !== "shutdown" && t.mode !== "starter" && Number(presets[p].dataset.min) === t.presetMin));
       }
       paintChrome();
       paintChainClock();
@@ -1847,13 +2384,35 @@
       if (input.value !== value) input.value = value;
     }
 
+    var FOCUS_CAP = 3;
+    var editingSlotId = null;
+
+    function filledSlots() {
+      return state.slots.filter(function (slot) { return !!(slot.title && slot.title.trim()); });
+    }
+
+    function emptySlotFor(laneId) {
+      for (var i = 0; i < state.slots.length; i++) {
+        if (state.slots[i].id === laneId && !(state.slots[i].title && state.slots[i].title.trim())) return state.slots[i];
+      }
+      return null;
+    }
+
     function paintSlots() {
-      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|");
+      var filled = filledSlots();
+      var sig = state.lanes.map(function (lane) { return lane.id + lane.name + lane.color; }).join("|") +
+        "||" + filled.map(function (slot) { return slot.id; }).join("|") +
+        "||" + (editingSlotId || "");
       if (sig !== slotSig) {
         slotSig = sig;
         slotList.replaceChildren();
-        for (var i = 0; i < state.lanes.length; i++) slotList.appendChild(slotShell(state.lanes[i]));
+        for (var i = 0; i < filled.length; i++) slotList.appendChild(slotShell(filled[i]));
       }
+      var empty = document.getElementById("focusEmpty");
+      if (empty) empty.hidden = filled.length > 0;
+      var addCard = document.getElementById("focusAddCard");
+      if (addCard) addCard.hidden = filled.length >= FOCUS_CAP;
+      paintFocusAddLanes();
       var cards = document.querySelectorAll(".slot");
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
@@ -1862,6 +2421,16 @@
         if (!slot) continue;
         var inputs = card.querySelectorAll("input[data-field]");
         for (var n = 0; n < inputs.length; n++) setField(inputs[n], slot[inputs[n].dataset.field] || "");
+        var titleBtn = card.querySelector(".slot-title");
+        if (titleBtn) titleBtn.textContent = slot.title;
+        var cat = card.querySelector(".slot-cat");
+        var lane = laneById(slot.id);
+        if (cat && lane) cat.textContent = lane.name;
+        var stepLine = card.querySelector(".slot-step");
+        if (stepLine) {
+          stepLine.hidden = !slot.firstStep;
+          stepLine.textContent = slot.firstStep ? "First step: " + slot.firstStep : "";
+        }
         var energies = card.querySelectorAll("[data-energy]");
         for (var e = 0; e < energies.length; e++) {
           energies[e].setAttribute("aria-pressed", String(energies[e].dataset.energy === slot.energy));
@@ -1869,55 +2438,108 @@
         var focusBtn = card.querySelector("[data-action='focus']");
         var doneBtn = card.querySelector("[data-action='done']");
         var loaded = !state.timer.queueTaskId && state.timer.taskId === slot.id;
-        focusBtn.textContent = loaded ? "In timer" : "Focus";
-        focusBtn.setAttribute("aria-pressed", String(loaded));
-        doneBtn.setAttribute("aria-pressed", String(slot.done));
-        doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        if (focusBtn) {
+          focusBtn.textContent = loaded ? "In timer" : "Focus";
+          focusBtn.setAttribute("aria-pressed", String(loaded));
+        }
+        if (doneBtn) {
+          doneBtn.setAttribute("aria-pressed", String(slot.done));
+          doneBtn.textContent = slot.done ? "Done ✓" : "Done";
+        }
         card.classList.toggle("is-done", slot.done);
         card.classList.toggle("is-loaded", loaded);
         var box = card.querySelector(".breakdown");
         if (box) fillBreakdown(box, slot);
+        var laneGroup = card.querySelector("[data-slot-lanes]");
+        if (laneGroup) fillLaneGroup(laneGroup, slot.id);
       }
     }
 
-    function slotShell(lane) {
+    function paintFocusAddLanes() {
+      var group = document.getElementById("focusAddLanes");
+      if (!group) return;
+      var selected = pressedValue(group, "data-lane", "");
+      var open = state.lanes.filter(function (lane) { return !!emptySlotFor(lane.id); });
+      if (!open.length) open = state.lanes.slice();
+      if (!open.some(function (lane) { return lane.id === selected; })) selected = open[0] ? open[0].id : "";
+      fillLaneGroup(group, selected);
+    }
+
+    function slotShell(slot) {
+      var lane = laneById(slot.id) || lanesNow()[0];
+      var wrap = document.createElement("div");
+      wrap.className = "swipe-row";
+      wrap.dataset.swipeKind = "slot";
+      wrap.dataset.swipeId = slot.id;
+      var delSwipe = document.createElement("button");
+      delSwipe.type = "button";
+      delSwipe.className = "swipe-del";
+      delSwipe.dataset.action = "swipe-delete";
+      delSwipe.textContent = "Delete";
       var article = document.createElement("article");
-      article.className = "card slot";
-      article.dataset.slot = lane.id;
+      article.className = "card slot swipe-front";
+      article.dataset.slot = slot.id;
       article.style.setProperty("--lane", lane.color);
       article.style.setProperty("--ink", inkFor(lane.color));
-      var title = document.createElement("h2");
-      title.textContent = lane.name;
-      var taskLabel = document.createElement("label");
-      taskLabel.className = "field";
-      var taskSpan = document.createElement("span");
-      taskSpan.textContent = "Task title";
-      var taskInput = document.createElement("input");
-      taskInput.type = "text";
-      taskInput.dataset.field = "title";
-      taskInput.maxLength = 120;
-      taskInput.placeholder = "Today's task";
-      taskInput.autocomplete = "off";
-      taskInput.setAttribute("enterkeyhint", "done");
-      taskLabel.appendChild(taskSpan);
-      taskLabel.appendChild(taskInput);
-      var stepLabel = document.createElement("label");
-      stepLabel.className = "field";
-      var stepSpan = document.createElement("span");
-      stepSpan.textContent = "2-Min First Step";
-      var stepInput = document.createElement("input");
-      stepInput.type = "text";
-      stepInput.dataset.field = "firstStep";
-      stepInput.maxLength = 140;
-      stepInput.placeholder = "The tiniest visible start";
-      stepInput.autocomplete = "off";
-      stepInput.setAttribute("enterkeyhint", "done");
-      stepLabel.appendChild(stepSpan);
-      stepLabel.appendChild(stepInput);
+      var editing = editingSlotId === slot.id;
+      if (editing) {
+        var taskLabel = document.createElement("label");
+        taskLabel.className = "field";
+        var taskSpan = document.createElement("span");
+        taskSpan.textContent = "Task title";
+        var taskInput = document.createElement("input");
+        taskInput.type = "text";
+        taskInput.dataset.field = "title";
+        taskInput.maxLength = 120;
+        taskInput.placeholder = "Edit this task title";
+        taskInput.autocomplete = "off";
+        taskInput.setAttribute("enterkeyhint", "done");
+        taskLabel.appendChild(taskSpan);
+        taskLabel.appendChild(taskInput);
+        var catLabel = document.createElement("p");
+        catLabel.className = "field-label";
+        catLabel.textContent = "Category";
+        var lanes = document.createElement("div");
+        lanes.className = "chips wrap";
+        lanes.dataset.slotLanes = slot.id;
+        lanes.setAttribute("role", "group");
+        lanes.setAttribute("aria-label", "Category");
+        var stepLabel = document.createElement("label");
+        stepLabel.className = "field";
+        var stepSpan = document.createElement("span");
+        stepSpan.textContent = "2-Min First Step";
+        var stepInput = document.createElement("input");
+        stepInput.type = "text";
+        stepInput.dataset.field = "firstStep";
+        stepInput.maxLength = 140;
+        stepInput.placeholder = "Tiny first step to begin";
+        stepInput.autocomplete = "off";
+        stepInput.setAttribute("enterkeyhint", "done");
+        stepLabel.appendChild(stepSpan);
+        stepLabel.appendChild(stepInput);
+        article.appendChild(taskLabel);
+        article.appendChild(catLabel);
+        article.appendChild(lanes);
+        article.appendChild(stepLabel);
+      } else {
+        var titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "slot-title";
+        titleBtn.dataset.action = "edit";
+        titleBtn.textContent = slot.title;
+        var cat = document.createElement("p");
+        cat.className = "slot-cat";
+        cat.textContent = lane.name;
+        var stepLine = document.createElement("p");
+        stepLine.className = "slot-step";
+        article.appendChild(titleBtn);
+        article.appendChild(cat);
+        article.appendChild(stepLine);
+      }
       var energy = document.createElement("div");
       energy.className = "energy";
       energy.setAttribute("role", "group");
-      energy.setAttribute("aria-label", "Energy for " + lane.name);
+      energy.setAttribute("aria-label", "Energy for " + (slot.title || lane.name));
       [["green", "Green", "Easy"], ["amber", "Amber", "Medium"], ["red", "Red", "Heavy"]].forEach(function (item) {
         var button = document.createElement("button");
         button.type = "button";
@@ -1931,6 +2553,8 @@
         button.appendChild(small);
         energy.appendChild(button);
       });
+      var breakdown = document.createElement("div");
+      breakdown.className = "breakdown";
       var actions = document.createElement("div");
       actions.className = "slot-actions";
       [["focus", "Focus"], ["done", "Done"]].forEach(function (item) {
@@ -1941,22 +2565,43 @@
         button.textContent = item[1];
         actions.appendChild(button);
       });
-      var breakdown = document.createElement("div");
-      breakdown.className = "breakdown";
-      article.appendChild(title);
-      article.appendChild(taskLabel);
-      article.appendChild(stepLabel);
+      var tools = document.createElement("div");
+      tools.className = "slot-tools";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn";
+      editBtn.dataset.action = editing ? "save-edit" : "edit";
+      editBtn.textContent = editing ? "Save" : "Edit";
+      var deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn";
+      deleteBtn.dataset.action = "delete";
+      deleteBtn.textContent = "Delete";
+      tools.appendChild(editBtn);
+      tools.appendChild(deleteBtn);
+      var bufferBtn = document.createElement("button");
+      bufferBtn.type = "button";
+      bufferBtn.className = "btn slot-buffer";
+      bufferBtn.dataset.action = "buffer";
+      bufferBtn.textContent = "Buffer It";
+      bufferBtn.setAttribute("aria-label", "Buffer " + slot.title + " for later");
+      article.appendChild(bufferBtn);
       article.appendChild(breakdown);
       article.appendChild(energy);
       article.appendChild(actions);
-      return article;
+      article.appendChild(tools);
+      wrap.appendChild(delSwipe);
+      wrap.appendChild(article);
+      bindSwipe(wrap);
+      return wrap;
     }
 
     function paintTodayMeta() {
-      var n = state.slots.filter(function (slot) { return slot.done; }).length;
-      var total = state.slots.length;
+      var filled = filledSlots();
+      var n = filled.filter(function (slot) { return slot.done; }).length;
+      var total = filled.length;
       var streak = streakCount(state.earnedDays);
-      var parts = [n + " of " + total + " done"];
+      var parts = [n + " of " + (total || FOCUS_CAP) + " done"];
       if (streak > 0) parts.push(streak === 1 ? "1-day streak" : streak + "-day streak");
       if (total > 0 && n === total) parts.push("You can stop");
       todayMeta.textContent = parts.join(" · ");
@@ -1999,11 +2644,17 @@
     }
 
     function paintTabs() {
-      var tasksOn = state.captureView !== "notes";
-      tabTasks.setAttribute("aria-selected", String(tasksOn));
-      tabNotes.setAttribute("aria-selected", String(!tasksOn));
-      taskPane.hidden = !tasksOn;
-      notePane.hidden = tasksOn;
+      var view = state.captureView === "notes" || state.captureView === "done" || state.captureView === "dump" ? state.captureView : "tasks";
+      tabTasks.setAttribute("aria-selected", String(view === "tasks"));
+      tabNotes.setAttribute("aria-selected", String(view === "notes"));
+      tabDone.setAttribute("aria-selected", String(view === "done"));
+      tabDump.setAttribute("aria-selected", String(view === "dump"));
+      taskPane.hidden = view !== "tasks";
+      notePane.hidden = view !== "notes";
+      donePane.hidden = view !== "done";
+      dumpPane.hidden = view !== "dump";
+      var captureCard = document.getElementById("captureCard");
+      if (captureCard) captureCard.hidden = view === "dump";
     }
 
     function paintTone() {
@@ -2128,15 +2779,25 @@
 
     function paintChrome() {
       if (!state) return;
-      var done = state.slots.filter(function (slot) { return slot.done; }).length;
-      document.getElementById("tileFocus").textContent = done + "/" + state.slots.length + " done";
-      document.getElementById("tileTimer").textContent = state.timer.running ? formatClock(state.timer.remainingSec) : document.getElementById("timerCaption").textContent;
-      document.getElementById("tileNotes").textContent = openTasks().length + " queued";
-      var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
-      document.getElementById("tileRemind").textContent = upcoming + " upcoming";
-      document.getElementById("tileBoard").textContent = formatMoney(state.board.booked);
-      var tileReset = document.getElementById("tileReset");
-      if (tileReset) tileReset.textContent = state.shutdown && state.shutdown.done ? "Shutdown done" : (state.breaks.length + " breaks");
+      var stuckTile = document.getElementById("tileStuck");
+      if (stuckTile) {
+        var starterOn = state.timer.mode === "starter" && state.timer.running;
+        stuckTile.hidden = !starterOn;
+        stuckTile.textContent = starterOn ? formatClock(state.timer.remainingSec) : "";
+      }
+      var leaveTile = document.getElementById("tileLeave");
+      if (leaveTile) {
+        var leaveLive = !!(state.leave && state.leave.readyAt);
+        leaveTile.hidden = !leaveLive;
+        leaveTile.textContent = leaveLive ? leaveTileText() : "";
+      }
+      var essTile = document.getElementById("tileEssentials");
+      if (essTile) {
+        var essDone = (state.essentials || []).filter(function (item) { return item.done; }).length;
+        var essTotal = (state.essentials || []).length;
+        essTile.hidden = false;
+        essTile.textContent = (essTotal ? essDone : 0) + " of " + (essTotal || 4);
+      }
       var streak = streakCount(state.earnedDays);
       streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
       var showPill = !!state.timer.running && state.view !== "timer";
@@ -2151,6 +2812,12 @@
       }
     }
 
+    function doneTasks() {
+      return state.tasks.filter(function (task) { return task.status === "done"; }).sort(function (a, b) {
+        return (b.doneAt || 0) - (a.doneAt || 0);
+      });
+    }
+
     function paintTasks() {
       var items = openTasks();
       taskList.replaceChildren();
@@ -2161,9 +2828,137 @@
         empty.className = "empty";
         empty.textContent = "Nothing queued.";
         taskList.appendChild(empty);
+      } else {
+        for (var i = 0; i < items.length; i++) taskList.appendChild(taskCard(items[i]));
+      }
+      paintDone();
+    }
+
+    function paintDone() {
+      var items = doneTasks();
+      doneList.replaceChildren();
+      doneCount.hidden = items.length === 0;
+      doneCount.textContent = String(items.length);
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Nothing completed yet.";
+        doneList.appendChild(empty);
         return;
       }
-      for (var i = 0; i < items.length; i++) taskList.appendChild(taskCard(items[i]));
+      for (var i = 0; i < items.length; i++) doneList.appendChild(doneCard(items[i]));
+    }
+
+    function wrapSwipe(card, kind, id) {
+      var li = document.createElement("li");
+      li.className = "swipe-row";
+      li.dataset.swipeKind = kind;
+      li.dataset.swipeId = id;
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "swipe-del";
+      del.dataset.action = "swipe-delete";
+      del.textContent = "Delete";
+      var front = document.createElement("div");
+      front.className = "swipe-front";
+      front.appendChild(card);
+      li.appendChild(del);
+      li.appendChild(front);
+      bindSwipe(li);
+      return li;
+    }
+
+    function bindSwipe(row) {
+      var front = row.querySelector(".swipe-front");
+      var startX = 0;
+      var startY = 0;
+      var dx = 0;
+      var tracking = false;
+      var locked = false;
+      front.addEventListener("pointerdown", function (e) {
+        if (e.target.closest("button, input, textarea, a")) return;
+        tracking = true;
+        locked = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        dx = 0;
+        row.classList.add("is-dragging");
+      });
+      front.addEventListener("pointermove", function (e) {
+        if (!tracking) return;
+        var mx = e.clientX - startX;
+        var my = e.clientY - startY;
+        if (!locked) {
+          if (Math.abs(my) > 12 && Math.abs(my) > Math.abs(mx)) {
+            tracking = false;
+            row.classList.remove("is-dragging");
+            front.style.transform = "";
+            return;
+          }
+          if (Math.abs(mx) > 10) locked = true;
+        }
+        if (!locked) return;
+        dx = Math.min(0, Math.max(-108, mx));
+        front.style.transform = "translateX(" + dx + "px)";
+      });
+      function endSwipe() {
+        if (!tracking && !locked) {
+          row.classList.remove("is-dragging");
+          return;
+        }
+        tracking = false;
+        row.classList.remove("is-dragging");
+        if (dx <= -72) {
+          front.style.transform = "translateX(-108px)";
+          deleteSwiped(row.dataset.swipeKind, row.dataset.swipeId);
+        } else {
+          front.style.transform = "";
+        }
+        dx = 0;
+        locked = false;
+      }
+      front.addEventListener("pointerup", endSwipe);
+      front.addEventListener("pointercancel", endSwipe);
+    }
+
+    function deleteSwiped(kind, id) {
+      if (kind === "task") {
+        var task = taskById(id);
+        if (task) deleteQueueTask(task);
+        return;
+      }
+      if (kind === "note") deleteNote(id);
+      if (kind === "slot") clearSlotTask(id);
+      if (kind === "ess") deleteEssential(id);
+      if (kind === "stuck") deleteStuckStep(id);
+    }
+
+    function doneCard(task) {
+      var lane = laneById(task.lane) || lanesNow()[0];
+      var card = document.createElement("article");
+      card.className = "card task-card";
+      card.dataset.id = task.id;
+      var cat = document.createElement("p");
+      cat.className = "park-cat";
+      cat.style.color = lane.ink;
+      cat.textContent = lane.name + (task.doneAt ? " · " + formatStamp(task.doneAt) : "");
+      var text = document.createElement("p");
+      text.className = "park-text done-text";
+      text.textContent = task.text;
+      var actions = document.createElement("div");
+      actions.className = "queue-actions";
+      actions.appendChild(queueButton("restore", "Undo", "Move back to the queue"));
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "row-delete";
+      del.dataset.action = "delete";
+      del.textContent = "Delete";
+      actions.appendChild(del);
+      card.appendChild(cat);
+      card.appendChild(text);
+      if (task.checklist && task.checklist.length) card.appendChild(checklistBlock(task, true));
+      card.appendChild(actions);
+      return wrapSwipe(card, "task", task.id);
     }
 
     function taskCard(task) {
@@ -2184,22 +2979,74 @@
       meta.textContent = lane.name + (task.remindAt ? " · " + formatTime(task.remindAt) : "");
       var actions = document.createElement("div");
       actions.className = "queue-actions";
-      actions.appendChild(queueButton("today", "To today", "Move to " + lane.name));
-      var focusLabel = state.timer.queueTaskId === task.id ? "In timer" : "Focus";
-      var focusBtn = queueButton("focus", focusLabel, "Focus " + task.text);
-      focusBtn.setAttribute("aria-pressed", String(state.timer.queueTaskId === task.id));
+      actions.appendChild(queueButton("today", "Move to Today", "Move to Today"));
+      var inTimer = state.timer.queueTaskId === task.id;
+      var focusLabel = inTimer ? "In timer" : "Start Timer";
+      var focusBtn = queueButton("focus", focusLabel, inTimer ? "In timer: " + task.text : "Start Timer for " + task.text);
+      focusBtn.setAttribute("aria-pressed", String(inTimer));
       actions.appendChild(focusBtn);
-      actions.appendChild(queueButton("done", "Done", "Mark done"));
+      actions.appendChild(queueButton("done", "Mark Done", "Mark done"));
       actions.appendChild(queueButton("delete", "Delete", "Delete task"));
       var breakdown = document.createElement("div");
       breakdown.className = "breakdown";
       li.appendChild(cat);
       li.appendChild(text);
       li.appendChild(meta);
+      if (task.checklist && task.checklist.length) li.appendChild(checklistBlock(task, false));
       li.appendChild(breakdown);
       li.appendChild(actions);
       fillBreakdown(breakdown, task);
       return li;
+    }
+
+    function checklistBlock(task, readonly) {
+      var box = document.createElement("div");
+      box.className = "checklist";
+      box.dataset.taskId = task.id;
+      var list = document.createElement("ul");
+      list.className = "check-list";
+      var items = task.checklist || [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var row = document.createElement("li");
+        row.className = "check-row" + (item.done ? " is-done" : "");
+        row.dataset.checkId = item.id;
+        var tap = document.createElement("button");
+        tap.type = "button";
+        tap.className = "check-tap";
+        tap.dataset.action = "toggle-check";
+        tap.setAttribute("aria-pressed", String(!!item.done));
+        var mark = document.createElement("span");
+        mark.className = "check-box";
+        mark.textContent = "✓";
+        var label = document.createElement("span");
+        label.className = "check-text";
+        label.textContent = item.text;
+        tap.appendChild(mark);
+        tap.appendChild(label);
+        row.appendChild(tap);
+        list.appendChild(row);
+      }
+      box.appendChild(list);
+      if (!readonly) {
+        var add = document.createElement("div");
+        add.className = "check-add";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 80;
+        input.placeholder = "Add one checklist item";
+        input.dataset.action = "check-draft";
+        input.setAttribute("aria-label", "Add checklist item");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.dataset.action = "add-check";
+        btn.textContent = "Add";
+        add.appendChild(input);
+        add.appendChild(btn);
+        box.appendChild(add);
+      }
+      return box;
     }
 
     function queueButton(action, label, aria) {
@@ -2246,11 +3093,17 @@
         var actions = document.createElement("div");
         actions.className = "queue-actions";
         actions.appendChild(queueButton("readd", "Add to tasks", "Add note back to the task queue"));
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "row-delete";
+        del.dataset.action = "delete-note";
+        del.textContent = "Delete";
+        actions.appendChild(del);
         li.appendChild(cat);
         li.appendChild(text);
         li.appendChild(meta);
         li.appendChild(actions);
-        noteList.appendChild(li);
+        noteList.appendChild(wrapSwipe(li, "note", note.id));
       }
     }
 
@@ -2359,6 +3212,10 @@
       paintReset();
       paintLines();
       paintPush();
+      paintDump();
+      paintLeave();
+      paintEssentials();
+      paintStuck();
       paintChrome();
     }
 
@@ -2433,10 +3290,14 @@
         save();
         paintSlots();
         paintTodayMeta();
+        paintEssentials();
+        paintChrome();
         showToast("New day. Today's checks are clear.");
       }
+      paintLeave();
+      paintStuck();
       var status = reconcileTimer(true);
-      if (status === "run") {
+      if (status === "run" || leaveStillLive()) {
         paintTimerFace();
         return;
       }
@@ -2455,7 +3316,7 @@
       save();
       paintAll();
       loadPushConfig();
-      if (status === "run") ensureTicker();
+      if (status === "run" || leaveStillLive()) ensureTicker();
       settleFinishedTimerPush(status);
       if (status === "chime") chime();
       closeBanner();
@@ -2524,6 +3385,7 @@
         paintTimerFace();
         if (pausedMode === "break") deleteTimerPush("dopamine-break");
         else if (pausedMode === "focus") deleteTimerPush("visual-timer");
+        else if (pausedMode === "starter") deleteTimerPush("starter-timer");
         setLive("Paused.");
         return;
       }
@@ -2539,6 +3401,7 @@
       paintTimerFace();
       if (t.mode === "break") scheduleBreakPush();
       else if (t.mode === "focus") scheduleVisualTimerPush();
+      else if (t.mode === "starter") scheduleStarterPush();
       setLive("Timer running.");
     }
 
@@ -2554,6 +3417,7 @@
       paintTimerFace();
       if (mode === "break") deleteTimerPush("dopamine-break");
       else if (mode === "focus") deleteTimerPush("visual-timer");
+      else if (mode === "starter") deleteTimerPush("starter-timer");
       setLive("Timer reset.");
     }
 
@@ -2572,6 +3436,7 @@
       save();
       paintTimerFace();
       if (previous === "break") deleteTimerPush("dopamine-break");
+      if (previous === "starter") deleteTimerPush("starter-timer");
       deleteTimerPush("visual-timer");
       setLive(min + " minutes.");
     }
@@ -2619,8 +3484,9 @@
       var card = document.querySelector('[data-slot="' + id + '"]');
       card.classList.add("pop");
       setTimeout(function () { card.classList.remove("pop"); }, 700);
-      var n = state.slots.filter(function (s) { return s.done; }).length;
-      showToast(n === 3 ? "All three. You can stop." : "Done. " + n + " of 3 today.");
+      var filled = filledSlots();
+      var n = filled.filter(function (s) { return s.done; }).length;
+      showToast(filled.length && n === filled.length ? "All done. You can stop." : "Done. " + n + " of " + filled.length + " today.");
       if (navigator.vibrate) {
         try { navigator.vibrate(12); } catch (e) {}
       }
@@ -2632,6 +3498,204 @@
       paintSlots();
       paintTodayMeta();
       showToast("Checks cleared. Streak kept.");
+    }
+
+    function startEditSlot(id) {
+      editingSlotId = id;
+      var slot = slotById(id);
+      if (slot) slot.stepsOpen = true;
+      slotSig = "";
+      save();
+      paintSlots();
+      var field = slotList.querySelector('[data-slot="' + id + '"] input[data-field="title"]');
+      if (field) field.focus();
+    }
+
+    function saveEditSlot(id) {
+      var card = slotList.querySelector('[data-slot="' + id + '"]');
+      var slot = slotById(id);
+      if (!slot) return;
+      if (card) {
+        var title = card.querySelector('input[data-field="title"]');
+        var step = card.querySelector('input[data-field="firstStep"]');
+        if (title) slot.title = title.value.trim().slice(0, 120);
+        if (step) slot.firstStep = step.value.trim().slice(0, 140);
+      }
+      if (!slot.title) {
+        showToast("Keep a title, or Delete the task.");
+        return;
+      }
+      if (!slot.steps.length) slot.stepsOpen = false;
+      editingSlotId = null;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintChrome();
+      showToast("Task saved.");
+    }
+
+    function moveSlotTask(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return;
+      var from = slotById(fromId);
+      var to = slotById(toId);
+      if (!from || !to) return;
+      var swap = {
+        title: to.title,
+        firstStep: to.firstStep,
+        energy: to.energy,
+        done: to.done,
+        steps: copySteps(to.steps),
+        stepsOpen: to.stepsOpen
+      };
+      to.title = from.title;
+      to.firstStep = from.firstStep;
+      to.energy = from.energy;
+      to.done = from.done;
+      to.steps = copySteps(from.steps);
+      to.stepsOpen = from.stepsOpen;
+      from.title = swap.title;
+      from.firstStep = swap.firstStep;
+      from.energy = swap.energy;
+      from.done = swap.done;
+      from.steps = swap.steps;
+      from.stepsOpen = swap.stepsOpen;
+      if (state.timer.taskId === fromId) state.timer.taskId = toId;
+      else if (state.timer.taskId === toId) state.timer.taskId = fromId;
+      editingSlotId = toId;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTimerFace();
+    }
+
+    function clearSlotTask(id) {
+      var slot = slotById(id);
+      if (!slot) return;
+      var copy = {
+        title: slot.title,
+        firstStep: slot.firstStep,
+        energy: slot.energy,
+        done: slot.done,
+        steps: copySteps(slot.steps),
+        stepsOpen: slot.stepsOpen
+      };
+      slot.title = "";
+      slot.firstStep = "";
+      slot.energy = "green";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      if (editingSlotId === id) editingSlotId = null;
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintTimerFace();
+      paintChrome();
+      showToast("Task deleted.", "Undo", function () {
+        slot.title = copy.title;
+        slot.firstStep = copy.firstStep;
+        slot.energy = copy.energy;
+        slot.done = copy.done;
+        slot.steps = copy.steps;
+        slot.stepsOpen = copy.stepsOpen;
+        slotSig = "";
+        save();
+        paintSlots();
+        paintTodayMeta();
+        paintChrome();
+      });
+    }
+
+    function bufferFocusTask(id) {
+      var slot = slotById(id);
+      if (!slot || !slot.title.trim()) return;
+      var copy = {
+        title: slot.title,
+        firstStep: slot.firstStep,
+        energy: slot.energy,
+        done: slot.done,
+        steps: copySteps(slot.steps),
+        stepsOpen: slot.stepsOpen
+      };
+      var steps = copySteps(slot.steps);
+      var first = clip(slot.firstStep, 120).trim();
+      if (first && !steps.some(function (step) { return step.text === first; })) {
+        steps.unshift({ id: uid(), text: first, done: false });
+      }
+      var task = addCaptured(slot.title.trim().slice(0, 500), slot.id, "medium", null, null);
+      task.steps = [];
+      task.stepsOpen = false;
+      task.checklist = steps.map(function (step) {
+        return { id: uid(), text: step.text, done: !!step.done };
+      });
+      slot.title = "";
+      slot.firstStep = "";
+      slot.energy = "green";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      if (state.timer.taskId === id) state.timer.taskId = null;
+      if (editingSlotId === id) editingSlotId = null;
+      state.captureView = "tasks";
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintCapture();
+      paintTimerFace();
+      paintChrome();
+      showToast("Buffered for later — no guilt.", "Undo", function () {
+        slot.title = copy.title;
+        slot.firstStep = copy.firstStep;
+        slot.energy = copy.energy;
+        slot.done = copy.done;
+        slot.steps = copy.steps;
+        slot.stepsOpen = copy.stepsOpen;
+        state.tasks = state.tasks.filter(function (item) { return item.id !== task.id; });
+        state.notes = state.notes.filter(function (item) { return item.id !== task.noteId; });
+        slotSig = "";
+        save();
+        paintSlots();
+        paintTodayMeta();
+        paintCapture();
+        paintChrome();
+      });
+    }
+
+    function addFocusTask() {
+      var field = document.getElementById("focusAddTitle");
+      var title = clip(field.value, 120).trim();
+      if (!title) {
+        shake(field);
+        showToast("Name the task first.");
+        field.focus();
+        return;
+      }
+      if (filledSlots().length >= FOCUS_CAP) {
+        showToast("Three tasks is the cap.");
+        return;
+      }
+      var laneId = pressedValue(document.getElementById("focusAddLanes"), "data-lane", state.lanes[0].id);
+      var slot = emptySlotFor(laneId);
+      if (!slot) {
+        showToast("That category already has today's task. Edit it, or pick another category.");
+        return;
+      }
+      slot.title = title;
+      slot.firstStep = "";
+      slot.done = false;
+      slot.steps = [];
+      slot.stepsOpen = false;
+      field.value = "";
+      slotSig = "";
+      save();
+      paintSlots();
+      paintTodayMeta();
+      paintChrome();
+      showToast("Added to Today's Focus.");
     }
 
     function pressedValue(group, attr, fallback) {
@@ -2692,9 +3756,22 @@
         fromParkingId: fromParkingId || null,
         tone: null,
         steps: [],
-        stepsOpen: false
+        stepsOpen: false,
+        checklist: []
       };
       state.tasks.unshift(task);
+      return task;
+    }
+
+    function applyChecklist(task, parsed) {
+      if (!task || !parsed) return task;
+      task.text = parsed.heading.slice(0, 120);
+      task.checklist = checklistFromItems(parsed.items);
+      if (task.noteId) {
+        for (var i = 0; i < state.notes.length; i++) {
+          if (state.notes[i].id === task.noteId) state.notes[i].text = parsed.heading + " — " + parsed.items.join(", ");
+        }
+      }
       return task;
     }
 
@@ -2706,13 +3783,15 @@
         noteText.focus();
         return;
       }
-      addCaptured(
-        text.slice(0, 500),
+      var parsed = parseChecklist(text);
+      var task = addCaptured(
+        (parsed ? parsed.heading : text).slice(0, 500),
         pressedValue(laneChips, "data-lane", "life"),
         pressedValue(priorityChips, "data-priority", "medium"),
         chosenRemindAt(),
         null
       );
+      if (parsed) applyChecklist(task, parsed);
       noteText.value = "";
       remindTime.value = "";
       setPressed(remindChips, "data-remind", "none");
@@ -2720,7 +3799,7 @@
       save();
       paintCapture();
       syncPushReminders();
-      showToast("Saved to tasks.");
+      showToast(parsed ? "Checklist ready. Tap to check items off." : "Saved to tasks.");
     }
 
     function focusQueue(task) {
@@ -2754,8 +3833,10 @@
       slot.title = task.text.slice(0, 120);
       slot.firstStep = "";
       slot.done = false;
-      slot.steps = copySteps(task.steps);
-      slot.stepsOpen = false;
+      slot.steps = task.checklist && task.checklist.length
+        ? task.checklist.map(function (item) { return { id: uid(), text: item.text, done: !!item.done }; })
+        : copySteps(task.steps);
+      slot.stepsOpen = !!(task.checklist && task.checklist.length);
       task.status = "done";
       task.doneAt = Date.now();
       task.remindAt = null;
@@ -2783,7 +3864,70 @@
       paintCapture();
       paintTimerFace();
       syncPushReminders();
-      showToast("Done.");
+      state.captureView = state.captureView;
+      showToast("Moved to Completed.");
+    }
+
+    function restoreQueueTask(task) {
+      task.status = "open";
+      task.doneAt = null;
+      save();
+      paintCapture();
+      paintChrome();
+      showToast("Back in the queue.");
+    }
+
+    function clearCompleted() {
+      var keep = [];
+      for (var i = 0; i < state.tasks.length; i++) {
+        if (state.tasks[i].status !== "done") keep.push(state.tasks[i]);
+      }
+      state.tasks = keep;
+      save();
+      paintCapture();
+      paintChrome();
+      showToast("Completed list cleared.");
+    }
+
+    function deleteNote(id) {
+      var index = -1;
+      for (var i = 0; i < state.notes.length; i++) if (state.notes[i].id === id) index = i;
+      if (index < 0) return;
+      var copy = state.notes[index];
+      state.notes.splice(index, 1);
+      save();
+      paintCapture();
+      showToast("Note removed.", "Undo", function () {
+        state.notes.splice(Math.min(index, state.notes.length), 0, copy);
+        save();
+        paintCapture();
+      });
+    }
+
+    function toggleCheck(task, checkId) {
+      if (!task || !task.checklist) return;
+      for (var i = 0; i < task.checklist.length; i++) {
+        if (task.checklist[i].id === checkId) {
+          task.checklist[i].done = !task.checklist[i].done;
+          break;
+        }
+      }
+      save();
+      paintCapture();
+    }
+
+    function addCheckItem(task, text) {
+      var clean = clip(text, 80).trim();
+      if (!task || !clean) return false;
+      if (!Array.isArray(task.checklist)) task.checklist = [];
+      if (task.checklist.length >= 40) {
+        showToast("That's a long list already.");
+        return false;
+      }
+      task.checklist.push({ id: uid(), text: clean, done: false });
+      save();
+      paintCapture();
+      return true;
     }
 
     function deleteQueueTask(task) {
@@ -2831,13 +3975,16 @@
         fromParkingId: null,
         tone: null,
         steps: [],
-        stepsOpen: false
+        stepsOpen: false,
+        checklist: []
       });
+      var parsed = parseChecklist(note.text);
+      if (parsed) applyChecklist(state.tasks[0], parsed);
       note.taskId = taskId;
       state.captureView = "tasks";
       save();
       paintCapture();
-      showToast("Added to tasks.");
+      showToast(parsed ? "Checklist added to tasks." : "Added to tasks.");
     }
 
     function linesFor(tone) {
@@ -2975,9 +4122,14 @@
     }
 
     function showView(name) {
+      if (name === "dump") {
+        state.captureView = "dump";
+        name = "notes";
+      }
       state.view = VIEWS.indexOf(name) === -1 ? "home" : name;
       save();
       paintChrome();
+      if (state.view === "notes") paintTabs();
       window.scrollTo(0, 0);
     }
 
@@ -3187,8 +4339,8 @@
       var input = document.createElement("input");
       input.type = "text";
       input.maxLength = 80;
-      input.placeholder = "Add a tiny step";
-      input.setAttribute("aria-label", "Add a tiny step");
+      input.placeholder = "Add one mini-step";
+      input.setAttribute("aria-label", "Add one mini-step");
       input.dataset.action = "step-draft";
       input.autocomplete = "off";
       if (keepDraft != null) input.value = keepDraft;
@@ -3615,14 +4767,11 @@
       ensureTicker();
       paintTimerFace();
       paintReset();
-      if (mode === "break") {
-        if (wasRunning && previous === "focus") deleteTimerPush("visual-timer");
-        scheduleBreakPush();
-      } else if (wasRunning && previous === "focus") {
-        deleteTimerPush("visual-timer");
-      } else if (wasRunning && previous === "break") {
-        deleteTimerPush("dopamine-break");
-      }
+      if (previous === "focus" && mode !== "focus") deleteTimerPush("visual-timer");
+      if (previous === "break" && mode !== "break") deleteTimerPush("dopamine-break");
+      if (previous === "starter" && mode !== "starter") deleteTimerPush("starter-timer");
+      if (mode === "break") scheduleBreakPush();
+      if (mode === "starter") scheduleStarterPush();
     }
 
     function startBreak(item) {
@@ -3800,7 +4949,7 @@
 
     function refreshPushStatus() {
       if (iosNeedsHomeScreen()) {
-        pushInfo.status = "Open ADHD Sidekick from the Home Screen icon first. iPhone only allows lock-screen alerts for an installed app. In-app reminders already work.";
+        pushInfo.status = "Open ADHD Buffer from the Home Screen icon first. iPhone only allows lock-screen alerts for an installed app. In-app reminders already work.";
         return;
       }
       if (!pushInfo.configured) {
@@ -4054,12 +5203,14 @@
       if (document.visibilityState === "hidden") return;
       if (state.timer.mode === "focus") deleteTimerPush("visual-timer");
       else if (state.timer.mode === "break") deleteTimerPush("dopamine-break");
+      else if (state.timer.mode === "starter") deleteTimerPush("starter-timer");
     }
 
     function followFocusSelection(previous) {
       var t = state.timer;
       if (!t.running || !t.endsAt || t.mode !== "focus") return;
       if (previous === "break") deleteTimerPush("dopamine-break");
+      if (previous === "starter") deleteTimerPush("starter-timer");
       scheduleVisualTimerPush();
     }
 
@@ -4067,9 +5218,12 @@
       if (!timerPushReady()) return;
       if (timerPushHolds["visual-timer"] === "cancel") deleteTimerPush("visual-timer");
       if (timerPushHolds["dopamine-break"] === "cancel") deleteTimerPush("dopamine-break");
+      if (timerPushHolds["starter-timer"] === "cancel") deleteTimerPush("starter-timer");
       var t = state.timer;
       if (t.running && t.endsAt && t.mode === "focus" && timerPushHolds["visual-timer"] !== "cancel") scheduleVisualTimerPush();
       if (t.running && t.endsAt && t.mode === "break" && timerPushHolds["dopamine-break"] !== "cancel") scheduleBreakPush();
+      if (t.running && t.endsAt && t.mode === "starter" && timerPushHolds["starter-timer"] !== "cancel") scheduleStarterPush();
+      syncLeavePushes();
     }
 
     function enablePush() {
@@ -4121,12 +5275,18 @@
       var ids = (state.pushIds || []).slice();
       if (ids.indexOf("visual-timer") === -1) ids.push("visual-timer");
       if (ids.indexOf("dopamine-break") === -1) ids.push("dopamine-break");
+      if (ids.indexOf("starter-timer") === -1) ids.push("starter-timer");
+      if (ids.indexOf("leave-ready") === -1) ids.push("leave-ready");
+      if (ids.indexOf("leave-door") === -1) ids.push("leave-door");
       state.pushEnabled = false;
       state.pushIds = [];
       pushSynced = {};
       timerPushHolds = {};
       timerPushGen["visual-timer"] = (timerPushGen["visual-timer"] || 0) + 1;
       timerPushGen["dopamine-break"] = (timerPushGen["dopamine-break"] || 0) + 1;
+      timerPushGen["starter-timer"] = (timerPushGen["starter-timer"] || 0) + 1;
+      timerPushGen["leave-ready"] = (timerPushGen["leave-ready"] || 0) + 1;
+      timerPushGen["leave-door"] = (timerPushGen["leave-door"] || 0) + 1;
       save();
       refreshPushStatus();
       paintPush();
@@ -4143,6 +5303,705 @@
     function onPushToggle() {
       if (state.pushEnabled) disablePush();
       else enablePush();
+    }
+
+    function leaveStillLive() {
+      return !!(state && state.leave && state.leave.arriveAt && state.leave.arriveAt > Date.now() - 30 * 60 * 1000);
+    }
+
+    function leaveTileText() {
+      if (!state || !state.leave || !state.leave.readyAt) return "Set a time";
+      var now = Date.now();
+      if (now < state.leave.readyAt) return "Ready " + formatLeaveTime(state.leave.readyAt);
+      if (now < state.leave.doorAt) return "Leave " + formatLeaveTime(state.leave.doorAt);
+      if (now < state.leave.arriveAt) return "Arrive " + formatLeaveTime(state.leave.arriveAt);
+      return "Arrived";
+    }
+
+    function formatLeaveTime(ms) {
+      var d = new Date(ms);
+      var hour = d.getHours() % 12 || 12;
+      var minute = d.getMinutes();
+      var stamp = hour + ":" + (minute < 10 ? "0" : "") + minute + (d.getHours() >= 12 ? " PM" : " AM");
+      if (todayKey(d) !== todayKey()) stamp = "Tomorrow " + stamp;
+      return stamp;
+    }
+
+    function formatRemain(ms) {
+      if (ms <= 0) return "Now";
+      var total = Math.ceil(ms / 1000);
+      var h = Math.floor(total / 3600);
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      if (h > 0) return h + "h " + m + "m";
+      if (m > 0) return m + "m " + (s < 10 ? "0" : "") + s + "s";
+      return s + "s";
+    }
+
+    function computeLeave(arrive, driveMin, prepMin) {
+      if (!/^\d{2}:\d{2}$/.test(arrive)) return null;
+      var parts = arrive.split(":");
+      var when = new Date();
+      when.setSeconds(0, 0);
+      when.setHours(Number(parts[0]), Number(parts[1]) || 0, 0, 0);
+      if (when.getTime() <= Date.now() + 15000) when.setDate(when.getDate() + 1);
+      var arriveAt = when.getTime();
+      var doorAt = arriveAt - driveMin * 60 * 1000;
+      var readyAt = doorAt - prepMin * 60 * 1000;
+      return { arriveAt: arriveAt, doorAt: doorAt, readyAt: readyAt };
+    }
+
+    function paintDump() {
+      if (!dumpList || !state) return;
+      dumpList.replaceChildren();
+      var items = state.dumps || [];
+      if (dumpCount) {
+        dumpCount.hidden = !items.length;
+        dumpCount.textContent = String(items.length);
+      }
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Inbox is clear.";
+        dumpList.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var li = document.createElement("li");
+        li.className = "card task-card";
+        li.dataset.dumpId = item.id;
+        var text = document.createElement("p");
+        text.className = "park-text";
+        text.textContent = item.text;
+        var meta = document.createElement("p");
+        meta.className = "meta-line";
+        meta.textContent = formatStamp(item.createdAt);
+        var actions = document.createElement("div");
+        actions.className = "dump-actions";
+        actions.appendChild(queueButton("dump-focus", "Today", "Move to Today's Focus"));
+        actions.appendChild(queueButton("dump-check", "Checklist", "Turn into a checklist"));
+        actions.appendChild(queueButton("dump-dismiss", "Dismiss", "Dismiss thought"));
+        li.appendChild(text);
+        li.appendChild(meta);
+        li.appendChild(actions);
+        dumpList.appendChild(li);
+      }
+    }
+
+    function paintLeave() {
+      if (!state || !state.leave) return;
+      var leave = state.leave;
+      setField(document.getElementById("leaveArrive"), leave.arrive || "");
+      setField(document.getElementById("leaveDrive"), String(leave.driveMin));
+      setField(document.getElementById("leavePrep"), String(leave.prepMin));
+      var board = document.getElementById("leaveBoard");
+      var live = !!(leave.arriveAt && leave.readyAt && leave.doorAt);
+      board.hidden = !live;
+      if (!live) return;
+      var now = Date.now();
+      document.getElementById("leaveReadyAt").textContent = formatLeaveTime(leave.readyAt);
+      document.getElementById("leaveDoorAt").textContent = formatLeaveTime(leave.doorAt);
+      document.getElementById("leaveArriveAt").textContent = formatLeaveTime(leave.arriveAt);
+      document.getElementById("leaveReadyIn").textContent = now >= leave.readyAt ? "Start now" : "in " + formatRemain(leave.readyAt - now);
+      document.getElementById("leaveDoorIn").textContent = now >= leave.doorAt ? "Leave now" : "in " + formatRemain(leave.doorAt - now);
+      document.getElementById("leaveArriveIn").textContent = now >= leave.arriveAt ? "Arrival time" : "in " + formatRemain(leave.arriveAt - now);
+      document.getElementById("leaveReadyRow").classList.toggle("is-now", now >= leave.readyAt && now < leave.doorAt);
+      document.getElementById("leaveDoorRow").classList.toggle("is-now", now >= leave.doorAt && now < leave.arriveAt);
+      var pushBtn = document.getElementById("leavePush");
+      pushBtn.setAttribute("aria-pressed", String(!!leave.push));
+      pushBtn.textContent = leave.push ? "Lock-screen reminders on" : "Remind me on the lock screen";
+    }
+
+    function paintEssentials() {
+      var host = document.getElementById("essList");
+      if (!host || !state) return;
+      host.replaceChildren();
+      var items = state.essentials || [];
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var row = document.createElement("div");
+        row.className = "ess-row" + (item.done ? " is-done" : "");
+        row.dataset.essId = item.id;
+        var tap = document.createElement("button");
+        tap.type = "button";
+        tap.className = "check-tap";
+        tap.dataset.action = "toggle-ess";
+        tap.setAttribute("aria-pressed", String(!!item.done));
+        var mark = document.createElement("span");
+        mark.className = "check-box";
+        mark.textContent = "✓";
+        var name = document.createElement("span");
+        name.className = "ess-name check-text";
+        name.textContent = item.text;
+        tap.appendChild(mark);
+        tap.appendChild(name);
+        row.appendChild(tap);
+        var edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "row-delete";
+        edit.dataset.action = "edit-ess";
+        edit.textContent = "Edit";
+        var drop = document.createElement("button");
+        drop.type = "button";
+        drop.className = "row-delete";
+        drop.dataset.action = "delete-ess";
+        drop.textContent = "Delete";
+        row.appendChild(edit);
+        row.appendChild(drop);
+        var swipe = document.createElement("div");
+        swipe.className = "swipe-row";
+        swipe.dataset.swipeKind = "ess";
+        swipe.dataset.swipeId = item.id;
+        var swipeDel = document.createElement("button");
+        swipeDel.type = "button";
+        swipeDel.className = "swipe-del";
+        swipeDel.dataset.action = "swipe-delete";
+        swipeDel.textContent = "Delete";
+        row.classList.add("swipe-front");
+        swipe.appendChild(swipeDel);
+        swipe.appendChild(row);
+        bindSwipe(swipe);
+        host.appendChild(swipe);
+        if (state.essentialsEdit === item.id || state.essentialsEdit === "*") {
+          var field = document.createElement("input");
+          field.type = "text";
+          field.className = "ess-edit";
+          field.maxLength = 40;
+          field.value = item.text;
+          field.dataset.action = "rename-ess";
+          field.dataset.essId = item.id;
+          field.setAttribute("aria-label", "Rename " + item.text);
+          host.appendChild(field);
+        }
+      }
+    }
+
+    function deleteEssential(id) {
+      var copy = null;
+      var index = -1;
+      for (var i = 0; i < state.essentials.length; i++) {
+        if (state.essentials[i].id === id) {
+          copy = state.essentials[i];
+          index = i;
+        }
+      }
+      if (!copy) return;
+      state.essentials = state.essentials.filter(function (item) { return item.id !== id; });
+      if (state.essentialsEdit === id) state.essentialsEdit = null;
+      save();
+      paintEssentials();
+      paintChrome();
+      showToast("Essential deleted.", "Undo", function () {
+        state.essentials.splice(Math.min(index, state.essentials.length), 0, copy);
+        save();
+        paintEssentials();
+        paintChrome();
+      });
+    }
+
+    function deleteStuckStep(id) {
+      var copy = null;
+      var index = -1;
+      for (var i = 0; i < state.stuckSteps.length; i++) {
+        if (state.stuckSteps[i].id === id) {
+          copy = state.stuckSteps[i];
+          index = i;
+        }
+      }
+      if (!copy) return;
+      state.stuckSteps = state.stuckSteps.filter(function (item) { return item.id !== id; });
+      save();
+      paintStuck();
+      showToast("Starter step deleted.", "Undo", function () {
+        state.stuckSteps.splice(Math.min(index, state.stuckSteps.length), 0, copy);
+        save();
+        paintStuck();
+      });
+    }
+
+    function currentStuckStep() {
+      var custom = clip(document.getElementById("stuckCustom") && document.getElementById("stuckCustom").value, 80).trim();
+      if (state && state.stuckStep) return state.stuckStep;
+      if (custom) return custom;
+      return pickStuckStep();
+    }
+
+    function pickStuckStep() {
+      if (!state) return STUCK_STEPS[0];
+      var slot = null;
+      if (state.timer.taskId) {
+        for (var i = 0; i < state.slots.length; i++) if (state.slots[i].id === state.timer.taskId) slot = state.slots[i];
+      }
+      if (!slot) {
+        for (var s = 0; s < state.slots.length; s++) {
+          if (state.slots[s].title && !state.slots[s].done) { slot = state.slots[s]; break; }
+        }
+      }
+      if (slot) {
+        if (slot.firstStep) return slot.firstStep;
+        if (slot.steps) {
+          for (var k = 0; k < slot.steps.length; k++) if (!slot.steps[k].done) return slot.steps[k].text;
+        }
+        if (slot.title) return "Start: " + slot.title;
+      }
+      var open = openTasks()[0];
+      if (open) {
+        if (open.checklist) {
+          for (var c = 0; c < open.checklist.length; c++) if (!open.checklist[c].done) return open.checklist[c].text;
+        }
+        if (open.steps) {
+          for (var t = 0; t < open.steps.length; t++) if (!open.steps[t].done) return open.steps[t].text;
+        }
+        return "Start: " + open.text;
+      }
+      var steps = state.stuckSteps && state.stuckSteps.length ? state.stuckSteps : STUCK_STEPS.map(function (text, index) { return { id: "stuck" + index, text: text }; });
+      return steps[stuckSpin % steps.length].text;
+    }
+
+    function paintStuck() {
+      if (!state) return;
+      var stepEl = document.getElementById("stuckStep");
+      var clock = document.getElementById("stuckClock");
+      var start = document.getElementById("startStuck");
+      if (!stepEl) return;
+      var step = state.stuckStep || pickStuckStep();
+      stepEl.textContent = step;
+      var running = state.timer.mode === "starter" && (state.timer.running || (state.timer.remainingSec > 0 && state.timer.remainingSec < state.timer.durationSec));
+      clock.hidden = !running && !(state.timer.mode === "starter" && state.timer.chimed);
+      if (state.timer.mode === "starter") clock.textContent = formatClock(state.timer.remainingSec);
+      if (state.timer.mode === "starter" && state.timer.running) start.textContent = "Running";
+      else if (state.timer.mode === "starter" && state.timer.chimed && state.timer.remainingSec <= 0) start.textContent = "Start another 2 minutes";
+      else start.textContent = "Start 2 minutes";
+      paintStuckSteps();
+    }
+
+    function paintStuckSteps() {
+      var host = document.getElementById("stuckStepList");
+      if (!host || !state) return;
+      host.replaceChildren();
+      var items = state.stuckSteps || [];
+      if (!items.length) {
+        var empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No starter steps yet. Add one below.";
+        host.appendChild(empty);
+        return;
+      }
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var wrap = document.createElement("div");
+        wrap.className = "swipe-row stuck-step-row";
+        wrap.dataset.swipeKind = "stuck";
+        wrap.dataset.swipeId = item.id;
+        wrap.dataset.stuckId = item.id;
+        var swipeDel = document.createElement("button");
+        swipeDel.type = "button";
+        swipeDel.className = "swipe-del";
+        swipeDel.dataset.action = "swipe-delete";
+        swipeDel.textContent = "Delete";
+        var row = document.createElement("div");
+        row.className = "step-add swipe-front";
+        var input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 80;
+        input.value = item.text;
+        input.dataset.action = "edit-stuck";
+        input.setAttribute("aria-label", "Edit starter step");
+        var use = document.createElement("button");
+        use.type = "button";
+        use.className = "btn";
+        use.dataset.action = "use-stuck";
+        use.textContent = "Use";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn";
+        del.dataset.action = "delete-stuck";
+        del.textContent = "Delete";
+        row.appendChild(input);
+        row.appendChild(use);
+        row.appendChild(del);
+        wrap.appendChild(swipeDel);
+        wrap.appendChild(row);
+        bindSwipe(wrap);
+        host.appendChild(wrap);
+      }
+    }
+
+    function saveDumpItem() {
+      var field = document.getElementById("dumpText");
+      var text = clipKeep(field.value, 500).trim();
+      if (!text) {
+        shake(field);
+        showToast("Park the thought first.");
+        field.focus();
+        return;
+      }
+      if (!state.dumps) state.dumps = [];
+      state.dumps.unshift({ id: uid(), text: text, createdAt: Date.now() });
+      field.value = "";
+      save();
+      paintDump();
+      paintChrome();
+      showToast("Parked. It can wait.");
+    }
+
+    function dumpById(id) {
+      for (var i = 0; i < (state.dumps || []).length; i++) if (state.dumps[i].id === id) return state.dumps[i];
+      return null;
+    }
+
+    function removeDump(id) {
+      state.dumps = (state.dumps || []).filter(function (item) { return item.id !== id; });
+    }
+
+    function dumpToFocus(item) {
+      var lane = dumpLane();
+      var slot = state.slots.filter(function (s) { return s.id === lane; })[0] || state.slots[0];
+      if (slot.title && slot.title.trim() && slot.title.trim() !== item.text.trim()) {
+        addCaptured(slot.title.trim().slice(0, 500), slot.id, "medium", null, null);
+      }
+      slot.title = clip(item.text, 120).trim();
+      slot.done = false;
+      removeDump(item.id);
+      save();
+      paintSlots();
+      paintDump();
+      paintChrome();
+      showView("focus");
+      showToast("On Today's Focus.");
+    }
+
+    function dumpToChecklist(item) {
+      var parsed = parseChecklist(item.text) || { heading: clip(item.text, 80).trim() || "Checklist", items: [clip(item.text, 80).trim()] };
+      var task = addCaptured(parsed.heading, dumpLane(), "medium", null, null);
+      applyChecklist(task, parsed);
+      removeDump(item.id);
+      state.captureView = "tasks";
+      save();
+      paintDump();
+      paintCapture();
+      paintChrome();
+      showView("notes");
+      showToast("Checklist ready.");
+    }
+
+    function saveLeavePlan() {
+      var arrive = document.getElementById("leaveArrive").value;
+      var driveMin = whole(document.getElementById("leaveDrive").value, 240);
+      var prepMin = whole(document.getElementById("leavePrep").value, 180);
+      var times = computeLeave(arrive, driveMin, prepMin);
+      if (!times) {
+        shake(document.getElementById("leaveArrive"));
+        showToast("Set the arrival time.");
+        return;
+      }
+      var keepPush = !!(state.leave && state.leave.push);
+      cancelLeavePushes();
+      state.leave = {
+        arrive: arrive,
+        driveMin: driveMin,
+        prepMin: prepMin,
+        arriveAt: times.arriveAt,
+        readyAt: times.readyAt,
+        doorAt: times.doorAt,
+        push: keepPush
+      };
+      save();
+      paintLeave();
+      paintChrome();
+      if (state.leave.push) syncLeavePushes();
+      if (leaveStillLive()) ensureTicker();
+      showToast("Countdown started.");
+    }
+
+    function clearLeavePlan() {
+      cancelLeavePushes();
+      state.leave = emptyLeave();
+      document.getElementById("leaveArrive").value = "";
+      save();
+      paintLeave();
+      paintChrome();
+      showToast("Leave By cleared.");
+    }
+
+    function cancelLeavePushes() {
+      deleteTimerPush("leave-ready");
+      deleteTimerPush("leave-door");
+    }
+
+    function syncLeavePushes() {
+      if (!state || !state.leave || !state.leave.push) {
+        cancelLeavePushes();
+        return;
+      }
+      var now = Date.now();
+      if (state.leave.readyAt && state.leave.readyAt > now + 5000) {
+        postTimerPush("leave-ready", "Start getting ready", "Start getting ready — leave-by is coming up.", state.leave.readyAt);
+      } else {
+        deleteTimerPush("leave-ready");
+      }
+      if (state.leave.doorAt && state.leave.doorAt > now + 5000) {
+        postTimerPush("leave-door", "Walk out the door", "Walk out the door now.", state.leave.doorAt);
+      } else {
+        deleteTimerPush("leave-door");
+      }
+    }
+
+    function toggleLeavePush() {
+      if (!state.leave || !state.leave.arriveAt) {
+        showToast("Start the countdown first.");
+        return;
+      }
+      if (!state.leave.push) {
+        if (!state.pushEnabled) {
+          showToast("Turn on lock-screen alerts first.");
+          showView("remind");
+          return;
+        }
+        state.leave.push = true;
+        save();
+        syncLeavePushes();
+        paintLeave();
+        showToast("Leave By reminders on.");
+        return;
+      }
+      state.leave.push = false;
+      save();
+      cancelLeavePushes();
+      paintLeave();
+      showToast("Leave By reminders off.");
+    }
+
+    function scheduleStarterPush() {
+      var t = state && state.timer;
+      if (!t || t.mode !== "starter" || !t.running || !t.endsAt) return;
+      var name = clip(t.label, 180).trim();
+      postTimerPush("starter-timer", name || "2-minute start", "2 minutes is up — nice start. Keep going or stop clean.", t.endsAt);
+    }
+
+    function startStuck() {
+      unlock();
+      var step = state.stuckStep || pickStuckStep();
+      state.stuckStep = step;
+      armTimer(2 * 60, "starter", step);
+      paintStuck();
+      showToast("2 minutes. Just start.");
+      setLive(step);
+    }
+
+    function nextStuckStep() {
+      stuckSpin += 1;
+      state.stuckStep = pickStuckStep();
+      save();
+      paintStuck();
+    }
+
+    function useStuckCustom() {
+      var field = document.getElementById("stuckCustom");
+      var text = clip(field.value, 80).trim();
+      if (!text) {
+        shake(field);
+        showToast("Write the tiny step first.");
+        return;
+      }
+      state.stuckStep = text;
+      save();
+      paintStuck();
+    }
+
+    function wireBuffer() {
+      document.getElementById("saveDumpItem").addEventListener("click", saveDumpItem);
+      document.getElementById("dumpText").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          saveDumpItem();
+        }
+      });
+      dumpList.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-dump-id]");
+        if (!row) return;
+        var item = dumpById(row.dataset.dumpId);
+        if (!item) return;
+        if (btn.dataset.action === "dump-focus") dumpToFocus(item);
+        if (btn.dataset.action === "dump-check") dumpToChecklist(item);
+        if (btn.dataset.action === "dump-dismiss") {
+          removeDump(item.id);
+          save();
+          paintDump();
+          paintChrome();
+          showToast("Dismissed.");
+        }
+      });
+      document.getElementById("saveLeave").addEventListener("click", saveLeavePlan);
+      document.getElementById("clearLeave").addEventListener("click", clearLeavePlan);
+      document.getElementById("leavePush").addEventListener("click", toggleLeavePush);
+      document.getElementById("essList").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        var row = btn.closest("[data-ess-id], [data-swipe-id]");
+        if (!row) return;
+        var essId = row.dataset.essId || row.dataset.swipeId;
+        var item = null;
+        for (var i = 0; i < state.essentials.length; i++) if (state.essentials[i].id === essId) item = state.essentials[i];
+        if (!item) return;
+        if (btn.dataset.action === "toggle-ess") {
+          item.done = !item.done;
+          save();
+          paintEssentials();
+          paintChrome();
+        }
+        if (btn.dataset.action === "edit-ess") {
+          state.essentialsEdit = item.id;
+          paintEssentials();
+          var field = document.querySelector('[data-action="rename-ess"][data-ess-id="' + item.id + '"]');
+          if (field) field.focus();
+        }
+        if (btn.dataset.action === "delete-ess" || btn.dataset.action === "swipe-delete") deleteEssential(item.id);
+      });
+      document.getElementById("editEssentials").addEventListener("click", function () {
+        state.essentialsEdit = state.essentialsEdit === "*" ? null : "*";
+        document.getElementById("editEssentials").textContent = state.essentialsEdit ? "Done editing" : "Edit list";
+        paintEssentials();
+      });
+      document.getElementById("essList").addEventListener("change", function (e) {
+        var input = e.target.closest("[data-action='rename-ess']");
+        if (!input) return;
+        var item = null;
+        for (var i = 0; i < state.essentials.length; i++) if (state.essentials[i].id === input.dataset.essId) item = state.essentials[i];
+        if (!item) return;
+        var text = clip(input.value, 40).trim();
+        if (!text) {
+          input.value = item.text;
+          return;
+        }
+        item.text = text;
+        save();
+        paintEssentials();
+      });
+      document.getElementById("addEssential").addEventListener("click", function () {
+        var field = document.getElementById("newEssential");
+        var text = clip(field.value, 40).trim();
+        if (!text) {
+          shake(field);
+          showToast("Name the essential first.");
+          return;
+        }
+        if (state.essentials.length >= 16) {
+          showToast("That's plenty for one day.");
+          return;
+        }
+        state.essentials.push({ id: uid(), text: text, done: false });
+        field.value = "";
+        save();
+        paintEssentials();
+        paintChrome();
+      });
+      document.getElementById("startStuck").addEventListener("click", startStuck);
+      document.getElementById("nextStuck").addEventListener("click", nextStuckStep);
+      document.getElementById("useStuckCustom").addEventListener("click", useStuckCustom);
+      document.getElementById("addStuckStep").addEventListener("click", function () {
+        var field = document.getElementById("newStuckStep");
+        var text = clip(field.value, 80).trim();
+        if (!text) {
+          shake(field);
+          showToast("Name the starter step first.");
+          return;
+        }
+        if (!state.stuckSteps) state.stuckSteps = [];
+        if (state.stuckSteps.length >= 16) {
+          showToast("That's plenty of starter steps.");
+          return;
+        }
+        state.stuckSteps.push({ id: uid(), text: text });
+        field.value = "";
+        save();
+        paintStuck();
+      });
+      document.getElementById("stuckStepList").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-stuck-id], [data-swipe-id]");
+        if (!row) return;
+        var id = row.dataset.stuckId || row.dataset.swipeId;
+        if (btn.dataset.action === "delete-stuck" || btn.dataset.action === "swipe-delete") deleteStuckStep(id);
+        if (btn.dataset.action === "use-stuck") {
+          var item = null;
+          for (var i = 0; i < state.stuckSteps.length; i++) if (state.stuckSteps[i].id === id) item = state.stuckSteps[i];
+          if (!item) return;
+          state.stuckStep = item.text;
+          save();
+          paintStuck();
+        }
+      });
+      document.getElementById("stuckStepList").addEventListener("change", function (e) {
+        var input = e.target.closest("[data-action='edit-stuck']");
+        if (!input) return;
+        var row = input.closest("[data-stuck-id]");
+        if (!row) return;
+        var item = null;
+        for (var i = 0; i < state.stuckSteps.length; i++) if (state.stuckSteps[i].id === row.dataset.stuckId) item = state.stuckSteps[i];
+        if (!item) return;
+        var text = clip(input.value, 80).trim();
+        if (!text) {
+          input.value = item.text;
+          return;
+        }
+        item.text = text;
+        save();
+      });
+      tabDone.addEventListener("click", function () {
+        state.captureView = "done";
+        save();
+        paintTabs();
+      });
+      wireArm(document.getElementById("clearDone"), clearCompleted);
+      doneList.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-id], [data-swipe-id]");
+        if (!row) return;
+        var id = row.dataset.id || row.dataset.swipeId;
+        var task = taskById(id);
+        if (!task) return;
+        if (btn.dataset.action === "restore") restoreQueueTask(task);
+        if (btn.dataset.action === "delete" || btn.dataset.action === "swipe-delete") deleteQueueTask(task);
+        if (btn.dataset.action === "toggle-check") toggleCheck(task, btn.closest("[data-check-id]").dataset.checkId);
+      });
+      taskList.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var card = btn.closest("[data-id]");
+        if (!card) return;
+        var task = taskById(card.dataset.id);
+        if (!task) return;
+        if (btn.dataset.action === "toggle-check") {
+          toggleCheck(task, btn.closest("[data-check-id]").dataset.checkId);
+        }
+        if (btn.dataset.action === "add-check") {
+          var input = card.querySelector("[data-action='check-draft']");
+          if (input && addCheckItem(task, input.value)) input.value = "";
+        }
+      });
+      taskList.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var input = e.target.closest("[data-action='check-draft']");
+        if (!input) return;
+        e.preventDefault();
+        var card = input.closest("[data-id]");
+        var task = card ? taskById(card.dataset.id) : null;
+        if (task && addCheckItem(task, input.value)) input.value = "";
+      });
+      noteList.addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var row = btn.closest("[data-swipe-id], [data-id]");
+        if (!row) return;
+        var id = row.dataset.swipeId || row.dataset.id;
+        if (btn.dataset.action === "delete-note" || btn.dataset.action === "swipe-delete") deleteNote(id);
+      });
     }
 
     function wireV2() {
@@ -4397,8 +6256,19 @@
 
     slotList.addEventListener("click", function (e) {
       if (onStepsClick(e)) return;
+      var laneBtn = e.target.closest("[data-slot-lanes] [data-lane]");
+      if (laneBtn) {
+        var laneCard = laneBtn.closest("[data-slot]");
+        if (laneCard) moveSlotTask(laneCard.dataset.slot, laneBtn.dataset.lane);
+        return;
+      }
       var btn = e.target.closest("button");
       if (!btn) return;
+      if (btn.dataset.action === "swipe-delete") {
+        var swipe = btn.closest("[data-swipe-id]");
+        if (swipe) clearSlotTask(swipe.dataset.swipeId);
+        return;
+      }
       var card = btn.closest("[data-slot]");
       if (!card) return;
       var id = card.dataset.slot;
@@ -4408,6 +6278,22 @@
         showView("timer");
       }
       if (btn.dataset.action === "done") toggleDone(id);
+      if (btn.dataset.action === "edit") startEditSlot(id);
+      if (btn.dataset.action === "save-edit") saveEditSlot(id);
+      if (btn.dataset.action === "delete") clearSlotTask(id);
+      if (btn.dataset.action === "buffer") bufferFocusTask(id);
+    });
+    document.getElementById("addFocusTask").addEventListener("click", addFocusTask);
+    document.getElementById("focusAddTitle").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addFocusTask();
+      }
+    });
+    document.getElementById("focusAddLanes").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-lane]");
+      if (!btn) return;
+      setPressed(document.getElementById("focusAddLanes"), "data-lane", btn.dataset.lane);
     });
     slotList.addEventListener("input", function (e) {
       var input = e.target.closest("input[data-field]");
@@ -4466,6 +6352,12 @@
       state.captureView = "notes";
       save();
       paintTabs();
+    });
+    tabDump.addEventListener("click", function () {
+      state.captureView = "dump";
+      save();
+      paintTabs();
+      paintDump();
     });
     noteSearch.addEventListener("input", function () {
       noteQuery = noteSearch.value;
@@ -4679,7 +6571,7 @@
         return;
       }
       if (!looksLikeBackup(data)) {
-        showToast("That isn't a Focus Hub backup.");
+        showToast("That isn't an ADHD Buffer backup.");
         return;
       }
       boot(data, false);
@@ -4703,7 +6595,11 @@
       paintSlots();
       paintTodayMeta();
       paintTimerFace();
-      if (status === "run") ensureTicker();
+      paintLeave();
+      paintEssentials();
+      paintStuck();
+      paintChrome();
+      if (status === "run" || leaveStillLive()) ensureTicker();
       else stopTicker();
       settleFinishedTimerPush(status);
       if (status === "chime") {
@@ -4722,10 +6618,41 @@
         save();
         paintSlots();
         paintTodayMeta();
+        paintEssentials();
+        paintChrome();
         showToast("New day. Today's checks are clear.");
       }
+      paintLeave();
       checkReminders();
     }, 4000);
+
+    function previewBarHeight() {
+      var frames = document.querySelectorAll('iframe[src*="app.netlify.com"]');
+      for (var i = 0; i < frames.length; i++) {
+        var host = frames[i].parentElement;
+        if (!host) continue;
+        var style = window.getComputedStyle(host);
+        if (style.position !== "fixed" && style.position !== "sticky") continue;
+        var rect = host.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom >= window.innerHeight - 2) return Math.ceil(rect.height);
+      }
+      return 0;
+    }
+
+    function applyPreviewBarOffset() {
+      document.documentElement.style.setProperty("--preview-bar", previewBarHeight() + "px");
+    }
+
+    function watchPreviewBar() {
+      applyPreviewBarOffset();
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(applyPreviewBarOffset);
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+      }
+      window.addEventListener("resize", applyPreviewBarOffset);
+      setTimeout(applyPreviewBarOffset, 400);
+      setTimeout(applyPreviewBarOffset, 1200);
+    }
 
     function registerWorker() {
       if (!("serviceWorker" in navigator)) return;
@@ -4735,6 +6662,8 @@
     else window.addEventListener("load", registerWorker);
 
     wireV2();
+    wireBuffer();
+    watchPreviewBar();
     var raw = loadRaw();
     if (raw && raw.corrupt) {
       boot(null, false);
