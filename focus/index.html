@@ -1014,7 +1014,7 @@
       </div>
       <label class="card crumb">
         <span class="crumb-label">Note for Tomorrow</span>
-        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where I left off / first thing tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
+        <textarea id="crumb" rows="2" maxlength="200" placeholder="Where you left off for tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
       </label>
       <div class="tiles">
         <button type="button" class="tile wide" data-go="reset"><strong>Reset &amp; Shutdown</strong><span class="tile-stat" id="tileReset">Breaks &amp; end of day</span></button>
@@ -1081,7 +1081,7 @@
       <p class="empty" id="focusEmpty" hidden>No tasks for today yet.</p>
       <div class="card" id="focusAddCard">
         <p class="field-label">Add a task</p>
-        <input id="focusAddTitle" maxlength="120" placeholder="What needs doing today?" autocomplete="off" aria-label="New Today's Focus task">
+        <input id="focusAddTitle" maxlength="120" placeholder="Type a task, then tap Add task" autocomplete="off" aria-label="New Today's Focus task">
         <p class="field-label">Category</p>
         <div class="chips wrap" id="focusAddLanes" role="group" aria-label="Category for new task"></div>
         <button type="button" class="btn primary wide" id="addFocusTask">Add task</button>
@@ -1090,9 +1090,9 @@
 
     <section class="view" data-view="notes" hidden>
     <section aria-labelledby="captureTitle">
-      <h2 class="block-title" id="captureTitle">Quick Notes</h2>
+      <h2 class="block-title" id="captureTitle">Notes &amp; Tasks</h2>
       <div class="card">
-        <textarea id="noteText" rows="3" maxlength="500" placeholder="Hannaford - cat food, paper plates, ice melt" autocomplete="off" autocapitalize="sentences" aria-label="Quick note"></textarea>
+        <textarea id="noteText" rows="3" maxlength="500" placeholder="Title - item 1, item 2 (commas make a checklist)" autocomplete="off" autocapitalize="sentences" aria-label="Notes and tasks"></textarea>
         <p class="hint">A heading plus a list becomes a tap-to-check list.</p>
         <p class="field-label">Priority</p>
         <div class="chips" id="priorityChips" role="group" aria-label="Priority">
@@ -1120,7 +1120,7 @@
         <ul class="park-list" id="taskList"></ul>
       </div>
       <div id="notePane" role="tabpanel" hidden>
-        <input id="noteSearch" type="search" maxlength="80" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        <input id="noteSearch" type="search" maxlength="80" placeholder="Search saved notes" aria-label="Search notes" autocomplete="off">
         <div class="chips wrap" id="noteFilter" role="group" aria-label="Filter notes"></div>
         <ul class="park-list" id="noteList"></ul>
       </div>
@@ -1137,7 +1137,7 @@
     <section class="view" data-view="remind" hidden>
       <h2 class="view-title">Quick Reminder</h2>
       <div class="card">
-        <textarea id="remindText" rows="2" maxlength="200" placeholder="What should I remember?" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
+        <textarea id="remindText" rows="2" maxlength="200" placeholder="What to remember, then pick a time" autocomplete="off" autocapitalize="sentences" aria-label="Reminder"></textarea>
         <p class="field-label">When</p>
         <div class="chips" id="quickWhen" role="group" aria-label="Reminder time">
           <button type="button" data-remind="15" aria-pressed="false">+15m</button>
@@ -1184,7 +1184,7 @@
       <p class="money-label" id="moneyLabel">$ Booked This Week</p>
       <p class="money" id="moneyTotal">$0</p>
       <div class="money-row">
-        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Add $" aria-label="Dollars to add">
+        <input id="moneyInput" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="Amount, then tap +$" aria-label="Dollars to add">
         <button type="button" id="addMoney">+$</button>
       </div>
       <p class="stale" id="weekStale" hidden>This is last week's board.</p>
@@ -1198,7 +1198,7 @@
       <div id="laneEditor"></div>
       <div class="card" style="margin-top:12px">
         <p class="field-label">New category</p>
-        <input id="newLaneName" maxlength="40" placeholder="Category name" autocomplete="off" aria-label="New category name">
+        <input id="newLaneName" maxlength="40" placeholder="Name a new category" autocomplete="off" aria-label="New category name">
         <div class="swatches" id="newLaneColors" role="group" aria-label="Category color"></div>
         <button type="button" class="btn primary wide" id="addLane">Add category</button>
       </div>
@@ -1227,7 +1227,7 @@
       <summary>Backup / Restore</summary>
       <div class="backup-body">
         <p class="hint" id="backupMsg">Notes stay in this browser. Copy a backup so clearing Safari does not take them too.</p>
-        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a backup here" aria-label="Backup JSON"></textarea>
+        <textarea id="backupText" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste backup text to restore" aria-label="Backup JSON"></textarea>
         <button type="button" class="btn" id="copyBackup">Copy backup</button>
         <button type="button" class="btn" id="downloadBackup">Download</button>
         <label class="btn file-btn">Choose file
@@ -1248,7 +1248,7 @@
         <p class="hint-line">Healthy 5-minute resets. Tap 5m and the visual timer starts, so a break does not turn into a scroll hole.</p>
         <div id="breakList"></div>
         <div class="step-add">
-          <input id="newBreak" maxlength="80" placeholder="Add a 5-minute break" aria-label="New break" autocomplete="off">
+          <input id="newBreak" maxlength="80" placeholder="Name a 5-minute break" aria-label="New break" autocomplete="off">
           <button type="button" class="btn" id="addBreak">Add</button>
         </div>
       </div>
@@ -1275,7 +1275,7 @@
       <h2 class="view-title">Brain Dump</h2>
       <p class="hint-line">Park a stray thought so it stops pulling at you. Sort it later in one tap.</p>
       <div class="card">
-        <textarea id="dumpText" rows="3" maxlength="500" placeholder="Type or dictate a stray thought" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
+        <textarea id="dumpText" rows="3" maxlength="500" placeholder="Park a stray thought, then tap Park it" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
         <button type="button" class="btn primary wide" id="saveDumpItem">Park it</button>
       </div>
       <h2 class="block-title">Inbox</h2>
@@ -1286,9 +1286,9 @@
       <h2 class="view-title">Leave By</h2>
       <p class="hint-line">Time blindness helper. Enter when you need to arrive, then the drive and a prep buffer.</p>
       <div class="card">
-        <label class="field"><span>Need to arrive</span><input id="leaveArrive" type="time" aria-label="Arrival time"></label>
-        <label class="field"><span>Drive time (minutes)</span><input id="leaveDrive" type="number" inputmode="numeric" min="0" max="240" value="20" aria-label="Drive time in minutes"></label>
-        <label class="field"><span>Prep buffer (minutes)</span><input id="leavePrep" type="number" inputmode="numeric" min="0" max="180" value="20" aria-label="Prep buffer in minutes"></label>
+        <label class="field"><span>Need to arrive</span><input id="leaveArrive" type="time" aria-label="Arrival time" placeholder="Arrival time"></label>
+        <label class="field"><span>Drive time (minutes)</span><input id="leaveDrive" type="number" inputmode="numeric" min="0" max="240" value="20" aria-label="Drive time in minutes" placeholder="Minutes of driving"></label>
+        <label class="field"><span>Prep buffer (minutes)</span><input id="leavePrep" type="number" inputmode="numeric" min="0" max="180" value="20" aria-label="Prep buffer in minutes" placeholder="Minutes to get ready"></label>
         <button type="button" class="btn primary wide" id="saveLeave">Start countdown</button>
         <button type="button" class="btn wide" id="clearLeave">Clear</button>
       </div>
@@ -1329,7 +1329,7 @@
       <div class="card" style="margin-top:12px">
         <p class="field-label">Edit the list</p>
         <div class="step-add">
-          <input id="newEssential" maxlength="40" placeholder="Add an essential" aria-label="New essential" autocomplete="off">
+          <input id="newEssential" maxlength="40" placeholder="Name a daily essential" aria-label="New essential" autocomplete="off">
           <button type="button" class="btn" id="addEssential">Add</button>
         </div>
       </div>
@@ -1345,7 +1345,7 @@
         <button type="button" class="btn primary wide" id="startStuck">Start 2 minutes</button>
         <button type="button" class="btn wide" id="nextStuck">Another tiny step</button>
         <label class="field"><span>Or write your own</span>
-          <input id="stuckCustom" maxlength="80" placeholder="The smallest visible start" autocomplete="off">
+          <input id="stuckCustom" maxlength="80" placeholder="Your own 2-minute start" autocomplete="off">
         </label>
         <button type="button" class="btn wide" id="useStuckCustom">Use this step</button>
       </div>
@@ -1365,7 +1365,7 @@
     <button type="button" data-go="home" aria-current="page">Home</button>
     <button type="button" data-go="focus">Focus</button>
     <button type="button" data-go="timer">Timer</button>
-    <button type="button" data-go="notes">Notes</button>
+    <button type="button" data-go="notes">Tasks</button>
     <button type="button" data-go="remind">Remind</button>
     <button type="button" data-go="reset">Reset</button>
   </nav>
@@ -1435,9 +1435,9 @@
       { id: "errand", label: "Tiny errand", steps: ["Stand up", "Do the one thing", "Mark it done"] }
     ];
     var CHAIN = [
-      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "What's still in your head?", max: 500 },
+      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
       { minutes: 3, title: "Pick Tomorrow's #1", hint: "One task. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
-      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off", max: 200 }
+      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off today", max: 200 }
     ];
 
     var state;
@@ -2428,7 +2428,7 @@
         taskInput.type = "text";
         taskInput.dataset.field = "title";
         taskInput.maxLength = 120;
-        taskInput.placeholder = "Today's task";
+        taskInput.placeholder = "Edit this task title";
         taskInput.autocomplete = "off";
         taskInput.setAttribute("enterkeyhint", "done");
         taskLabel.appendChild(taskSpan);
@@ -2449,7 +2449,7 @@
         stepInput.type = "text";
         stepInput.dataset.field = "firstStep";
         stepInput.maxLength = 140;
-        stepInput.placeholder = "The tiniest visible start";
+        stepInput.placeholder = "Tiny first step to begin";
         stepInput.autocomplete = "off";
         stepInput.setAttribute("enterkeyhint", "done");
         stepLabel.appendChild(stepSpan);
@@ -2963,7 +2963,7 @@
         var input = document.createElement("input");
         input.type = "text";
         input.maxLength = 80;
-        input.placeholder = "Add an item";
+        input.placeholder = "Add one checklist item";
         input.dataset.action = "check-draft";
         input.setAttribute("aria-label", "Add checklist item");
         var btn = document.createElement("button");
@@ -4207,8 +4207,8 @@
       var input = document.createElement("input");
       input.type = "text";
       input.maxLength = 80;
-      input.placeholder = "Add a tiny step";
-      input.setAttribute("aria-label", "Add a tiny step");
+      input.placeholder = "Add one mini-step";
+      input.setAttribute("aria-label", "Add one mini-step");
       input.dataset.action = "step-draft";
       input.autocomplete = "off";
       if (keepDraft != null) input.value = keepDraft;
