@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ADHD Buffer">
-  <link rel="manifest" href="./manifest.json?v=11">
+  <link rel="manifest" href="./manifest.json?v=12">
   <link rel="icon" type="image/png" href="./icon-192.png?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=7">
   <meta property="og:title" content="ADHD Buffer">
@@ -81,22 +81,24 @@
       font-size: 14px;
       font-weight: 700;
     }
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .tiles { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
     .tile {
-      min-height: 118px;
-      padding: 14px;
+      min-height: 76px;
+      padding: 14px 16px;
       border-radius: 18px;
       border: 1px solid var(--line);
       background: var(--card);
       text-align: left;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 4px;
     }
-    .tile.wide { grid-column: 1 / -1; min-height: 88px; }
+    .tile-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
     .tile strong { font-size: 18px; letter-spacing: -0.03em; line-height: 1.2; }
-    .tile-stat { color: var(--paper); font-size: 14px; font-weight: 700; }
+    .tile-desc { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.35; }
+    .tile-badge { color: var(--paper); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .tile-badge[hidden] { display: none; }
     .tabbar {
       position: fixed;
       left: 0;
@@ -462,6 +464,8 @@
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
     .tabs.three { grid-template-columns: 1fr 1fr 1fr; }
     .tabs.three button { font-size: 14px; padding: 0 4px; }
+    .tabs.four { grid-template-columns: 1fr 1fr; }
+    .tabs.four button { font-size: 15px; padding: 0 8px; }
     .tabs button {
       min-height: 48px;
       border-radius: 14px;
@@ -1039,17 +1043,26 @@
         <textarea id="crumb" rows="2" maxlength="200" placeholder="Where you left off for tomorrow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></textarea>
       </label>
       <div class="tiles">
-        <button type="button" class="tile wide" data-go="reset"><strong>Reset &amp; Shutdown</strong><span class="tile-stat" id="tileReset">Breaks &amp; end of day</span></button>
-        <button type="button" class="tile" data-go="focus"><strong>Today's Focus</strong><span class="tile-stat" id="tileFocus">0/3 done</span></button>
-        <button type="button" class="tile" data-go="timer"><strong>Visual Timer</strong><span class="tile-stat" id="tileTimer">Ready</span></button>
-        <button type="button" class="tile" data-go="notes"><strong>Notes &amp; Tasks</strong><span class="tile-stat" id="tileNotes">0 queued</span></button>
-        <button type="button" class="tile" data-go="remind"><strong>Quick Reminder</strong><span class="tile-stat" id="tileRemind">0 upcoming</span></button>
-        <button type="button" class="tile" data-go="dump"><strong>Brain Dump</strong><span class="tile-stat" id="tileDump">Inbox empty</span></button>
-        <button type="button" class="tile" data-go="stuck"><strong>Stuck?</strong><span class="tile-stat" id="tileStuck">2-minute start</span></button>
-        <button type="button" class="tile" data-go="leave"><strong>Leave By</strong><span class="tile-stat" id="tileLeave">Set a time</span></button>
-        <button type="button" class="tile" data-go="essentials"><strong>Daily Essentials</strong><span class="tile-stat" id="tileEssentials">Fresh day</span></button>
-        <button type="button" class="tile" data-go="board"><strong>Scoreboard</strong><span class="tile-stat" id="tileBoard">$0</span></button>
-        <button type="button" class="tile" data-go="settings"><strong>Edit Categories &amp; Settings</strong><span class="tile-stat">Categories, tone, backup</span></button>
+        <button type="button" class="tile" data-go="stuck">
+          <span class="tile-top"><strong>Stuck?</strong><span class="tile-badge" id="tileStuck" hidden></span></span>
+          <span class="tile-desc">Pick one tiny 2-minute step to get moving.</span>
+        </button>
+        <button type="button" class="tile" data-go="leave">
+          <span class="tile-top"><strong>Leave By</strong><span class="tile-badge" id="tileLeave" hidden></span></span>
+          <span class="tile-desc">Countdown so you get out the door on time.</span>
+        </button>
+        <button type="button" class="tile" data-go="essentials">
+          <span class="tile-top"><strong>Daily Essentials</strong><span class="tile-badge" id="tileEssentials">0 of 4</span></span>
+          <span class="tile-desc">Daily basics like water, food, meds, and keys.</span>
+        </button>
+        <button type="button" class="tile" data-go="reset">
+          <span class="tile-top"><strong>Reset &amp; Shutdown</strong></span>
+          <span class="tile-desc">Take a quick breather or wrap up your day.</span>
+        </button>
+        <button type="button" class="tile" data-go="settings">
+          <span class="tile-top"><strong>Settings &amp; Categories</strong></span>
+          <span class="tile-desc">Edit categories, chime tone, and backup.</span>
+        </button>
       </div>
       <p class="foot">On this phone only.</p>
     </section>
@@ -1114,8 +1127,8 @@
     <section class="view" data-view="notes" hidden>
     <section aria-labelledby="captureTitle">
       <h2 class="view-title" id="captureTitle">Notes &amp; Tasks</h2>
-      <p class="view-sub">Capture notes, checklists, and queued tasks.</p>
-      <div class="card">
+      <p class="view-sub">Notes, tasks, and stray thoughts in one place.</p>
+      <div class="card" id="captureCard">
         <textarea id="noteText" rows="3" maxlength="500" placeholder="Title - item 1, item 2 (commas make a checklist)" autocomplete="off" autocapitalize="sentences" aria-label="Notes and tasks"></textarea>
         <p class="hint">A heading plus a list becomes a tap-to-check list.</p>
         <p class="field-label">Priority</p>
@@ -1135,10 +1148,11 @@
         <input id="remindTime" type="time" aria-label="Reminder time of day">
         <button type="button" class="btn primary wide" id="saveTask">Save &amp; Add Task</button>
       </div>
-      <div class="tabs three" role="tablist" aria-label="Notes and tasks">
+      <div class="tabs four" role="tablist" aria-label="Notes and tasks">
         <button type="button" id="tabTasks" role="tab" aria-selected="true" aria-controls="taskPane">Queue <span class="count" id="taskCount" hidden>0</span></button>
         <button type="button" id="tabNotes" role="tab" aria-selected="false" aria-controls="notePane">Notes</button>
         <button type="button" id="tabDone" role="tab" aria-selected="false" aria-controls="donePane">Done <span class="count" id="doneCount" hidden>0</span></button>
+        <button type="button" id="tabDump" role="tab" aria-selected="false" aria-controls="dumpPane">Brain Dump <span class="count" id="dumpCount" hidden>0</span></button>
       </div>
       <div id="taskPane" role="tabpanel">
         <ul class="park-list" id="taskList"></ul>
@@ -1154,6 +1168,13 @@
           <button type="button" class="btn" id="clearDone" data-label="Clear">Clear</button>
         </div>
         <ul class="park-list" id="doneList"></ul>
+      </div>
+      <div id="dumpPane" role="tabpanel" hidden>
+        <div class="card">
+          <textarea id="dumpText" rows="3" maxlength="500" placeholder="Park a stray thought, then tap Park it" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
+          <button type="button" class="btn primary wide" id="saveDumpItem">Park it</button>
+        </div>
+        <ul class="park-list" id="dumpList"></ul>
       </div>
     </section>
     </section>
@@ -1193,6 +1214,7 @@
     </section>
 
     <section class="view" data-view="board" hidden>
+    <button type="button" class="btn" data-go="settings">Back to Settings</button>
     <section class="card board" aria-labelledby="boardTitle">
       <div class="home-row">
         <h2 id="boardTitle">Daily Momentum</h2>
@@ -1218,8 +1240,13 @@
     </section>
 
     <section class="view" data-view="settings" hidden>
-      <h2 class="view-title">Categories &amp; Settings</h2>
+      <h2 class="view-title">Settings &amp; Categories</h2>
       <p class="view-sub">Rename categories, reminder tone, and backups.</p>
+      <section class="card" aria-labelledby="momentumTitle">
+        <h2 id="momentumTitle">Daily Momentum</h2>
+        <p class="hint">Optional weekly scoreboard. Open it when you want the numbers.</p>
+        <button type="button" class="btn wide" data-go="board">Open Daily Momentum</button>
+      </section>
       <div id="laneEditor"></div>
       <div class="card" style="margin-top:12px">
         <p class="field-label">New category</p>
@@ -1295,17 +1322,6 @@
           <button type="button" class="btn wide" id="chainAgain" hidden>Run again</button>
         </div>
       </div>
-    </section>
-
-    <section class="view" data-view="dump" hidden>
-      <h2 class="view-title">Brain Dump</h2>
-      <p class="view-sub">Park stray thoughts so they stop pulling.</p>
-      <div class="card">
-        <textarea id="dumpText" rows="3" maxlength="500" placeholder="Park a stray thought, then tap Park it" autocomplete="off" autocapitalize="sentences" aria-label="Brain dump"></textarea>
-        <button type="button" class="btn primary wide" id="saveDumpItem">Park it</button>
-      </div>
-      <h2 class="block-title">Inbox</h2>
-      <ul class="park-list" id="dumpList"></ul>
     </section>
 
     <section class="view" data-view="leave" hidden>
@@ -1517,6 +1533,9 @@
     var tabTasks = document.getElementById("tabTasks");
     var tabNotes = document.getElementById("tabNotes");
     var tabDone = document.getElementById("tabDone");
+    var tabDump = document.getElementById("tabDump");
+    var dumpPane = document.getElementById("dumpPane");
+    var dumpCount = document.getElementById("dumpCount");
     var doneList = document.getElementById("doneList");
     var donePane = document.getElementById("donePane");
     var doneCount = document.getElementById("doneCount");
@@ -1724,7 +1743,7 @@
       base.earnedDays = pruneDays(days);
 
       base.lanes = normalizeLanes(raw.lanes);
-      base.view = VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home";
+      base.view = raw.view === "dump" ? "notes" : (VIEWS.indexOf(raw.view) !== -1 ? raw.view : "home");
       var byId = {};
       if (Array.isArray(raw.slots)) {
         for (var s = 0; s < raw.slots.length; s++) {
@@ -1751,7 +1770,7 @@
       base.tasks = captured.tasks;
       base.notes = captured.notes;
       base.tone = raw.tone === "nice" || raw.tone === "direct" || raw.tone === "roast" ? raw.tone : "roast";
-      base.captureView = raw.captureView === "notes" || raw.captureView === "done" ? raw.captureView : "tasks";
+      base.captureView = raw.view === "dump" || raw.captureView === "dump" ? "dump" : (raw.captureView === "notes" || raw.captureView === "done" ? raw.captureView : "tasks");
       base.resetTab = raw.resetTab === "shutdown" ? "shutdown" : "dopamine";
       base.pushEnabled = !!raw.pushEnabled;
       base.pushIds = cleanIdList(raw.pushIds);
@@ -2625,13 +2644,17 @@
     }
 
     function paintTabs() {
-      var view = state.captureView === "notes" || state.captureView === "done" ? state.captureView : "tasks";
+      var view = state.captureView === "notes" || state.captureView === "done" || state.captureView === "dump" ? state.captureView : "tasks";
       tabTasks.setAttribute("aria-selected", String(view === "tasks"));
       tabNotes.setAttribute("aria-selected", String(view === "notes"));
       tabDone.setAttribute("aria-selected", String(view === "done"));
+      tabDump.setAttribute("aria-selected", String(view === "dump"));
       taskPane.hidden = view !== "tasks";
       notePane.hidden = view !== "notes";
       donePane.hidden = view !== "done";
+      dumpPane.hidden = view !== "dump";
+      var captureCard = document.getElementById("captureCard");
+      if (captureCard) captureCard.hidden = view === "dump";
     }
 
     function paintTone() {
@@ -2756,28 +2779,25 @@
 
     function paintChrome() {
       if (!state) return;
-      var filledNow = filledSlots();
-      var done = filledNow.filter(function (slot) { return slot.done; }).length;
-      document.getElementById("tileFocus").textContent = filledNow.length ? done + "/" + filledNow.length + " done" : "Add a task";
-      document.getElementById("tileTimer").textContent = state.timer.running ? formatClock(state.timer.remainingSec) : document.getElementById("timerCaption").textContent;
-      document.getElementById("tileNotes").textContent = openTasks().length + " queued";
-      var upcoming = state.tasks.filter(function (task) { return task.status !== "done" && task.remindAt; }).length;
-      document.getElementById("tileRemind").textContent = upcoming + " upcoming";
-      document.getElementById("tileBoard").textContent = formatMoney(state.board.booked);
-      var dumpTile = document.getElementById("tileDump");
-      if (dumpTile) dumpTile.textContent = state.dumps && state.dumps.length ? state.dumps.length + " waiting" : "Inbox empty";
       var stuckTile = document.getElementById("tileStuck");
-      if (stuckTile) stuckTile.textContent = state.timer.mode === "starter" && state.timer.running ? formatClock(state.timer.remainingSec) : "2-minute start";
+      if (stuckTile) {
+        var starterOn = state.timer.mode === "starter" && state.timer.running;
+        stuckTile.hidden = !starterOn;
+        stuckTile.textContent = starterOn ? formatClock(state.timer.remainingSec) : "";
+      }
       var leaveTile = document.getElementById("tileLeave");
-      if (leaveTile) leaveTile.textContent = leaveTileText();
+      if (leaveTile) {
+        var leaveLive = !!(state.leave && state.leave.readyAt);
+        leaveTile.hidden = !leaveLive;
+        leaveTile.textContent = leaveLive ? leaveTileText() : "";
+      }
       var essTile = document.getElementById("tileEssentials");
       if (essTile) {
         var essDone = (state.essentials || []).filter(function (item) { return item.done; }).length;
         var essTotal = (state.essentials || []).length;
-        essTile.textContent = essTotal ? essDone + " of " + essTotal : "Fresh day";
+        essTile.hidden = false;
+        essTile.textContent = (essTotal ? essDone : 0) + " of " + (essTotal || 4);
       }
-      var tileReset = document.getElementById("tileReset");
-      if (tileReset) tileReset.textContent = state.shutdown && state.shutdown.done ? "Shutdown done" : (state.breaks.length + " breaks");
       var streak = streakCount(state.earnedDays);
       streakBadge.textContent = streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet";
       var showPill = !!state.timer.running && state.view !== "timer";
@@ -4102,9 +4122,14 @@
     }
 
     function showView(name) {
+      if (name === "dump") {
+        state.captureView = "dump";
+        name = "notes";
+      }
       state.view = VIEWS.indexOf(name) === -1 ? "home" : name;
       save();
       paintChrome();
+      if (state.view === "notes") paintTabs();
       window.scrollTo(0, 0);
     }
 
@@ -5330,6 +5355,10 @@
       if (!dumpList || !state) return;
       dumpList.replaceChildren();
       var items = state.dumps || [];
+      if (dumpCount) {
+        dumpCount.hidden = !items.length;
+        dumpCount.textContent = String(items.length);
+      }
       if (!items.length) {
         var empty = document.createElement("li");
         empty.className = "empty";
@@ -6323,6 +6352,12 @@
       state.captureView = "notes";
       save();
       paintTabs();
+    });
+    tabDump.addEventListener("click", function () {
+      state.captureView = "dump";
+      save();
+      paintTabs();
+      paintDump();
     });
     noteSearch.addEventListener("input", function () {
       noteQuery = noteSearch.value;
