@@ -55,7 +55,10 @@
     .app {
       max-width: 480px;
       margin: 0 auto;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom) + var(--preview-bar));
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom) + var(--preview-bar));
+    }
+    body.has-timer-pill .app {
+      padding-bottom: calc(176px + env(safe-area-inset-bottom) + var(--preview-bar));
     }
     .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .brand-mark {
@@ -740,7 +743,7 @@
       font-weight: 700;
     }
     .chain-steps { display: flex; gap: 6px; margin: 12px 0 8px; }
-    .chain-steps span {
+    .chain-steps button {
       flex: 1;
       min-height: 40px;
       display: flex;
@@ -749,13 +752,14 @@
       text-align: center;
       border-radius: 10px;
       border: 1px solid var(--line);
+      background: transparent;
       color: var(--faint);
       font-size: 12px;
       font-weight: 700;
       padding: 4px;
     }
-    .chain-steps span[aria-current="step"] { background: var(--text); color: #14181f; border-color: transparent; }
-    .chain-steps span.is-done { color: var(--green); border-color: rgba(62, 207, 142, 0.45); }
+    .chain-steps button[aria-current="step"] { background: var(--text); color: #14181f; border-color: transparent; }
+    .chain-steps button.is-done { color: var(--green); border-color: rgba(62, 207, 142, 0.45); }
     .chain-clock {
       margin: 0;
       text-align: center;
@@ -828,6 +832,7 @@
       overflow: hidden;
       margin-top: 10px;
       border-radius: 20px;
+      background: var(--card);
       touch-action: pan-y;
     }
     .swipe-row .card { margin-top: 0; }
@@ -837,6 +842,16 @@
       width: 100%;
       transition: transform 160ms ease;
       background: var(--card);
+      border-radius: 0;
+    }
+    .swipe-row .card,
+    .swipe-row .ess-row,
+    .swipe-row .step-add.swipe-front {
+      border-radius: 0;
+    }
+    .swipe-row .ess-row,
+    .swipe-row .step-add {
+      margin-top: 0;
     }
     .swipe-row.is-dragging .swipe-front { transition: none; }
     .swipe-del {
@@ -949,7 +964,6 @@
     .ess-row .check-tap { padding: 0; background: transparent; border: 0; }
     .swipe-row .ess-row,
     .swipe-row .step-add.swipe-front {
-      border-radius: 20px;
       background: var(--card);
     }
     .dump-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -1353,7 +1367,7 @@
         </div>
       </div>
       <div id="shutdownPane" role="tabpanel" hidden>
-        <p class="hint-line">A 10-minute end-of-day wind-down in 3 quick steps so your brain can clock out: 1) Brain Dump what's still buzzing (5m), 2) Pick tomorrow's top focus (3m), 3) Leave a note for tomorrow's you (2m). Each step saves automatically.</p>
+        <p class="hint-line">A 10-minute end-of-day wind-down in 3 quick steps so your brain can clock out: 1) Brain Dump what's still buzzing (5m), 2) Pick tomorrow's top focus (3m), 3) Leave a note for tomorrow's you (2m). Tap Save &amp; next to keep each step.</p>
         <div class="chain-steps" id="chainMeter" aria-label="Shutdown steps"></div>
         <div class="card" id="chainCard">
           <p class="chain-clock" id="chainClock">5:00</p>
@@ -2933,8 +2947,10 @@
       }
       var streak = streakCount(state.earnedDays);
       setText(streakBadge, streak ? (streak === 1 ? "1-day streak" : streak + "-day streak") : "No streak yet");
-      var showPill = !!state.timer.running && state.view !== "timer";
+      var onShutdownChain = state.view === "reset" && state.resetTab === "shutdown" && state.timer.mode === "shutdown";
+      var showPill = !!state.timer.running && state.view !== "timer" && state.view !== "leave" && !onShutdownChain;
       setHidden(timerPill, !showPill);
+      if (document.body.classList.contains("has-timer-pill") !== showPill) document.body.classList.toggle("has-timer-pill", showPill);
       if (showPill) setText(timerPill, formatClock(state.timer.remainingSec) + " · " + (timerTitle.textContent || "Timer"));
       var views = document.querySelectorAll(".view");
       for (var i = 0; i < views.length; i++) setHidden(views[i], views[i].dataset.view !== state.view);
@@ -3414,6 +3430,11 @@
       ticker = 0;
     }
 
+    function haltTickerUnlessLeave() {
+      if (leaveStillLive()) ensureTicker();
+      else stopTicker();
+    }
+
     function ensureTicker() {
       if (ticker) return;
       ticker = setInterval(tick, 200);
@@ -3435,12 +3456,12 @@
         paintTimerFace();
         return;
       }
-      if (leaveStillLive()) return;
-      stopTicker();
       paintTimerFace();
       settleFinishedTimerPush(status);
       if (status === "chime" || status === "finished") setLive("Time's up.");
       if (status === "chime") chime();
+      if (leaveStillLive()) return;
+      stopTicker();
     }
 
     function boot(raw, chimeOnExpire) {
@@ -3515,7 +3536,7 @@
         t.remainingSec = Math.max(0, (t.endsAt - Date.now()) / 1000);
         t.running = false;
         t.endsAt = null;
-        stopTicker();
+        haltTickerUnlessLeave();
         save();
         paintTimerFace();
         if (pausedMode === "break") deleteTimerPush("dopamine-break");
@@ -3547,7 +3568,7 @@
       t.endsAt = null;
       t.remainingSec = t.durationSec;
       t.chimed = false;
-      stopTicker();
+      haltTickerUnlessLeave();
       save();
       paintTimerFace();
       if (mode === "break") deleteTimerPush("dopamine-break");
@@ -3567,7 +3588,7 @@
       t.running = false;
       t.endsAt = null;
       t.chimed = false;
-      stopTicker();
+      haltTickerUnlessLeave();
       save();
       paintTimerFace();
       if (previous === "break") deleteTimerPush("dopamine-break");
@@ -4817,51 +4838,62 @@
       var clock = document.getElementById("chainClock");
       if (!clock || !state || !state.shutdown || state.shutdown.step > 2) return;
       var spec = CHAIN[state.shutdown.step];
-      if (state.timer.mode === "shutdown") clock.textContent = formatClock(state.timer.remainingSec);
-      else clock.textContent = spec.minutes + ":00";
+      if (state.timer.mode === "shutdown") setText(clock, formatClock(state.timer.remainingSec));
+      else setText(clock, spec.minutes + ":00");
       var start = document.getElementById("chainStart");
       if (!start) return;
       var paused = state.timer.mode === "shutdown" && !state.timer.running && state.timer.remainingSec > 0.4 && state.timer.remainingSec < state.timer.durationSec - 0.4;
-      if (state.timer.mode === "shutdown" && state.timer.running) start.textContent = "Pause";
-      else if (paused) start.textContent = "Resume";
-      else start.textContent = "Start " + spec.minutes + "m";
+      if (state.timer.mode === "shutdown" && state.timer.running) setText(start, "Pause");
+      else if (paused) setText(start, "Resume");
+      else setText(start, "Start " + spec.minutes + "m");
     }
 
     function paintChain() {
       if (!state || !state.shutdown) return;
       var step = state.shutdown.step;
       var done = step >= 3 || !!state.shutdown.done;
-      document.getElementById("chainDone").hidden = !done;
-      document.getElementById("chainAgain").hidden = !done;
-      document.getElementById("chainField").hidden = done;
-      document.getElementById("chainHint").hidden = done;
-      document.getElementById("chainClock").hidden = done;
-      document.getElementById("chainStart").hidden = done;
-      document.getElementById("chainNext").hidden = done;
+      setHidden(document.getElementById("chainDone"), !done);
+      setHidden(document.getElementById("chainAgain"), !done);
+      setHidden(document.getElementById("chainField"), done);
+      setHidden(document.getElementById("chainHint"), done);
+      setHidden(document.getElementById("chainClock"), done);
+      setHidden(document.getElementById("chainStart"), done);
+      setHidden(document.getElementById("chainNext"), done);
       var showLanes = !done && step === 1;
-      document.getElementById("chainLaneLabel").hidden = !showLanes;
-      document.getElementById("chainLanes").hidden = !showLanes;
+      setHidden(document.getElementById("chainLaneLabel"), !showLanes);
+      setHidden(document.getElementById("chainLanes"), !showLanes);
       var meter = document.getElementById("chainMeter");
-      var meterSig = String(step);
+      var meterSig = String(step) + (done ? ":done" : "");
       if (meter.dataset.sig !== meterSig) {
         meter.dataset.sig = meterSig;
         meter.replaceChildren();
         for (var i = 0; i < CHAIN.length; i++) {
-          var span = document.createElement("span");
-          span.textContent = (i + 1) + " · " + CHAIN[i].tab + " " + CHAIN[i].minutes + "m";
-          if (!done && step === i) span.setAttribute("aria-current", "step");
-          if (step > i) span.className = "is-done";
-          meter.appendChild(span);
+          var pill = document.createElement("button");
+          pill.type = "button";
+          pill.dataset.chainStep = String(i);
+          pill.textContent = (i + 1) + " · " + CHAIN[i].tab + " " + CHAIN[i].minutes + "m";
+          if (!done && step === i) pill.setAttribute("aria-current", "step");
+          if (done || step > i) pill.className = "is-done";
+          meter.appendChild(pill);
         }
       }
-      if (done) return;
+      if (done) {
+        document.getElementById("chainInput").dataset.chainStep = "";
+        return;
+      }
       var spec = CHAIN[step];
-      document.getElementById("chainHint").textContent = spec.hint;
-      document.getElementById("chainLabel").textContent = spec.title;
+      setText(document.getElementById("chainHint"), spec.hint);
+      setText(document.getElementById("chainLabel"), spec.title);
       var input = document.getElementById("chainInput");
       input.maxLength = spec.max;
       input.placeholder = spec.placeholder;
-      setField(input, state.shutdown.drafts[step] || "");
+      var draft = state.shutdown.drafts[step] || "";
+      if (input.dataset.chainStep !== String(step)) {
+        input.dataset.chainStep = String(step);
+        input.value = draft;
+      } else {
+        setField(input, draft);
+      }
       if (showLanes) {
         var selected = state.shutdown.laneId && laneById(state.shutdown.laneId) ? state.shutdown.laneId : state.lanes[0].id;
         var lanes = document.getElementById("chainLanes");
@@ -4878,8 +4910,8 @@
       var shutdown = state.resetTab === "shutdown";
       document.getElementById("tabDopamine").setAttribute("aria-selected", String(!shutdown));
       document.getElementById("tabShutdown").setAttribute("aria-selected", String(shutdown));
-      document.getElementById("dopaminePane").hidden = shutdown;
-      document.getElementById("shutdownPane").hidden = !shutdown;
+      setHidden(document.getElementById("dopaminePane"), shutdown);
+      setHidden(document.getElementById("shutdownPane"), !shutdown);
     }
 
     function paintReset() {
@@ -4924,7 +4956,15 @@
       setLive(item.text.trim() + ". 5 minutes.");
     }
 
-    function startChainTimer() {
+    function stashChainDraft() {
+      var step = state.shutdown.step;
+      if (step > 2) return;
+      var input = document.getElementById("chainInput");
+      if (!input) return;
+      state.shutdown.drafts[step] = input.value.slice(0, CHAIN[step].max);
+    }
+
+    function startChainTimer(force) {
       var step = state.shutdown.step;
       if (step > 2) {
         state.shutdown.step = 0;
@@ -4932,6 +4972,11 @@
         step = 0;
       }
       document.getElementById("chainMeter").dataset.sig = "";
+      if (!force && state.timer.running && state.timer.mode !== "shutdown") {
+        paintReset();
+        paintChrome();
+        return;
+      }
       armTimer(CHAIN[step].minutes * 60, "shutdown", CHAIN[step].title);
     }
 
@@ -4989,6 +5034,7 @@
     function commitChain() {
       var step = state.shutdown.step;
       if (step > 2) return;
+      stashChainDraft();
       var text = (state.shutdown.drafts[step] || "").trim();
       if (!text) {
         shake(document.getElementById("chainInput"));
@@ -5002,9 +5048,12 @@
         state.breadcrumb = clip(text, 200).trim();
         state.shutdown.step = 3;
         state.shutdown.done = true;
-        state.timer.running = false;
-        state.timer.endsAt = null;
-        stopTicker();
+        if (state.timer.mode === "shutdown") {
+          state.timer.running = false;
+          state.timer.endsAt = null;
+        }
+        haltTickerUnlessLeave();
+        if (state.timer.running) ensureTicker();
         save();
         paintAll();
         showToast("Shutdown complete.");
@@ -5012,7 +5061,10 @@
       }
       state.shutdown.step = step + 1;
       document.getElementById("chainMeter").dataset.sig = "";
-      startChainTimer();
+      startChainTimer(false);
+      save();
+      paintReset();
+      paintChrome();
       showToast(CHAIN[step].title + " saved.");
     }
 
@@ -6304,14 +6356,17 @@
       taskList.addEventListener("keydown", onStepKey);
 
       document.getElementById("tabDopamine").addEventListener("click", function () {
+        stashChainDraft();
         state.resetTab = "dopamine";
         save();
         paintReset();
+        paintChrome();
       });
       document.getElementById("tabShutdown").addEventListener("click", function () {
         state.resetTab = "shutdown";
         save();
         paintReset();
+        paintChrome();
       });
       document.getElementById("addBreak").addEventListener("click", function () {
         var field = document.getElementById("newBreak");
@@ -6390,10 +6445,28 @@
         paintChrome();
       });
       document.getElementById("chainInput").addEventListener("input", function () {
-        var step = state.shutdown.step;
-        if (step > 2) return;
-        state.shutdown.drafts[step] = document.getElementById("chainInput").value.slice(0, CHAIN[step].max);
+        stashChainDraft();
         save();
+      });
+      document.getElementById("chainInput").addEventListener("blur", function () {
+        stashChainDraft();
+        save();
+      });
+      document.getElementById("chainMeter").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-chain-step]");
+        if (!btn || !state.shutdown) return;
+        var target = Number(btn.dataset.chainStep);
+        if (state.shutdown.done || state.shutdown.step > 2) return;
+        stashChainDraft();
+        if (target === state.shutdown.step) return;
+        if (target > state.shutdown.step) {
+          showToast("Save this step first.");
+          return;
+        }
+        state.shutdown.step = target;
+        document.getElementById("chainMeter").dataset.sig = "";
+        save();
+        paintChain();
       });
       document.getElementById("chainLanes").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-lane]");
@@ -6414,15 +6487,16 @@
           paintChainClock();
           return;
         }
-        startChainTimer();
+        startChainTimer(true);
       });
       document.getElementById("chainNext").addEventListener("click", commitChain);
       document.getElementById("chainAgain").addEventListener("click", function () {
         state.shutdown.step = 0;
         state.shutdown.done = false;
         state.shutdown.noteId = null;
+        state.shutdown.drafts = ["", "", ""];
         document.getElementById("chainMeter").dataset.sig = "";
-        startChainTimer();
+        startChainTimer(true);
         showToast("Shutdown chain started.");
       });
       document.getElementById("editLinesLink").addEventListener("click", function () {
