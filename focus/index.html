@@ -1348,12 +1348,12 @@
         <p class="hint-line">Healthy 5-minute resets. Tap 5m and the visual timer starts, so a break does not turn into a scroll hole.</p>
         <div id="breakList"></div>
         <div class="step-add">
-          <input id="newBreak" maxlength="80" placeholder="Name a 5-minute break" aria-label="New break" autocomplete="off">
+          <input id="newBreak" maxlength="80" placeholder="Tap here to add a custom reset task (e.g. stretch, grab water)" aria-label="New break" autocomplete="off">
           <button type="button" class="btn" id="addBreak">Add</button>
         </div>
       </div>
       <div id="shutdownPane" role="tabpanel" hidden>
-        <p class="hint-line">Three short timers. Each step saves into the app before the next one starts.</p>
+        <p class="hint-line">A 10-minute end-of-day wind-down in 3 quick steps so your brain can clock out: 1) Brain Dump what's still buzzing (5m), 2) Pick tomorrow's top focus (3m), 3) Leave a note for tomorrow's you (2m). Each step saves automatically.</p>
         <div class="chain-steps" id="chainMeter" aria-label="Shutdown steps"></div>
         <div class="card" id="chainCard">
           <p class="chain-clock" id="chainClock">5:00</p>
@@ -1540,6 +1540,13 @@
       ]
     };
     var DEFAULT_BREAKS = [
+      "Step outside for fresh air",
+      "Drink a glass of water",
+      "Stretch back & shoulders",
+      "Play 1 loud song",
+      "Walk around 5 mins"
+    ];
+    var OLD_DEFAULT_BREAKS = [
       "Step outside / smoke break",
       "Drink a glass of water",
       "Stretch back & shoulders",
@@ -1552,9 +1559,9 @@
       { id: "errand", label: "Tiny errand", steps: ["Stand up", "Do the one thing", "Mark it done"] }
     ];
     var CHAIN = [
-      { minutes: 5, title: "Brain Dump", hint: "Dump what's still buzzing. It saves straight to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
-      { minutes: 3, title: "Pick Tomorrow's #1", hint: "One task. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
-      { minutes: 2, title: "Leave Note for Tomorrow", hint: "This becomes the Note for Tomorrow on the home screen.", placeholder: "Where you left off today", max: 200 }
+      { minutes: 5, tab: "Dump", title: "Brain Dump", hint: "Write down whatever is still buzzing so your brain can let it go. This saves to the Notes Log.", placeholder: "List what's still on your mind", max: 500 },
+      { minutes: 3, tab: "Plan", title: "Pick tomorrow's top focus", hint: "Choose the one task tomorrow should start with. It lands in Today's Focus.", placeholder: "Tomorrow's first task", max: 120 },
+      { minutes: 2, tab: "Note", title: "Leave a note for tomorrow", hint: "Write a short note for tomorrow's you. It shows on the Home screen.", placeholder: "Where you left off today", max: 200 }
     ];
 
     var state;
@@ -1840,6 +1847,7 @@
       base.pushIds = cleanIdList(raw.pushIds);
       base.lines = normalizeLines(raw.lines);
       base.breaks = normalizeBreaks(raw.breaks);
+      migrateBreaks(base);
       base.shutdown = normalizeShutdown(raw.shutdown, base.lanes);
       base.dumps = normalizeDumps(raw.dumps);
       base.essentials = normalizeEssentials(raw.essentials);
@@ -2185,6 +2193,21 @@
         breaks.push({ id: clip(item.id, 40).trim() || uid(), text: text });
       }
       return breaks;
+    }
+
+    function isOldDefaultBreaks(breaks) {
+      if (!Array.isArray(breaks) || breaks.length !== OLD_DEFAULT_BREAKS.length) return false;
+      for (var i = 0; i < OLD_DEFAULT_BREAKS.length; i++) {
+        if (!breaks[i] || breaks[i].text !== OLD_DEFAULT_BREAKS[i]) return false;
+      }
+      return true;
+    }
+
+    function migrateBreaks(base) {
+      if (!base || !isOldDefaultBreaks(base.breaks)) return;
+      base.breaks = DEFAULT_BREAKS.map(function (text, index) {
+        return { id: "break" + index, text: text };
+      });
     }
 
     function normalizeShutdown(raw, lanes) {
@@ -4755,6 +4778,7 @@
           input.type = "text";
           input.maxLength = 80;
           input.value = item.text;
+          input.placeholder = "Tap to edit this 5-min reset";
           input.setAttribute("aria-label", "Edit break");
           input.dataset.action = "edit-break";
           input.autocomplete = "off";
@@ -4824,7 +4848,7 @@
         meter.replaceChildren();
         for (var i = 0; i < CHAIN.length; i++) {
           var span = document.createElement("span");
-          span.textContent = (i + 1) + " · " + CHAIN[i].minutes + "m";
+          span.textContent = (i + 1) + " · " + CHAIN[i].tab + " " + CHAIN[i].minutes + "m";
           if (!done && step === i) span.setAttribute("aria-current", "step");
           if (step > i) span.className = "is-done";
           meter.appendChild(span);
